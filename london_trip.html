@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>London Winter Itinerary — 3–7 December (19:9 Vertical)</title>
+
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE STYLES
+       ========================================================================== */
+    :root {
+      --backdrop: #1E2430;
+      --paper: #FAF8F5;
+      --card: #FFFFFF;
+      --border: #E6E0D6;
+      --navy: #14243E;
+      --navy-light: #1F3456;
+      --crimson: #9B2226;
+      --crimson-tint: #FBF1F1;
+      --crimson-border: #E9C7C8;
+      --gold: #B08D57;
+      --gold-tint: #FBF6EC;
+      --gold-border: #E6D6B8;
+      --ink: #1E293B;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--backdrop);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       SCREEN DECK CONTAINER & 9:19 VERTICAL SLIDE FRAME (540 x 1140)
+       ========================================================================== */
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      padding: 32px 16px 48px;
+      width: 100%;
+    }
+
+    .slide-wrap {
+      position: relative;
+      width: 540px;
+      height: 1140px;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      width: 540px;
+      height: 1140px;
+      background-color: var(--paper);
+      border-radius: 10px;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.45), 0 6px 18px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transform-origin: top left;
+    }
+
+    /* ==========================================================================
+       COMPACT DARK NAVY HEADER BAND
+       ========================================================================== */
+    .slide-header {
+      background-color: var(--navy);
+      color: #FAF8F5;
+      padding: 18px 24px 15px 24px;
+      position: relative;
+      flex-shrink: 0;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    /* Subtle crimson end-cap accent on the header bottom rule */
+    .slide-header::after {
+      content: "";
+      position: absolute;
+      bottom: -3px;
+      right: 0;
+      width: 110px;
+      height: 3px;
+      background-color: var(--crimson);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .day-counter {
+      color: #E5C996;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .day-counter .sep {
+      opacity: 0.55;
+    }
+
+    .header-date {
+      color: #CBD5E1;
+      font-weight: 600;
+    }
+
+    .slide-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: #FFFFFF;
+      margin: 0 0 6px 0;
+      letter-spacing: -0.01em;
+    }
+
+    .slide-subtitle {
+      font-size: 11.4px;
+      line-height: 1.35;
+      color: #CBD5E1;
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       MAIN VERTICAL TIMELINE BODY
+       ========================================================================== */
+    .slide-body {
+      flex: 1;
+      padding: 14px 20px 10px 20px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    /* Individual Schedule Row */
+    .row {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 10px;
+      align-items: start;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--navy);
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
+
+    .row.highlight {
+      background-color: var(--crimson-tint);
+      border-color: var(--crimson-border);
+      border-left-color: var(--crimson);
+    }
+
+    .row.gold {
+      background-color: var(--gold-tint);
+      border-color: var(--gold-border);
+      border-left-color: var(--gold);
+    }
+
+    .time-badge {
+      display: inline-block;
+      font-size: 10.6px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+      background-color: #F2EFE9;
+      padding: 2.5px 5px;
+      border-radius: 4px;
+      text-align: center;
+      line-height: 1.25;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    .row.highlight .time-badge {
+      background-color: var(--crimson);
+      color: #FFFFFF;
+    }
+
+    .row.gold .time-badge {
+      background-color: #EFE3CC;
+      color: #6B4F1D;
+    }
+
+    .row-text {
+      font-size: 11.2px;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    .row-lead {
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .row.highlight .row-lead {
+      color: var(--crimson);
+    }
+
+    .row-sub {
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background-color: var(--crimson);
+      color: #FFFFFF;
+      margin-left: 4px;
+      vertical-align: 1px;
+    }
+
+    .tag.gold-tag {
+      background-color: var(--gold);
+    }
+
+    /* ==========================================================================
+       PER-SLIDE DENSITY CALIBRATION (ZERO OVERFLOW INSIDE 1140px)
+       ========================================================================== */
+    /* Spacious: Slide 1 (6 items) */
+    .timeline.spacious {
+      gap: 14px;
+      padding: 6px 0;
+    }
+
+    .timeline.spacious .row {
+      grid-template-columns: 94px 1fr;
+      gap: 12px;
+      padding: 15px 14px;
+      border-left-width: 4px;
+      border-radius: 9px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .timeline.spacious .time-badge {
+      font-size: 11.5px;
+      padding: 5px 6px;
+    }
+
+    .timeline.spacious .row-text {
+      font-size: 12.6px;
+      line-height: 1.44;
+    }
+
+    /* Medium: Slide 5 (10 items) */
+    .timeline.medium {
+      gap: 9px;
+      padding: 2px 0;
+    }
+
+    .timeline.medium .row {
+      grid-template-columns: 88px 1fr;
+      padding: 10px 12px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .timeline.medium .time-badge {
+      font-size: 11px;
+      padding: 3.5px 5px;
+    }
+
+    .timeline.medium .row-text {
+      font-size: 11.8px;
+      line-height: 1.36;
+    }
+
+    /* Dense: Slides 2, 3, 4 (13–14 items) */
+    .timeline.dense {
+      gap: 4.5px;
+    }
+
+    .timeline.dense .row {
+      grid-template-columns: 82px 1fr;
+      gap: 9px;
+      padding: 5.5px 9px;
+      border-radius: 6px;
+    }
+
+    .timeline.dense .time-badge {
+      font-size: 10.2px;
+      padding: 2px 4px;
+    }
+
+    .timeline.dense .row-text {
+      font-size: 10.75px;
+      line-height: 1.29;
+    }
+
+    /* ==========================================================================
+       BOTTOM CALLOUT BOX
+       ========================================================================== */
+    .slide-footer {
+      padding: 8px 20px 16px 20px;
+      flex-shrink: 0;
+    }
+
+    .callout-box {
+      background-color: var(--crimson-tint);
+      border: 1px solid var(--crimson-border);
+      border-left: 4px solid var(--crimson);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 11.2px;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    .callout-box.gold-callout {
+      background-color: var(--gold-tint);
+      border-color: var(--gold-border);
+      border-left-color: var(--gold);
+    }
+
+    .callout-box p {
+      margin: 0;
+    }
+
+    .callout-box p + p {
+      margin-top: 4px;
+    }
+
+    .callout-label {
+      font-weight: 700;
+      color: var(--crimson);
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      margin-right: 4px;
+    }
+
+    .callout-box.gold-callout .callout-label {
+      color: #7D5D26;
+    }
+
+    /* ==========================================================================
+       PRINT / PDF RULES (EXACT 9:19 VERTICAL, 1 SLIDE PER PAGE, NO BLANK PAGES)
+       ========================================================================== */
+    @page {
+      size: 5.625in 11.875in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        width: 5.625in !important;
+      }
+
+      .deck {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        width: 5.625in !important;
+      }
+
+      .slide-wrap {
+        display: contents !important;
+        width: auto !important;
+        height: auto !important;
+      }
+
+      .slide {
+        width: 5.625in !important;
+        height: 11.875in !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .slide-wrap:last-child .slide,
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Vertical Deck of 5 Self-Contained 9:19 Portrait Slides -->
+  <main class="deck" id="deck">
+
+    <!-- ======================================================================
+         SLIDE 1 — THURSDAY 3 DECEMBER
+         ====================================================================== -->
+    <div class="slide-wrap">
+      <section class="slide" aria-label="Day 1 — Thursday 3 December">
+        <header class="slide-header">
+          <div class="header-meta">
+            <span class="day-counter">DAY 01 <span class="sep">&middot;</span> 01/05</span>
+            <span class="header-date">Thu 3 December</span>
+          </div>
+          <h1 class="slide-title">Arrival &amp; Winter Wonderland</h1>
+          <p class="slide-subtitle">
+            Landing at 15:20 leaves an evening-only visit after immigration, luggage &amp; crossing London.
+          </p>
+        </header>
+
+        <div class="slide-body">
+          <div class="timeline spacious">
+            <div class="row">
+              <span class="time-badge">15:20&ndash;16:40</span>
+              <div class="row-text">
+                <span class="row-lead">Heathrow T5 Arrival:</span> Land, pass immigration, collect luggage, use toilets &amp; grab a quick snack (timing may vary).
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">16:40&ndash;18:15</span>
+              <div class="row-text">
+                <span class="row-lead">To Bromley-by-Bow:</span> <strong>Elizabeth line</strong> &rarr; Whitechapel, then eastbound <strong>District</strong> or <strong>Hammersmith &amp; City</strong> line (80&ndash;95 min door to door).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">18:15&ndash;18:55</span>
+              <div class="row-text">
+                <span class="row-lead">Check-In &amp; Quick Dinner:</span> Unpack essentials; grab sandwiches or ready meals near the station (save the big grocery shop for Friday).
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">18:55&ndash;19:50</span>
+              <div class="row-text">
+                <span class="row-lead">To Winter Wonderland:</span> <strong>District line</strong> &rarr; Mile End, westbound <strong>Central line</strong> &rarr; Marble Arch; walk to ticketed entrance &amp; clear security.
+              </div>
+            </div>
+
+            <div class="row highlight">
+              <span class="time-badge">20:00&ndash;21:30</span>
+              <div class="row-text">
+                <span class="row-lead">Winter Wonderland:</span> Pick 2&ndash;3 priorities (family rides, festive stalls, hot chocolate). Pre-book essential attractions for late arrival.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">21:30&ndash;22:30</span>
+              <div class="row-text">
+                <span class="row-lead">Return Home:</span> Marble Arch &rarr; Mile End &rarr; Bromley-by-Bow; straight to bed.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <div class="callout-box">
+            <p>
+              <span class="callout-label">Booking Tip</span>
+              Choose a <strong>20:00 arrival window</strong> if offered to buffer flight &amp; baggage delays (adjust the arrival sequence if holding an earlier ticket).
+            </p>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         SLIDE 2 — FRIDAY 4 DECEMBER
+         ====================================================================== -->
+    <div class="slide-wrap">
+      <section class="slide" aria-label="Day 2 — Friday 4 December">
+        <header class="slide-header">
+          <div class="header-meta">
+            <span class="day-counter">DAY 02 <span class="sep">&middot;</span> 02/05</span>
+            <span class="header-date">Fri 4 December</span>
+          </div>
+          <h1 class="slide-title">King&rsquo;s Cross, Harry Potter &amp; British Museum</h1>
+          <p class="slide-subtitle">
+            Assumes 17:00 return to London (follow coach operator&rsquo;s timetable). Dates fall during <em>Hogwarts in the Snow</em>.
+          </p>
+        </header>
+
+        <div class="slide-body">
+          <div class="timeline dense">
+            <div class="row">
+              <span class="time-badge">07:45&ndash;08:20</span>
+              <div class="row-text">
+                <span class="row-lead">Breakfast at Airbnb:</span> Pack water, snacks &amp; packed lunch/sandwiches.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">08:20&ndash;09:10</span>
+              <div class="row-text">
+                <span class="row-lead">To King&rsquo;s Cross:</span> Westbound <strong>Hammersmith &amp; City</strong> line direct to King&rsquo;s Cross St Pancras (~45&ndash;50 min).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">09:10&ndash;09:35</span>
+              <div class="row-text">
+                <span class="row-lead">Platform 9&frac34; &amp; Shop:</span> King&rsquo;s Cross concourse (join photo queue only if short).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">09:35&ndash;10:00</span>
+              <div class="row-text">
+                <span class="row-lead">St Pancras Station:</span> Victorian exterior, upper concourse, clock &amp; meeting statue (sheltered, minimal walking).
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">10:00&ndash;10:15</span>
+              <div class="row-text">
+                <span class="row-lead">Toilets &amp; Food Pickup:</span> Pret in St Pancras (Circle branch 24h; Grand Terrace open 05:30).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">10:15&ndash;10:45</span>
+              <div class="row-text">
+                <span class="row-lead">Coach Check-In:</span> Walk to exact voucher meeting point (may be a nearby street), check in &amp; board (10:30&ndash;10:45).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">10:45&ndash;12:15</span>
+              <div class="row-text">
+                <span class="row-lead">Coach to Studios</span> (~90 min journey).
+              </div>
+            </div>
+
+            <div class="row highlight">
+              <span class="time-badge">12:15&ndash;15:30</span>
+              <div class="row-text">
+                <span class="row-lead">Warner Bros. Studio Tour</span><span class="tag">Hogwarts in the Snow</span> Lunch during visit. Prioritise Great Hall, Hogwarts Express, Diagon Alley &amp; Hogwarts model.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">15:30&ndash;17:00</span>
+              <div class="row-text">
+                <span class="row-lead">Coach Back to London</span> (per operator&rsquo;s actual schedule).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">17:00&ndash;17:20</span>
+              <div class="row-text">
+                <span class="row-lead">Break:</span> Snack &amp; toilets around King&rsquo;s Cross / St Pancras.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">17:20&ndash;18:00</span>
+              <div class="row-text">
+                <span class="row-lead">To British Museum:</span> <strong>Piccadilly line</strong> 1 stop to Russell Square (or 25&ndash;30 min direct walk) + security.
+              </div>
+            </div>
+
+            <div class="row highlight">
+              <span class="time-badge">18:00&ndash;19:00</span>
+              <div class="row-text">
+                <span class="row-lead">British Museum (1 hr):</span> 20 min Egyptian sculpture/Rosetta Stone, 20 min mummies, 20 min Great Court &amp; moving between galleries.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">19:00&ndash;19:55</span>
+              <div class="row-text">
+                <span class="row-lead">Return Home:</span> Walk to Holborn &rarr; <strong>Central line</strong> to Mile End &rarr; <strong>District line</strong> to Bromley-by-Bow.
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">20:00+</span>
+              <div class="row-text">
+                <span class="row-lead">Dinner &amp; Groceries:</span> Easy dinner at Airbnb; one adult shops while the other settles kids.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <div class="callout-box">
+            <p>
+              <span class="callout-label">Walking</span>
+              ~2&ndash;3 km outdoors + substantial studio walking.
+            </p>
+            <p>
+              <span class="callout-label">Flexibility</span>
+              If coach is late, Friday late opening allows shifting British Museum to <strong>19:00&ndash;20:00</strong> (check ticket transfer rules).
+            </p>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         SLIDE 3 — SATURDAY 5 DECEMBER
+         ====================================================================== -->
+    <div class="slide-wrap">
+      <section class="slide" aria-label="Day 3 — Saturday 5 December">
+        <header class="slide-header">
+          <div class="header-meta">
+            <span class="day-counter">DAY 03 <span class="sep">&middot;</span> 03/05</span>
+            <span class="header-date">Sat 5 December</span>
+          </div>
+          <h1 class="slide-title">Westminster, Palace &amp; South Kensington</h1>
+          <p class="slide-subtitle">
+            Assumes walking tour reaches Buckingham Palace ~11:30 (organised tour finish time takes precedence).
+          </p>
+        </header>
+
+        <div class="slide-body">
+          <div class="timeline dense">
+            <div class="row">
+              <span class="time-badge">07:15&ndash;07:50</span>
+              <div class="row-text">
+                <span class="row-lead">Breakfast at home.</span>
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">07:50&ndash;08:50</span>
+              <div class="row-text">
+                <span class="row-lead">To Piccadilly Circus:</span> <strong>District line</strong> &rarr; Embankment, <strong>Bakerloo line</strong> &rarr; Piccadilly Circus (allow time to find meeting point).
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">09:00&ndash;10:00</span>
+              <div class="row-text">
+                <span class="row-lead">Piccadilly to Whitehall:</span> Haymarket &rarr; Trafalgar Square &rarr; Whitehall (Horse Guards &amp; Downing Street exterior).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">10:00&ndash;10:45</span>
+              <div class="row-text">
+                <span class="row-lead">Westminster &amp; Break:</span> Parliament Sq, Westminster Abbey exterior, Big Ben &amp; Westminster Bridge view; rest/toilets (10:25&ndash;10:45).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">10:45&ndash;11:40</span>
+              <div class="row-text">
+                <span class="row-lead">St James&rsquo;s Park &amp; Palace:</span> Lake bridge views &amp; birds &rarr; Buckingham Palace exterior &amp; Victoria Memorial (no guard ceremony assumed).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">11:40&ndash;12:15</span>
+              <div class="row-text">
+                <span class="row-lead">To South Kensington:</span> Walk to St James&rsquo;s Park station &rarr; westbound <strong>District line</strong> to South Kensington.
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">12:15&ndash;12:55</span>
+              <div class="row-text">
+                <span class="row-lead">Seated Lunch:</span> Pret, 15 Old Brompton Rd (have a fallback if seating for 5 is tight).
+              </div>
+            </div>
+
+            <div class="row highlight">
+              <span class="time-badge">12:55&ndash;14:20</span>
+              <div class="row-text">
+                <span class="row-lead">Natural History Museum (1 hr)</span><span class="tag">13:00 Entry</span> Hintze Hall + 1 main zone (e.g., dinosaurs).
+              </div>
+            </div>
+
+            <div class="row highlight">
+              <span class="time-badge">14:20&ndash;15:50</span>
+              <div class="row-text">
+                <span class="row-lead">Science Museum (1 hr)</span><span class="tag">14:30 Entry</span> Free Space gallery &amp; nearby displays (<em>Who Am I?</em> closes 15:00 &mdash; skip).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">15:50&ndash;16:50</span>
+              <div class="row-text">
+                <span class="row-lead">Snack &amp; V&amp;A (40 min):</span> Short rest, then Cast Courts or ground-floor galleries (<strong>first stop to drop</strong> if fatigued).
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">16:50&ndash;18:00</span>
+              <div class="row-text">
+                <span class="row-lead">To Harrods &amp; Visit:</span> <strong>Piccadilly line</strong> 1 stop South Ken &rarr; Knightsbridge (or 15&ndash;20 min walk). Food Halls, festive displays &amp; lights.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">18:00&ndash;18:45</span>
+              <div class="row-text">
+                <span class="row-lead">Belgravia Walk:</span> Sloane St &rarr; Pont St &rarr; Motcomb St &rarr; Belgrave Sq &rarr; Sloane Square station.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">18:45&ndash;19:40</span>
+              <div class="row-text">
+                <span class="row-lead">Return Home:</span> Direct <strong>District line</strong> Sloane Square &rarr; Bromley-by-Bow.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">19:45+</span>
+              <div class="row-text">
+                <span class="row-lead">Dinner at home</span> (using Friday groceries).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <div class="callout-box">
+            <p>
+              <span class="callout-label">Walking</span>
+              ~5&ndash;6 km outdoors + museum interiors (demanding day).
+            </p>
+            <p>
+              <span class="callout-label">Fallback</span>
+              If morning tour overruns, <strong>drop the V&amp;A</strong> to keep full hours at NHM &amp; Science Museum.
+            </p>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         SLIDE 4 — SUNDAY 6 DECEMBER
+         ====================================================================== -->
+    <div class="slide-wrap">
+      <section class="slide" aria-label="Day 4 — Sunday 6 December">
+        <header class="slide-header">
+          <div class="header-meta">
+            <span class="day-counter">DAY 04 <span class="sep">&middot;</span> 04/05</span>
+            <span class="header-date">Sun 6 December</span>
+          </div>
+          <h1 class="slide-title">City Architecture, Viewpoints &amp; Thames</h1>
+          <p class="slide-subtitle">
+            Revised riverside &amp; skyline route &mdash; no Tower of London interior visit allows longer breaks and an earlier finish.
+          </p>
+        </header>
+
+        <div class="slide-body">
+          <div class="timeline dense">
+            <div class="row">
+              <span class="time-badge">07:45&ndash;08:20</span>
+              <div class="row-text">
+                <span class="row-lead">Breakfast at Airbnb.</span>
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">08:20&ndash;09:00</span>
+              <div class="row-text">
+                <span class="row-lead">To the City:</span> <strong>District line</strong> Bromley-by-Bow &rarr; Monument; walk towards Bank.
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">09:00&ndash;09:45</span>
+              <div class="row-text">
+                <span class="row-lead">City Architecture Walk:</span> Bank &amp; Royal Exchange &rarr; Leadenhall Market &rarr; Lloyd&rsquo;s &rarr; Gherkin &rarr; Horizon 22.
+              </div>
+            </div>
+
+            <div class="row highlight">
+              <span class="time-badge">09:45&ndash;10:40</span>
+              <div class="row-text">
+                <span class="row-lead">Horizon 22</span><span class="tag">10:00 Booking</span> Security (09:45&ndash;10:00) + panoramic viewing platform.
+              </div>
+            </div>
+
+            <div class="row highlight">
+              <span class="time-badge">10:40&ndash;11:50</span>
+              <div class="row-text">
+                <span class="row-lead">Sky Garden</span><span class="tag">11:00 Booking</span> Walk &amp; security (10:40&ndash;11:00) + gardens &amp; river views.
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">11:50&ndash;12:45</span>
+              <div class="row-text">
+                <span class="row-lead">Seated Lunch:</span> Walk to Tower Hill; <strong>The Liberty Bounds</strong>, 15 Trinity Sq (main menu from 11:30).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">12:45&ndash;13:45</span>
+              <div class="row-text">
+                <span class="row-lead">Tower Exterior &amp; Bridge:</span> Riverside promenade photos, then cross Tower Bridge on public pavement (no exhibition).
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">13:45&ndash;14:55</span>
+              <div class="row-text">
+                <span class="row-lead">South Bank &amp; Borough Market:</span> Potters Fields, HMS Belfast &amp; Hay&rsquo;s Galleria &rarr; Borough Market snack/caf&eacute; (open 10:00&ndash;16:00).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">14:55&ndash;16:15</span>
+              <div class="row-text">
+                <span class="row-lead">Bankside &amp; Tate Modern:</span> Golden Hinde &amp; Globe exterior in daylight &rarr; Tate Modern (Turbine Hall + 1 collection, rest; closes 18:00).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">16:15&ndash;16:55</span>
+              <div class="row-text">
+                <span class="row-lead">Millennium Bridge &amp; St Paul&rsquo;s:</span> Cross after sunset; St Paul&rsquo;s exterior (no Sunday sightseeing entry).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">16:55&ndash;17:20</span>
+              <div class="row-text">
+                <span class="row-lead">One New Change Terrace:</span> Rooftop view if open (otherwise ground-level framed view of St Paul&rsquo;s).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">17:20&ndash;18:10</span>
+              <div class="row-text">
+                <span class="row-lead">Return Home:</span> Walk to Mansion House &rarr; eastbound <strong>District line</strong> direct to Bromley-by-Bow.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">18:15+</span>
+              <div class="row-text">
+                <span class="row-lead">Dinner at home &amp; pack for Monday.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <div class="callout-box gold-callout">
+            <p>
+              <span class="callout-label">Bookings</span>
+              Keep <strong>10:00 Horizon 22</strong> &amp; <strong>11:00 Sky Garden</strong> (no Tower or Bridge tickets needed).
+            </p>
+            <p>
+              <span class="callout-label">Walking</span>
+              ~6 km outdoors + viewpoints &amp; Tate Modern.
+            </p>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         SLIDE 5 — MONDAY 7 DECEMBER
+         ====================================================================== -->
+    <div class="slide-wrap">
+      <section class="slide" aria-label="Day 5 — Monday 7 December">
+        <header class="slide-header">
+          <div class="header-meta">
+            <span class="day-counter">DAY 05 <span class="sep">&middot;</span> 05/05</span>
+            <span class="header-date">Mon 7 December</span>
+          </div>
+          <h1 class="slide-title">Piccadilly, Soho Breakfast &amp; Heathrow</h1>
+          <p class="slide-subtitle">
+            Check out with luggage &amp; travel straight to Heathrow T5. Target <strong>T5 by 10:30&ndash;10:45</strong> for the <strong>13:45 flight</strong> (3-hr buffer).
+          </p>
+        </header>
+
+        <div class="slide-body">
+          <div class="timeline medium">
+            <div class="row">
+              <span class="time-badge">06:45&ndash;07:15</span>
+              <div class="row-text">
+                <span class="row-lead">Pack &amp; Check Out:</span> Get ready, finish packing, have a light snack and check out with all luggage.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">07:15&ndash;08:05</span>
+              <div class="row-text">
+                <span class="row-lead">To Piccadilly Circus:</span> <strong>District line</strong> &rarr; Embankment, then <strong>Bakerloo line</strong> &rarr; Piccadilly Circus.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">08:05&ndash;08:20</span>
+              <div class="row-text">
+                <span class="row-lead">Piccadilly &amp; Soho Stroll:</span> Quick look at Piccadilly, then walk into Soho via Shaftesbury Ave &amp; Greek St.
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">08:20&ndash;08:40</span>
+              <div class="row-text">
+                <span class="row-lead">Soho Breakfast:</span> <strong>Pret, 35 Broadwick St</strong> (open 06:30 Mon) &mdash; pastries, breakfast rolls &amp; hot drinks.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">08:40&ndash;09:00</span>
+              <div class="row-text">
+                <span class="row-lead">To Elizabeth Line:</span> Walk to <strong>Tottenham Court Road</strong> Elizabeth line platforms.
+              </div>
+            </div>
+
+            <div class="row highlight">
+              <span class="time-badge">09:00&ndash;10:30</span>
+              <div class="row-text">
+                <span class="row-lead">Train to Heathrow T5</span><span class="tag">Verify T5</span> Board Elizabeth line specifically marked <strong>Heathrow Terminal 5</strong> (includes wait &amp; walk to Departures).
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">10:30&ndash;11:45</span>
+              <div class="row-text">
+                <span class="row-lead">Check-In &amp; Security:</span> Bag drop and security clearance at Terminal 5.
+              </div>
+            </div>
+
+            <div class="row gold">
+              <span class="time-badge">11:45&ndash;12:30</span>
+              <div class="row-text">
+                <span class="row-lead">Early Lunch:</span> Relaxed lunch inside the terminal.
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="time-badge">12:30+</span>
+              <div class="row-text">
+                <span class="row-lead">Boarding:</span> Follow gate instructions (allow extra transit time for T5 satellite gates).
+              </div>
+            </div>
+
+            <div class="row highlight">
+              <span class="time-badge">13:45</span>
+              <div class="row-text">
+                <span class="row-lead">Flight Departs</span> &mdash; Safe travels home!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <div class="callout-box">
+            <p>
+              <span class="callout-label">Luggage &amp; Timing Note</span>
+              Returning to Bromley-by-Bow after breakfast takes too much time &mdash; travel with bags from 07:15. Confirm train destination reads <strong>Heathrow Terminal 5</strong>.
+            </p>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Responsive screen-only 9:19 scaler for narrow viewports (bypassed in print) -->
+  <script>
+    (function () {
+      const BASE_W = 540;
+      const BASE_H = 1140;
+
+      function scaleSlides() {
+        try {
+          const availableW = Math.max(280, document.documentElement.clientWidth - 32);
+          const scale = Math.min(1, availableW / BASE_W);
+          const wraps = document.querySelectorAll('.slide-wrap');
+
+          wraps.forEach(function (wrap) {
+            const slide = wrap.querySelector('.slide');
+            if (!slide) return;
+            wrap.style.width = Math.round(BASE_W * scale) + 'px';
+            wrap.style.height = Math.round(BASE_H * scale) + 'px';
+            slide.style.transform = scale < 1 ? 'scale(' + scale + ')' : 'none';
+          });
+        } catch (err) {
+          console.error('Slide scaling error:', err);
+        }
+      }
+
+      window.addEventListener('resize', scaleSlides);
+      window.addEventListener('DOMContentLoaded', scaleSlides);
+      window.addEventListener('beforeprint', function () {
+        document.querySelectorAll('.slide').forEach(function (s) {
+          s.style.transform = 'none';
+        });
+      });
+      window.addEventListener('afterprint', scaleSlides);
+    })();
+  </script>
+</body>
+</html>
