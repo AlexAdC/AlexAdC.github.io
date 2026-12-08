@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse AlexAdC's apps, archived projects, and notes.">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>File Directory · AlexAdC</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f4ee;
+      --card: #fffefa;
+      --ink: #221e32;
+      --muted: #625e6d;
+      --line: #ded9e3;
+      --violet: #503bb0;
+      --hero: #251849;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--sans); }
+    button, input, select { font: inherit; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--violet); outline-offset: 4px; }
+    .wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+    .site-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 21px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 750; letter-spacing: -.025em; }
+    .brand-mark { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 9px; background: var(--hero); color: #eee7ff; font: bold .8rem var(--mono); }
+    .github { text-decoration: none; font-size: .875rem; font-weight: 650; }
+    .github:hover { text-decoration: underline; }
+
+    .hero {
+      min-height: 322px;
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 40%;
+      align-items: center;
+      overflow: hidden;
+      padding: clamp(32px, 5.3vw, 68px);
+      border-radius: 30px;
+      background: radial-gradient(ellipse at 85% 30%, #493582, transparent 53%), var(--hero);
+      color: #fff9f0;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image: radial-gradient(#e9dcff 1px, transparent 1px);
+      background-size: 15px 15px;
+      opacity: .16;
+      mask-image: linear-gradient(90deg, transparent 52%, black);
+    }
+    h1 { margin: 0; font: 400 clamp(3.2rem, 8vw, 6.1rem)/.95 var(--serif); letter-spacing: -.075em; }
+    .hero p { margin: 20px 0 0; max-width: 32ch; color: #ded5f5; font-size: clamp(.95rem, 2vw, 1.075rem); }
+
+    .illustration { position: relative; justify-self: center; width: min(95%, 285px); aspect-ratio: 1.25; }
+    .paper {
+      position: absolute;
+      width: 64%;
+      height: 83%;
+      border: 1px solid #ffffff50;
+      border-radius: 13px;
+      box-shadow: 0 9px 23px #12092332;
+    }
+    .paper-back { left: 34%; top: 13%; background: #9474e1; transform: rotate(17deg); }
+    .paper-middle { left: 21%; top: 3%; background: #f2ad8f; transform: rotate(-15deg); }
+    .paper-front { left: 9%; top: 16%; background: #fdf2d9; transform: rotate(-6deg); }
+    .paper-front::before {
+      content: "";
+      position: absolute;
+      inset: 15% 13% auto;
+      height: 32%;
+      border-radius: 6px;
+      background: #d3c4f6;
+    }
+    .paper-front::after {
+      content: "";
+      position: absolute;
+      inset: 59% 20% 14% 13%;
+      background: repeating-linear-gradient(#37265c65 0 2px, transparent 2px 13px);
+    }
+
+    .catalog { margin-top: 37px; }
+    .filters {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+    .search { position: relative; display: flex; flex: 1 1 280px; min-width: 0; align-items: center; }
+    .search-icon { position: absolute; left: 17px; width: 13px; height: 13px; margin-top: -3px; border: 1.8px solid var(--muted); border-radius: 50%; pointer-events: none; }
+    .search-icon::after { content: ""; position: absolute; width: 6px; height: 1.8px; background: var(--muted); top: 9px; left: 8px; transform: rotate(45deg); }
+    .search input, .type-select { width: 100%; min-height: 49px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--ink); }
+    .search input { padding: 9px 14px 9px 43px; }
+    .search input::placeholder { color: var(--muted); opacity: 1; }
+    .type { flex: 0 1 152px; }
+    .type-select { padding: 8px 10px; }
+    .folders { display: flex; flex-wrap: wrap; gap: 6px; }
+    .folders button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      color: var(--muted);
+      background: transparent;
+      font-size: .875rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .folders button:hover { border-color: var(--line); background: var(--card); }
+    .folders button[aria-pressed="true"] { border-color: #dbd1f6; background: #e9e0fa; color: #422985; }
+    .results-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 13px; min-height: 30px; }
+    .results-bar p { margin: 0; color: var(--muted); font: .8rem var(--mono); }
+    .reset { border: 0; padding: 5px 0; background: none; color: var(--violet); text-decoration: underline; cursor: pointer; font-size: .875rem; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+    .files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; padding: 0; margin: 0; list-style: none; }
+    .file { --accent: #6a43b1; --tint: #f0e9fa; }
+    .file[data-folder="Apps"] { --accent: #5540a2; --tint: #ede7fc; }
+    .file[data-folder="Archive"] { --accent: #8c483a; --tint: #f9ebe4; }
+    .file[data-folder="Notes"] { --accent: #25604d; --tint: #e2f0e8; }
+    .file-link {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--card);
+      text-decoration: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .file-link:hover, .file-link:focus-visible { border-color: var(--accent); box-shadow: 0 5px 16px #2113320d; }
+    .file-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font: .71rem var(--mono); }
+    .file-folder { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 6px; background: var(--tint); color: var(--accent); }
+    .file-folder i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .file h2 { margin: 15px 0 4px; font-size: 1.13rem; line-height: 1.22; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .file p { flex: 1; margin: 0 0 13px; color: var(--muted); font-size: .875rem; }
+    .file-path { display: flex; justify-content: space-between; align-items: center; gap: 9px; padding-top: 11px; border-top: 1px solid #ece8ef; color: var(--muted); font: .7rem/1.45 var(--mono); overflow-wrap: anywhere; }
+    .arrow { flex: none; color: var(--accent); font: 1.15rem/1 var(--sans); }
+    .empty { margin: 0; padding: 29px; text-align: center; border: 1px dashed var(--line); border-radius: 15px; background: var(--card); color: var(--muted); }
+    footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 42px; padding-block: 19px 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8125rem; }
+
+    @media (max-width: 840px) {
+      .search { flex-basis: 100%; }
+      .files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: calc(100% - 32px); }
+      .site-header { padding-block: 15px; }
+      .hero { grid-template-columns: 1fr; min-height: 260px; padding: 28px 22px; border-radius: 20px; }
+      .hero::after { mask-image: linear-gradient(110deg, transparent 39%, black); }
+      .hero p { max-width: 25ch; }
+      .illustration { display: none; }
+      .catalog { margin-top: 24px; }
+      .folders { flex: 1 1 auto; }
+      .folders button { padding-inline: 9px; }
+      .type-select { min-height: 44px; }
+      .files { grid-template-columns: 1fr; gap: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .file-link { transition: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header wrap">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">AC</span>AlexAdC</a>
+    <a class="github" href="https://github.com/AlexAdC/AlexAdC.github.io">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">File directory</h1>
+        <p>Browse apps, archived projects, and notes from AlexAdC.</p>
+      </div>
+      <div class="illustration" aria-hidden="true">
+        <span class="paper paper-back"></span>
+        <span class="paper paper-middle"></span>
+        <span class="paper paper-front"></span>
+      </div>
+    </section>
+
+    <section class="catalog" aria-label="Repository files">
+      <div class="filters" id="filters" hidden>
+        <label class="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Search files</span>
+          <input id="query" type="search" placeholder="Search files…" autocomplete="off">
+        </label>
+        <div class="folders" role="group" aria-label="Folder">
+          <button type="button" data-folder="" aria-pressed="true">All folders</button>
+          <button type="button" data-folder="Apps" aria-pressed="false">Apps</button>
+          <button type="button" data-folder="Archive" aria-pressed="false">Archive</button>
+          <button type="button" data-folder="Notes" aria-pressed="false">Notes</button>
+        </div>
+        <label class="type">
+          <span class="visually-hidden">File type</span>
+          <select class="type-select" id="file-type">
+            <option value="">All file types</option>
+            <option value="html">HTML</option>
+            <option value="tsx">TSX</option>
+          </select>
+        </label>
+      </div>
+      <div class="results-bar">
+        <p id="result-count" role="status">14 files</p>
+        <button type="button" id="reset" class="reset" hidden>Clear filters</button>
+      </div>
+      <p class="empty" id="empty" hidden>No files match your search and filters.</p>
+      <ul class="files" role="list">
+        <li class="file" data-folder="Apps" data-type="html" data-keywords="markdown audio tts">
+          <a class="file-link" href="./Apps/markdown-tts-reader.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Apps</span><span>HTML</span></span>
+            <h2>Markdown Reader</h2>
+            <p>Read Markdown in the browser or listen with text-to-speech.</p>
+            <span class="file-path"><span>Apps/markdown-tts-reader.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Notes" data-type="html" data-keywords="travel trip">
+          <a class="file-link" href="./Notes/london_trip.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Notes</span><span>HTML</span></span>
+            <h2>London Winter Itinerary</h2>
+            <p>A five-day London itinerary for 3–7 December.</p>
+            <span class="file-path"><span>Notes/london_trip.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html" data-keywords="course presentation">
+          <a class="file-link" href="./Archive/2026-04-14-business-app-course-pitch.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>Build Your Own Business App</h2>
+            <p>A course pitch on building software around the way a business works.</p>
+            <span class="file-path"><span>Archive/2026-04-14-business-app-course-pitch.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html" data-keywords="ai inteligencia artificial real estate">
+          <a class="file-link" href="./Archive/ie2026-IA-RE.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>La Revolución de la Inteligencia</h2>
+            <p>Material de IE sobre inteligencia artificial aplicada al sector inmobiliario.</p>
+            <span class="file-path"><span>Archive/ie2026-IA-RE.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html" data-keywords="hotel ai inteligencia artificial">
+          <a class="file-link" href="./Archive/ie2026-IA-RE_Hosp.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>La Revolución de la Inteligencia · Hospitality</h2>
+            <p>Edición de hospitality del material de IE sobre inteligencia artificial.</p>
+            <span class="file-path"><span>Archive/ie2026-IA-RE_Hosp.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html" data-keywords="ai inteligencia artificial">
+          <a class="file-link" href="./Archive/ai-masterclass-es.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>La Revolución de la Inteligencia · Masterclass</h2>
+            <p>Cómo la IA está reestructurando el trabajo cualificado.</p>
+            <span class="file-path"><span>Archive/ai-masterclass-es.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html" data-keywords="ai inteligencia artificial vacation rental">
+          <a class="file-link" href="./Archive/vacation-rental-ia-reunion.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>Alquiler Vacacional</h2>
+            <p>Reunión de auditoría de procesos con IA para alquiler vacacional.</p>
+            <span class="file-path"><span>Archive/vacation-rental-ia-reunion.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html" data-keywords="tutorial spreadsheet">
+          <a class="file-link" href="./Archive/gestionar-fuentes-excel-edicion-ejecutiva.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>Cómo gestionar tus fuentes con Excel</h2>
+            <p>Guía para exportar, editar y volver a subir tus fuentes de La Edición Ejecutiva.</p>
+            <span class="file-path"><span>Archive/gestionar-fuentes-excel-edicion-ejecutiva.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html">
+          <a class="file-link" href="./Archive/moneypenny.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>Moneypenny</h2>
+            <p>Archived Moneypenny web project.</p>
+            <span class="file-path"><span>Archive/moneypenny.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html" data-keywords="pádel sports">
+          <a class="file-link" href="./Archive/PadelStats.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>Padel Tracker</h2>
+            <p>Track padel players, matches and statistics.</p>
+            <span class="file-path"><span>Archive/PadelStats.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="tsx" data-keywords="pádel typescript code">
+          <a class="file-link" href="https://github.com/AlexAdC/AlexAdC.github.io/blob/main/Archive/padel-tracker.tsx">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>TSX</span></span>
+            <h2>Padel Tracker · React Source</h2>
+            <p>The TypeScript and React source for the padel tracker.</p>
+            <span class="file-path"><span>Archive/padel-tracker.tsx</span><span class="arrow" aria-hidden="true">↗</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html" data-keywords="contacts">
+          <a class="file-link" href="./Archive/crm.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>People CRM</h2>
+            <p>A browser-based contact management tool.</p>
+            <span class="file-path"><span>Archive/crm.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html" data-keywords="calendar">
+          <a class="file-link" href="./Archive/crm_task_scheduler.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>CRM Task Scheduler</h2>
+            <p>An interface for scheduling CRM follow-up tasks.</p>
+            <span class="file-path"><span>Archive/crm_task_scheduler.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="file" data-folder="Archive" data-type="html" data-keywords="ai llm cost">
+          <a class="file-link" href="./Archive/token_price_calc.html">
+            <span class="file-meta"><span class="file-folder"><i aria-hidden="true"></i>Archive</span><span>HTML</span></span>
+            <h2>AI Token Price Calculator</h2>
+            <p>Estimate model costs from token usage and pricing.</p>
+            <span class="file-path"><span>Archive/token_price_calc.html</span><span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>AlexAdC · File directory</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <script>
+    const search = document.querySelector('#query');
+    const typeSelect = document.querySelector('#file-type');
+    const folderButtons = [...document.querySelectorAll('.folders button')];
+    const count = document.querySelector('#result-count');
+    const empty = document.querySelector('#empty');
+    const reset = document.querySelector('#reset');
+
+    function normalize(value) {
+      return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    }
+
+    const files = [...document.querySelectorAll('.file')].map(element => ({
+      element,
+      folder: element.dataset.folder,
+      type: element.dataset.type,
+      terms: normalize(element.textContent + ' ' + (element.dataset.keywords || ''))
+    }));
+
+    let activeFolder = '';
+
+    function updateResults() {
+      const query = normalize(search.value);
+      const tokens = query ? query.split(/\s+/) : [];
+      let visible = 0;
+
+      for (const file of files) {
+        const matches = (!activeFolder || file.folder === activeFolder)
+          && (!typeSelect.value || file.type === typeSelect.value)
+          && tokens.every(token => file.terms.includes(token));
+
+        file.element.hidden = !matches;
+        if (matches) visible++;
+      }
+
+      count.textContent = visible === files.length
+        ? `${visible} files`
+        : `${visible} of ${files.length} files`;
+      empty.hidden = visible > 0;
+      reset.hidden = !search.value && !typeSelect.value && !activeFolder;
+
+      for (const button of folderButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.folder === activeFolder));
+      }
+    }
+
+    search.addEventListener('input', updateResults);
+    typeSelect.addEventListener('change', updateResults);
+    for (const button of folderButtons) {
+      button.addEventListener('click', () => {
+        activeFolder = button.dataset.folder;
+        updateResults();
+      });
+    }
+    reset.addEventListener('click', () => {
+      search.value = '';
+      typeSelect.value = '';
+      activeFolder = '';
+      updateResults();
+      search.focus();
+    });
+
+    updateResults();
+    document.querySelector('#filters').hidden = false;
+  </script>
+</body>
+</html>
