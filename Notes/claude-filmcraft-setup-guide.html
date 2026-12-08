@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Let Claude Edit in FilmCraft — Setup Guide</title>
+<style>
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --cream:#F3ECE4; --paper:#FBF7F1; --ink:#121214; --mute:#5C554F; --soft:#8A7F74; --orange:#E8761B; --orange2:#FF8A1F; --well:#E9E1D6; --line:#E2D8CB; --red:#C9452F; }
+html, body { background: var(--cream); color: var(--ink); font-family: "Avenir Next", "Avenir", "Helvetica Neue", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 8.5in; height: 11in; padding: 0.62in 0.7in 0.55in; position: relative; overflow: hidden; page-break-after: always; background: var(--cream); }
+.page:last-child { page-break-after: auto; }
+.foot { position: absolute; left: 0.7in; right: 0.7in; bottom: 0.32in; display: flex; justify-content: space-between; font-size: 8.5pt; color: var(--soft); letter-spacing: .08em; }
+.foot b { color: var(--orange); font-weight: 600; }
+.label { font-weight: 600; font-size: 8.5pt; letter-spacing: .3em; text-transform: uppercase; color: var(--orange); display: flex; align-items: center; gap: 8px; }
+.bead { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; background: radial-gradient(circle at 34% 30%, #FFD2A3 0%, #FF9435 35%, #F07A10 65%, #B95400 100%);  }
+h1 { font-weight: 800; font-size: 40pt; line-height: 1.02; letter-spacing: -.02em; }
+h2 { font-weight: 800; font-size: 21pt; letter-spacing: -.015em; line-height: 1.1; }
+h3 { font-weight: 700; font-size: 12.5pt; margin-top: 12px; }
+p, li { font-size: 10.5pt; line-height: 1.5; color: #2A2725; }
+p + p { margin-top: 7px; }
+.mute { color: var(--mute); }
+.o { color: var(--orange); }
+a { color: var(--orange); text-decoration: none; font-weight: 600; }
+.card { background: linear-gradient(180deg, #FFFDF9 0%, #F5EEE5 100%); border-radius: 18px; padding: 18px 20px; border: 1px solid #E4D9CB; border-bottom: 3px solid #DACCBB; }
+.code { font-family: "SF Mono", "Menlo", monospace; font-size: 9pt; line-height: 1.55; background: #1E1B19; color: #F4EEE6; border-radius: 12px; padding: 11px 14px; margin: 8px 0 4px; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; }
+.code .c { color: #9B9087; } .code .p { color: var(--orange2); }
+code { font-family: "SF Mono", "Menlo", monospace; font-size: 9pt; background: var(--well); padding: 1px 5px; border-radius: 5px; }
+.step { display: grid; grid-template-columns: 46px 1fr; gap: 14px; margin-top: 16px; }
+.num { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16pt; color: #fff; background: radial-gradient(circle at 34% 30%, #FFC48C 0%, #FF9435 35%, #F07A10 65%, #B95400 100%); border-bottom: 3px solid #B95400; }
+.check { display: block; padding-left: 18px; text-indent: -16px; margin-top: 8px; font-size: 9.8pt; color: #2A2725; }
+.check:before { content: "✓"; margin-right: 6px; color: var(--orange); font-weight: 800; }
+.warn { border-left: 4px solid var(--orange); background: #FFF6EB; border-radius: 0 12px 12px 0; padding: 9px 13px; margin-top: 10px; font-size: 9.8pt; line-height: 1.45; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 10px; font-size: 9.6pt; }
+th { text-align: left; font-size: 8pt; letter-spacing: .2em; text-transform: uppercase; color: var(--orange); padding: 0 10px 6px 0; font-weight: 600; }
+td { vertical-align: top; padding: 9px 10px 9px 0; border-top: 1px solid var(--line); line-height: 1.45; }
+td:first-child { font-weight: 700; width: 34%; }
+.flow { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.node { flex: 1; text-align: center; padding: 14px 8px; }
+.node b { display: block; font-size: 11.5pt; }
+.node span { font-size: 8.6pt; color: var(--mute); }
+.arrow { color: var(--orange); font-weight: 800; font-size: 16pt; }
+.prompt { font-family: "SF Mono", "Menlo", monospace; font-size: 9pt; line-height: 1.5; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; margin-top: 6px; color: var(--ink); }
+.prompt:before { content: "> "; color: var(--orange); font-weight: 700; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tight { padding-top: .5in; } .tight .step { margin-top: 9px; } .tight .card { margin-top: 7px !important; } .tight .code { margin: 5px 0 3px; }
+.pill { display: inline-block; font-size: 8.5pt; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--well); color: var(--mute); margin-right: 6px; }
+</style></head><body>
+
+<!-- ============ COVER ============ -->
+<section class="page" style="padding-top:1.05in">
+  <div class="label"><span class="bead"></span>Lines To Designs · Setup guide</div>
+  <h1 style="margin-top:18px">Let Claude edit<br>your video in <span class="o">FilmCraft</span></h1>
+  <p style="font-size:13pt;margin-top:16px;max-width:5.6in" class="mute">FilmCraft is a free, open-source clone of Premiere Pro. Connect it to Claude Code, and Claude can import your footage, build the timeline, trim, color, mix and export, right inside the app while you watch.</p>
+  <div style="margin-top:20px"><span class="pill">macOS</span><span class="pill">About 10 minutes</span><span class="pill">Free app + Claude Code</span></div>
+
+  <div class="card" style="margin-top:34px">
+    <div class="label"><span class="bead"></span>How it fits together</div>
+    <div class="flow">
+      <div class="card node"><b>You</b><span>type a request</span></div><div class="arrow">→</div>
+      <div class="card node"><b>Claude Code</b><span>plans the edit</span></div><div class="arrow">→</div>
+      <div class="card node"><b>filmcraft-cli</b><span>the MCP connector</span></div><div class="arrow">→</div>
+      <div class="card node"><b>FilmCraft</b><span>runs every command<br>(port 9876)</span></div>
+    </div>
+    <p class="mute" style="margin-top:12px;font-size:9.6pt">Every menu item, button and slider in FilmCraft is a <b>command</b> (650+ of them). The small <code>filmcraft-cli</code> tool hands those commands to Claude through MCP, and FilmCraft runs them live on your timeline.</p>
+  </div>
+
+  <div class="two" style="margin-top:22px">
+    <div class="card"><div class="label"><span class="bead"></span>You'll need</div>
+      <ul style="margin:10px 0 0 16px">
+        <li>A Mac (Apple silicon or Intel)</li>
+        <li>FilmCraft (free)</li>
+        <li>The FilmCraft command-line tool (free)</li>
+        <li>Claude Code, with a Claude plan that includes it</li>
+        <li>The Terminal app (it's already on your Mac)</li>
+      </ul></div>
+    <div class="card"><div class="label"><span class="bead"></span>The five steps</div>
+      <ol style="margin:10px 0 0 18px">
+        <li>Install FilmCraft</li>
+        <li>Download the FilmCraft command-line tool</li>
+        <li>Install Claude Code</li>
+        <li>Open FilmCraft with Claude control on</li>
+        <li>Connect Claude, then test it</li>
+      </ol></div>
+  </div>
+  <div class="warn" style="margin-top:20px"><b>FilmCraft is alpha software.</b> Work on copies of your footage and projects. It can't open Premiere <code>.prproj</code> files yet. Bring sequences in as Final Cut Pro 7 XML instead.</div>
+  <div class="foot"><span><b>LINES TO DESIGNS</b> · linestodesigns.com</span><span>Not affiliated with ArtCraft, Anthropic or Adobe</span></div>
+</section>
+
+<!-- ============ STEPS 1–3 ============ -->
+<section class="page">
+  <div class="label"><span class="bead"></span>Setup · Part 1</div>
+  <h2 style="margin-top:8px">Install the tools</h2>
+
+  <div class="step"><div class="num">1</div><div>
+    <h3 style="margin-top:6px">Install FilmCraft</h3>
+    <p>Go to <a>getartcraft.com/apps/filmcraft</a>, download the Mac version (<code>.dmg</code>), and drag <b>FilmCraft</b> into your <b>Applications</b> folder. Open it once so macOS registers it, then quit it.</p>
+    <div class="check">FilmCraft opens and you see the Premiere-style Editing workspace.</div>
+  </div></div>
+
+  <div class="step"><div class="num">2</div><div>
+    <h3 style="margin-top:6px">Download the FilmCraft command-line tool</h3>
+    <p>On a Mac, this connector is a <b>separate download</b> (the app doesn't include it). Go to <a>github.com/storytold/filmcraft/releases/latest</a> and download <code>filmcraft-cli-&lt;version&gt;-macos-universal.zip</code>. Unzip it. It's signed and notarized by the developers.</p>
+    <p>Make a folder called <code>filmcraft-cli</code> in your home folder, and put the unzipped <code>filmcraft-cli</code> file inside it. Then check it runs, in Terminal:</p>
+    <div class="code"><span class="p">$</span> ~/filmcraft-cli/filmcraft-cli --version</div>
+    <div class="check">It prints a version, like <code>filmcraft-cli 0.7.2</code>.</div>
+  </div></div>
+
+  <div class="step"><div class="num">3</div><div>
+    <h3 style="margin-top:6px">Install Claude Code</h3>
+    <p>Claude Code is Anthropic's coding agent. It runs in Terminal (or inside the Claude desktop app's Code tab). Install it with the official installer, then start it and sign in with your Claude account:</p>
+    <div class="code"><span class="p">$</span> curl -fsSL https://claude.ai/install.sh | bash
+<span class="p">$</span> claude</div>
+    <p class="mute" style="font-size:9.6pt">Already have Node.js? <code>npm install -g @anthropic-ai/claude-code</code> works too. The current install options are at <a>docs.claude.com</a> (Claude Code → Setup).</p>
+    <div class="check">Typing <code>claude</code> opens Claude Code, and you're signed in.</div>
+  </div></div>
+
+  <div class="foot"><span><b>LINES TO DESIGNS</b> · Let Claude edit in FilmCraft</span><span>2 / 6</span></div>
+</section>
+
+<!-- ============ STEPS 4–5 ============ -->
+<section class="page tight">
+  <div class="label"><span class="bead"></span>Setup · Part 2</div>
+  <h2 style="margin-top:8px">Connect Claude to FilmCraft</h2>
+
+  <div class="step"><div class="num">4</div><div>
+    <h3 style="margin-top:6px">Open FilmCraft with Claude control on</h3>
+    <p>FilmCraft only listens for Claude when you start it with its <b>control port</b>. Quit FilmCraft if it's open, then launch it from Terminal:</p>
+    <div class="code"><span class="p">$</span> open -a FilmCraft --args --control 9876</div>
+    <p class="mute" style="font-size:9.6pt">Opening FilmCraft from the Dock or Finder starts it <i>without</i> the port. Use this command every time you want Claude to drive it.</p>
+    <div class="card" style="margin-top:10px;padding:13px 16px">
+      <div class="label"><span class="bead"></span>Optional: a one-click launcher</div>
+      <p style="font-size:9.6pt;margin-top:6px">Save this as <code>Start FilmCraft for Claude.command</code> on your Desktop, run <code>chmod +x</code> on it once, then double-click it whenever you edit with Claude:</p>
+      <div class="code" style="font-size:8.6pt">#!/bin/zsh
+open -a FilmCraft --args --control 9876
+sleep 5
+nc -z 127.0.0.1 9876 &amp;&amp; echo "FilmCraft is ready for Claude" || echo "Not listening: quit FilmCraft and run this again"</div>
+    </div>
+  </div></div>
+
+  <div class="step"><div class="num">5</div><div>
+    <h3 style="margin-top:6px">Connect Claude, then test it</h3>
+    <p>Register FilmCraft as an MCP server in Claude Code. One command, run once:</p>
+    <div class="code"><span class="p">$</span> claude mcp add --scope user filmcraft -- ~/filmcraft-cli/filmcraft-cli mcp --bridge 127.0.0.1:9876</div>
+    <p>With FilmCraft open from step 4, check that both ends can see each other:</p>
+    <div class="code"><span class="c"># the connector reaches the app (prints your project as JSON)</span>
+<span class="p">$</span> ~/filmcraft-cli/filmcraft-cli --bridge 127.0.0.1:9876 inspect project
+
+<span class="c"># Claude sees the server</span>
+<span class="p">$</span> claude mcp list</div>
+    <div class="check">Start <code>claude</code> and ask: <i>"What project is open in FilmCraft? List its bins and sequences."</i> Claude answers from your actual project.</div>
+    <div class="card" style="margin-top:10px;padding:13px 16px">
+      <div class="label"><span class="bead"></span>Using the Claude desktop app instead?</div>
+      <p style="font-size:9.6pt;margin-top:6px">Add this to <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (use your own username in the path), then restart Claude:</p>
+      <div class="code" style="font-size:8.4pt">{ "mcpServers": { "filmcraft": {
+    "command": "/Users/YOUR-NAME/filmcraft-cli/filmcraft-cli",
+    "args": ["mcp", "--bridge", "127.0.0.1:9876"] } } }</div>
+    </div>
+  </div></div>
+  <div class="foot"><span><b>LINES TO DESIGNS</b> · Let Claude edit in FilmCraft</span><span>3 / 6</span></div>
+</section>
+
+<!-- ============ FIRST PROMPTS ============ -->
+<section class="page">
+  <div class="label"><span class="bead"></span>Try it</div>
+  <h2 style="margin-top:8px">Five prompts from the video</h2>
+  <p class="mute" style="margin-top:6px">These are the five editing jobs from the video, easiest to hardest. Point Claude at a folder of <b>copies</b> of your footage.</p>
+
+  <h3>1 · Organize the project <span class="pill" style="margin-left:6px">easy</span></h3>
+  <div class="prompt">Import everything in this folder: ~/Videos/my-shoot. Make bins for A-cam, B-roll, music and VO. Sync the separate VO to the camera by audio, and create a sequence that matches the A-cam.</div>
+
+  <h3>2 · Rough cut from a transcript</h3>
+  <div class="prompt">Here's the transcript with timecodes. Build a rough cut using only the takes where I deliver the line cleanly and look at the camera. Start on the strongest hook. Leave a little padding after each word so nothing gets clipped.</div>
+
+  <h3>3 · Trims, in editor language</h3>
+  <div class="prompt">At every section change, make an L-cut: hold the outgoing picture 6 frames under the next line. Then close every gap the trims left, and keep picture and sound in sync.</div>
+
+  <h3>4 · Color and the mix</h3>
+  <div class="prompt">Apply my camera LUT, then balance every shot on the color checker at the start of the clip. Render the chart frame and check the grey patches. Then set my voice to one flat gain with no effects, and duck the music to about -40 LUFS under my voice.</div>
+
+  <h3>5 · Captions, social cut and export <span class="pill" style="margin-left:6px">hardest</span></h3>
+  <div class="prompt">Cut a 30-second vertical promo from the best lines. Add burned-in captions, two lines max, and a title card. Export an H.264, then render a frame and check the captions are correct.</div>
+
+  <div class="warn" style="margin-top:16px"><b>The prompt that matters most:</b> "Render a frame and check your work." Claude can look at what it made. It can't hear audio, so give it the transcript, and check anything sound-related by ear.</div>
+  <div class="foot"><span><b>LINES TO DESIGNS</b> · Let Claude edit in FilmCraft</span><span>4 / 6</span></div>
+</section>
+
+<!-- ============ TIPS + TROUBLESHOOTING ============ -->
+<section class="page">
+  <div class="label"><span class="bead"></span>Get better results</div>
+  <h2 style="margin-top:8px">Tips from the test</h2>
+  <div class="two" style="margin-top:12px">
+    <div class="card"><h3 style="margin-top:0">Talk like an editor</h3><p style="font-size:9.8pt">Frames, J-cuts, L-cuts, ripple, roll. Precise editing language gets precise results. "Make it flow better" doesn't.</p></div>
+    <div class="card"><h3 style="margin-top:0">Give it references</h3><p style="font-size:9.8pt">Show Claude an old edit or a style you like. Creatively it went from a B− to a B+ once it had examples.</p></div>
+    <div class="card"><h3 style="margin-top:0">Hand off the busywork</h3><p style="font-size:9.8pt">Organizing, assembling from a transcript, frame trims, loudness, captions and exports are where it shines.</p></div>
+    <div class="card"><h3 style="margin-top:0">Finish in Premiere</h3><p style="font-size:9.8pt">Ask Claude to export a Final Cut Pro 7 XML. Premiere imports it, so you can do the finishing there.</p></div>
+  </div>
+
+  <h2 style="margin-top:22px;font-size:17pt">Troubleshooting</h2>
+  <table>
+    <tr><th>If this happens</th><th>Do this</th></tr>
+    <tr><td>Claude says it can't connect to FilmCraft</td><td>FilmCraft was opened without the control port. Quit it and relaunch with <code>open -a FilmCraft --args --control 9876</code>. Check with <code>nc -z 127.0.0.1 9876 &amp;&amp; echo ok</code>.</td></tr>
+    <tr><td><code>claude mcp list</code> shows filmcraft as failed</td><td>Check the path in your <code>claude mcp add</code> command points at the real <code>filmcraft-cli</code> file, and that FilmCraft is running with the port.</td></tr>
+    <tr><td>macOS won't run the command-line tool</td><td>Open <b>System Settings › Privacy &amp; Security</b> and choose <b>Open Anyway</b> for <code>filmcraft-cli</code>, then run it again.</td></tr>
+    <tr><td>The FilmCraft window freezes or stops updating</td><td>Save, quit FilmCraft, and relaunch it with the control port. If it offers to recover unsaved changes, recover them.</td></tr>
+    <tr><td>Claude seems stuck during an export</td><td>Exports run inside FilmCraft and can take a while at 4K. Let it finish. The progress shows in FilmCraft.</td></tr>
+    <tr><td>You want Claude to edit without the app open</td><td>Use headless mode on a project file: <code>filmcraft-cli mcp --project my.fcproj</code>. You won't see it live, but it works.</td></tr>
+  </table>
+  <div class="foot"><span><b>LINES TO DESIGNS</b> · Let Claude edit in FilmCraft</span><span>5 / 6</span></div>
+</section>
+
+<!-- ============ OTHER PLATFORMS + LINKS ============ -->
+<section class="page">
+  <div class="label"><span class="bead"></span>Reference</div>
+  <h2 style="margin-top:8px">Windows and Linux</h2>
+  <p style="margin-top:8px">FilmCraft runs on both, and their installers <b>include</b> the command-line tool. You don't need a separate download.</p>
+  <table>
+    <tr><th></th><th>Windows</th><th>Linux</th></tr>
+    <tr><td>Command-line tool</td><td><code>C:\Program Files\FilmCraft\filmcraft-cli.exe</code></td><td><code>/usr/bin/filmcraft-cli</code> (deb / rpm)</td></tr>
+    <tr><td>Start the app for Claude</td><td>Run <code>filmcraft.exe --control 9876</code> from its folder</td><td><code>filmcraft --control 9876</code></td></tr>
+    <tr><td>Connect Claude</td><td style="overflow-wrap:anywhere"><code>claude mcp add --scope user filmcraft -- "C:\Program Files\FilmCraft\filmcraft-cli.exe" mcp --bridge 127.0.0.1:9876</code></td><td style="overflow-wrap:anywhere"><code>claude mcp add --scope user filmcraft -- filmcraft-cli mcp --bridge 127.0.0.1:9876</code></td></tr>
+  </table>
+
+  <h2 style="margin-top:26px">Links</h2>
+  <div class="card" style="margin-top:12px">
+    <table style="margin-top:0">
+      <tr><td>FilmCraft download</td><td><a>getartcraft.com/apps/filmcraft</a></td></tr>
+      <tr><td>Command-line tool and releases</td><td><a>github.com/storytold/filmcraft/releases</a></td></tr>
+      <tr><td>Agent and MCP docs</td><td><a>github.com/storytold/filmcraft</a> → docs/agents.md</td></tr>
+      <tr><td>Claude Code docs</td><td><a>docs.claude.com</a></td></tr>
+      <tr><td>ArtCraft community</td><td><a>discord.gg/artcraft</a></td></tr>
+      <tr><td>Get a pro review of your edit</td><td><a>linestodesigns.com/dan-has-notes</a></td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:22px;text-align:center;padding:22px">
+    <div class="label" style="justify-content:center"><span class="bead"></span>Watch the full test</div>
+    <p style="font-size:14pt;font-weight:800;margin-top:8px">Claude Code Can Now Edit a Premiere Timeline (sort of)</p>
+    <p class="mute" style="font-size:9.8pt;margin-top:4px">Part of the series <i>Free After Effects and Premiere Pro Alternatives (Tested)</i> on Lines To Designs.</p>
+  </div>
+  <p class="mute" style="font-size:8.4pt;margin-top:18px;line-height:1.45">FilmCraft is free, open-source software by the ArtCraft team (MIT or Apache-2.0). This guide is not affiliated with ArtCraft, Anthropic or Adobe. Premiere Pro is a trademark of Adobe Inc. Steps checked on macOS with FilmCraft's command-line tool 0.7.2, October 2026. Details can change as FilmCraft moves fast, so check the docs links if something differs.</p>
+  <div class="foot"><span><b>LINES TO DESIGNS</b> · Let Claude edit in FilmCraft</span><span>6 / 6</span></div>
+</section>
+</body></html>
