@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frozen Protein Chickpea Cookie Dough Recipe</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --text: #2c241e;
+      --muted: #6e6259;
+      --accent: #b5651d;
+      --accent-soft: #f5ebe0;
+      --border: #e8dfd5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(44, 36, 30, 0.08);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    header {
+      background: linear-gradient(135deg, #3b281c 0%, #63422c 100%);
+      color: #fff;
+      padding: 2.5rem 2rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p.subtitle {
+      color: #f0e4d7;
+      font-size: 1rem;
+      max-width: 620px;
+    }
+
+    .meta-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      background: var(--accent-soft);
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meta-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .meta-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 0.15rem;
+    }
+
+    main {
+      padding: 2rem;
+    }
+
+    section {
+      margin-bottom: 2.25rem;
+    }
+
+    section:last-child {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--accent-soft);
+    }
+
+    .ingredients-list {
+      list-style: none;
+    }
+
+    .ingredients-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .ingredients-list li:last-child {
+      border-bottom: none;
+    }
+
+    .ingredients-list input[type="checkbox"] {
+      margin-top: 0.3rem;
+      accent-color: var(--accent);
+      width: 1.05rem;
+      height: 1.05rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ingredients-list label {
+      cursor: pointer;
+    }
+
+    .ingredients-list input[type="checkbox"]:checked + label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .steps-list {
+      list-style: none;
+      counter-reset: step-counter;
+    }
+
+    .step-card {
+      counter-increment: step-counter;
+      position: relative;
+      padding: 1.15rem 1.25rem 1.15rem 3.5rem;
+      margin-bottom: 1rem;
+      background: #fdfbf8;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .step-card::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 1rem;
+      top: 1.15rem;
+      width: 1.75rem;
+      height: 1.75rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .step-note {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .tips-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .tips-box ul {
+      padding-left: 1.2rem;
+    }
+
+    .tips-box li {
+      margin-bottom: 0.65rem;
+    }
+
+    .tips-box li:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fcfaf7;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .container {
+        box-shadow: none;
+        border: none;
+      }
+      header {
+        background: #3b281c !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <article class="container">
+    <header>
+      <h1>Frozen Protein Chickpea Cookie Dough</h1>
+      <p class="subtitle">
+        The secret to keeping chickpea cookie dough scoopable and ice cream-like in the freezer—instead of turning into a rock-hard brick—is combining healthy fats (nut butter and a touch of yogurt or coconut cream) with a liquid sweetener (maple syrup or honey), which lowers the freezing point.
+      </p>
+    </header>
+
+    <div class="meta-bar">
+      <div class="meta-item">
+        <span class="meta-label">Prep Time</span>
+        <span class="meta-value">10 minutes</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Freeze Time</span>
+        <span class="meta-value">2–3 hours</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Yield</span>
+        <span class="meta-value">4 generous scoops</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Protein</span>
+        <span class="meta-value">~14–16g per scoop</span>
+      </div>
+    </div>
+
+    <main>
+      <section>
+        <h2>Ingredients</h2>
+        <ul class="ingredients-list">
+          <li>
+            <input type="checkbox" id="ing-1">
+            <label for="ing-1"><strong>1 can (15 oz / 400g) chickpeas</strong>, drained, rinsed, and patted completely dry</label>
+          </li>
+          <li>
+            <input type="checkbox" id="ing-2">
+            <label for="ing-2"><strong>1/3 cup (85g) creamy cashew, almond, or peanut butter</strong> (cashew butter gives the most neutral "classic" cookie dough flavor)</label>
+          </li>
+          <li>
+            <input type="checkbox" id="ing-3">
+            <label for="ing-3"><strong>1–2 scoops (30–60g) vanilla or snickerdoodle protein powder</strong> (plant-based or a whey-casein blend works best)</label>
+          </li>
+          <li>
+            <input type="checkbox" id="ing-4">
+            <label for="ing-4"><strong>1/4 cup (60ml) pure maple syrup or honey</strong></label>
+          </li>
+          <li>
+            <input type="checkbox" id="ing-5">
+            <label for="ing-5"><strong>2–3 tbsp full-fat Greek yogurt or canned coconut cream</strong> (adds richness and prevents ice crystals)</label>
+          </li>
+          <li>
+            <input type="checkbox" id="ing-6">
+            <label for="ing-6"><strong>2 tsp pure vanilla extract</strong> (the trace alcohol helps keep the frozen dough soft)</label>
+          </li>
+          <li>
+            <input type="checkbox" id="ing-7">
+            <label for="ing-7"><strong>1/4 tsp fine sea salt</strong> (essential to mask the chickpea flavor)</label>
+          </li>
+          <li>
+            <input type="checkbox" id="ing-8">
+            <label for="ing-8"><strong>2–4 tbsp milk of choice</strong>, as needed to thin</label>
+          </li>
+          <li>
+            <input type="checkbox" id="ing-9">
+            <label for="ing-9"><strong>1/3 cup (60g) mini chocolate chips</strong> (minis distribute better and are easier to bite when frozen)</label>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Instructions</h2>
+        <ol class="steps-list">
+          <li class="step-card">
+            <div class="step-header">
+              <span class="step-title">Dry the chickpeas thoroughly</span>
+              <span class="step-note">Key for smooth texture</span>
+            </div>
+            <p>Drain and rinse the chickpeas, then spread them on a clean kitchen towel or paper towels and pat them completely dry. Gently rub them in the towel to loosen any skins—discarding the loose skins gives you a velvety, ice-cream-base smoothness.</p>
+          </li>
+          <li class="step-card">
+            <div class="step-header">
+              <span class="step-title">Blend the wet base</span>
+              <span class="step-note">1–2 minutes</span>
+            </div>
+            <p>Add the dried chickpeas, nut butter, maple syrup, Greek yogurt (or coconut cream), vanilla extract, and sea salt to a food processor. Blend on high for 1 to 2 minutes, scraping down the sides halfway through, until completely smooth with no grainy bits.</p>
+          </li>
+          <li class="step-card">
+            <div class="step-header">
+              <span class="step-title">Incorporate the protein powder</span>
+            </div>
+            <p>Add the protein powder and 2 tablespoons of milk. Pulse to combine, then blend until thick and creamy. If you're using plant-based protein or 2 full scoops, add another 1 to 2 tablespoons of milk until it reaches a thick, soft-serve consistency.</p>
+          </li>
+          <li class="step-card">
+            <div class="step-header">
+              <span class="step-title">Fold in the chocolate chips</span>
+            </div>
+            <p>Remove the blade from the food processor (or transfer the dough to a bowl) and fold in the mini chocolate chips by hand so they stay intact.</p>
+          </li>
+          <li class="step-card">
+            <div class="step-header">
+              <span class="step-title">Freeze for ice cream texture</span>
+              <span class="step-note">2–3 hours</span>
+            </div>
+            <p>Transfer the dough to a shallow, airtight freezer-safe container and smooth the top. Press a piece of parchment paper directly onto the surface to prevent freezer burn, seal the lid, and freeze for 2 to 3 hours for a firm, scoopable texture.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Freezer &amp; Serving Tips</h2>
+        <div class="tips-box">
+          <ul>
+            <li><strong>The 5-minute thaw rule:</strong> If you leave the dough in the freezer overnight, let the container sit on the counter for 5 to 10 minutes before scooping. Use a warm metal ice cream scoop (run it under hot water first) to get clean, rounded scoops.</li>
+            <li><strong>Pre-portioned bites:</strong> For grab-and-go eating straight from the freezer without waiting, use a cookie scoop to portion the dough into balls on a parchment-lined tray, freeze until solid, and transfer to a zip-top bag.</li>
+            <li><strong>Protein powder swap:</strong> Pure whey isolate can turn slightly gummy when blended with chickpeas. If that's what you have on hand, stick to 1 scoop and add an extra tablespoon of nut butter to balance the texture.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Protein values vary depending on the brand and number of scoops of protein powder used.
+    </footer>
+  </article>
+</body>
+</html>
