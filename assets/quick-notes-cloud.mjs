@@ -124,7 +124,7 @@ async function start() {
     if (!account) return;
     cache();
     message.textContent = "Edits waiting to sync…";
-    schedule();
+    schedule(0);
   });
 
   form.addEventListener("submit", async event => {
