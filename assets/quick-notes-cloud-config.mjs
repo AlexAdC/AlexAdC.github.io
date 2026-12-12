@@ -1,2 +1,4 @@
-// Set the project URL and publishable key after provisioning the notes backend.
-export const cloudConfig = null;
+export const cloudConfig = Object.freeze({
+  url: "https://kpswqlydzmvthlftaayy.supabase.co",
+  key: "sb_publishable_ZMPSXTiiv9k7CdMbRBVdyg_9pph55AT",
+});
