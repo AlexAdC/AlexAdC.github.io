@@ -6,7 +6,10 @@
   <meta name="theme-color" content="#f7f6f1">
   <title>Quick Notes · Alex OS</title>
   <link rel="stylesheet" href="../assets/alex-os.css">
+  <link rel="stylesheet" href="../assets/quick-notes.css">
+  <script src="../assets/marked.umd.js" defer></script>
   <script src="../assets/quick-notes.js" defer></script>
+  <script src="../assets/quick-notes-cloud.mjs" type="module"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,9 +22,20 @@
   <main class="wrap page" id="main">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Quick Notes</span></nav>
     <h1>Quick Notes</h1>
-    <p class="subheading">Markdown notes saved in this browser.</p>
+    <p class="subheading">Write in Markdown. Use *text* or **text** for bold and _text_ for italics.</p>
+    <section class="panel note-sync" id="note-sync" aria-label="Sync across devices" hidden>
+      <form class="note-sync-form" id="note-sign-in">
+        <label for="note-email">Email</label>
+        <input id="note-email" name="email" type="email" autocomplete="email" required>
+        <button class="button" type="submit">Email sign-in link</button>
+      </form>
+      <button class="button" id="note-sync-now" type="button" hidden>Sync now</button>
+      <button class="button" id="note-sign-out" type="button" hidden>Sign out</button>
+      <p class="note-status" id="note-sync-status" role="status">Sign in to sync notes with your other devices.</p>
+    </section>
     <div class="notes-layout">
-      <aside class="panel note-sidebar" aria-label="Saved notes">
+      <aside class="panel note-sidebar" aria-labelledby="saved-notes">
+        <h2 id="saved-notes" tabindex="-1">All notes</h2>
         <button id="new-note" class="button primary" type="button">New note</button>
         <ul id="note-list" class="note-list"></ul>
         <p id="no-notes" class="notes-empty">Your saved notes will appear here.</p>
@@ -29,18 +43,28 @@
           <summary>Manage notes</summary>
           <div class="note-controls">
             <button id="import-note" class="button" type="button">Import .md</button>
+            <a class="button" href="../open.html?project=Notes%2Findex.html">Reference notes</a>
             <button id="download-all" class="button" type="button" disabled>Download all</button>
           </div>
           <input id="import-files" type="file" accept=".md,.markdown,text/markdown" multiple hidden>
         </details>
       </aside>
       <section class="panel note-editor" aria-label="Markdown editor">
+        <div class="note-editor-toolbar">
+          <div class="note-controls">
+            <button id="save-note" class="button primary" type="button" disabled>Save note</button>
+            <button id="delete-note" class="button note-delete" type="button" disabled>Delete note</button>
+          </div>
+          <button id="source-mode" class="button" type="button" aria-pressed="false">Markdown source</button>
+        </div>
+        <span class="sr-only" id="live-instructions">Select a block to edit its Markdown. Press Escape to return to the formatted block.</span>
+        <div id="note-preview" class="note-preview" aria-label="Live preview" aria-describedby="live-instructions"></div>
+        <button id="append-block" class="button note-append" type="button">Add paragraph</button>
         <label class="sr-only" for="markdown">Markdown</label>
-        <textarea id="markdown" aria-describedby="note-status" placeholder="Start typing…"></textarea>
+        <textarea id="markdown" hidden aria-describedby="note-status" placeholder="Start typing…"></textarea>
         <div class="note-controls">
           <button id="copy-note" class="button" type="button" disabled>Copy Markdown</button>
           <button id="download-note" class="button" type="button" disabled>Download .md</button>
-          <button id="delete-note" class="button" type="button" disabled>Delete note</button>
         </div>
         <p class="note-status" id="note-status" role="status"></p>
         <noscript>Quick Notes requires JavaScript to save and export text.</noscript>
