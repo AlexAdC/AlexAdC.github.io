@@ -3,66 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Browse AlexAdC's apps, archived projects, and notes.">
-  <meta name="theme-color" content="#f6f4ee">
-  <title>Alex's Notes</title>
-  <link rel="stylesheet" href="./directory.css">
+  <meta name="theme-color" content="#f7f6f1">
+  <title>Alex OS</title>
+  <link rel="stylesheet" href="./assets/alex-os.css">
+  <script src="./assets/home.js" defer></script>
 </head>
-<body id="top">
-  <header class="site-header wrap">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">AC</span>AlexAdC</a>
-    <a class="github" href="https://github.com/AlexAdC/AlexAdC.github.io">GitHub <span aria-hidden="true">↗</span></a>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">A</span>Alex OS</a>
+      <a class="button" href="./quick-notes/index.html">Quick Notes</a>
+    </div>
   </header>
-
-  <main class="wrap">
-    <section class="hero" aria-labelledby="page-title">
-      <div>
-        <h1 id="page-title">Alex's Notes</h1>
-        <p>Open a folder to browse its files.</p>
+  <main class="wrap page" id="main">
+    <div class="home-heading">
+      <h1>Workspace</h1>
+      <div class="search">
+        <label class="sr-only" for="project-search">Find a project or tool</label>
+        <span class="search-mark" aria-hidden="true"></span>
+        <input id="project-search" type="search" placeholder="Find a project or tool" autocomplete="off">
       </div>
-      <div class="illustration" aria-hidden="true">
-        <span class="paper paper-back"></span>
-        <span class="paper paper-middle"></span>
-        <span class="paper paper-front"></span>
-      </div>
-    </section>
-    <ul class="folder-grid" aria-label="Folders" role="list">
-      <li class="theme-apps">
-        <a class="folder-card" href="./Apps/">
-          <span class="folder-icon" aria-hidden="true"></span>
-          <div class="folder-details">
-            <h2>Apps</h2>
-            <p>Tools you can run in your browser.</p>
-          </div>
-          <span class="folder-card-footer"><span>1 file</span><span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      <li class="theme-archive">
-        <a class="folder-card" href="./Archive/">
-          <span class="folder-icon" aria-hidden="true"></span>
-          <div class="folder-details">
-            <h2>Archive</h2>
-            <p>Past projects, presentations, and source files.</p>
-          </div>
-          <span class="folder-card-footer"><span>12 files</span><span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      <li class="theme-notes">
-        <a class="folder-card" href="./Notes/">
-          <span class="folder-icon" aria-hidden="true"></span>
-          <div class="folder-details">
-            <h2>Notes</h2>
-            <p>Itineraries and reference notes.</p>
-          </div>
-          <span class="folder-card-footer"><span>3 files</span><span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-      </li>
-    </ul>
+    </div>
+    <p id="search-status" class="sr-only" aria-live="polite"></p>
+    <div class="grid">
+      <section class="panel" data-section="relationships">
+        <h2 class="panel-title"><a href="./relationships/index.html">Relationships<span class="arrow" aria-hidden="true">→</span></a></h2>
+        <ul class="items">
+        <li data-search="Relationships Family"><a class="item-link" href="./relationships/family/index.html"><span>Family</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Relationships Friends Liga de Pádel League fixtures and standings Padel Tracker Players, matches, and statistics"><a class="item-link" href="./relationships/friends/index.html"><span>Friends</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Relationships Travel London Winter Itinerary 3–7 December"><a class="item-link" href="./relationships/travel/index.html"><span>Travel</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Relationships Teaching Build Your Own Business App Course pitch La Revolución de la Inteligencia IE material on AI in real estate La Revolución de la Inteligencia · Hospitality IE hospitality edition La Revolución de la Inteligencia · Masterclass Spanish-language masterclass Cómo gestionar tus fuentes con Excel La Edición Ejecutiva guide"><a class="item-link" href="./relationships/teaching/index.html"><span>Teaching</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Relationships Memories"><a class="item-link" href="./relationships/memories/index.html"><span>Memories</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        </ul>
+      </section>
+      <section class="panel" data-section="projects">
+        <h2 class="panel-title"><a href="./projects/index.html">Projects<span class="arrow" aria-hidden="true">→</span></a></h2>
+        <ul class="items">
+        <li data-search="Projects Books"><a class="item-link" href="./projects/books/index.html"><span>Books</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Projects Films Let Claude Edit in FilmCraft Setup guide"><a class="item-link" href="./projects/films/index.html"><span>Films</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Projects Music"><a class="item-link" href="./projects/music/index.html"><span>Music</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Projects Games"><a class="item-link" href="./projects/games/index.html"><span>Games</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Projects Learning Markdown TTS Reader Read or listen to a Markdown document"><a class="item-link" href="./projects/learning/index.html"><span>Learning</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Projects Do-it-yourself"><a class="item-link" href="./projects/do-it-yourself/index.html"><span>Do-it-yourself</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Projects Services as Software (SAS) Moneypenny Archived web project People CRM Archived contact directory CRM Task Scheduler Schedule and track follow-ups AI Token Price Calculator Estimate model usage costs Alquiler Vacacional AI process audit workshop"><a class="item-link" href="./projects/sas/index.html"><span>Services as Software (SAS)</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        </ul>
+      </section>
+      <section class="panel" data-section="health">
+        <h2 class="panel-title"><a href="./health/index.html">Health<span class="arrow" aria-hidden="true">→</span></a></h2>
+        <ul class="items">
+        <li data-search="Health Recipes Frozen Protein Chickpea Cookie Dough Recipe"><a class="item-link" href="./health/recipes/index.html"><span>Recipes</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Health Gym"><a class="item-link" href="./health/gym/index.html"><span>Gym</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Health Health Stats"><a class="item-link" href="./health/health-stats/index.html"><span>Health Stats</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Health Sleep"><a class="item-link" href="./health/sleep/index.html"><span>Sleep</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Health Mental Health"><a class="item-link" href="./health/mental-health/index.html"><span>Mental Health</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        </ul>
+      </section>
+      <section class="panel" data-section="auto-life">
+        <h2 class="panel-title"><a href="./auto-life/index.html">Auto Life<span class="arrow" aria-hidden="true">→</span></a></h2>
+        <ul class="items">
+        <li data-search="Auto Life Finance"><a class="item-link" href="./auto-life/finance/index.html"><span>Finance</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Auto Life Car"><a class="item-link" href="./auto-life/car/index.html"><span>Car</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Auto Life School"><a class="item-link" href="./auto-life/school/index.html"><span>School</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Auto Life House"><a class="item-link" href="./auto-life/house/index.html"><span>House</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        </ul>
+      </section>
+    </div>
+    <p class="panel empty" id="no-results" hidden>No projects match your search.</p>
+    <footer class="footbar"><a href="./Archive/index.html">Original archive</a></footer>
   </main>
-
-  <footer class="wrap">
-    <span>Alex's Notes</span>
-    <a href="#top">Back to top ↑</a>
-  </footer>
 </body>
 </html>

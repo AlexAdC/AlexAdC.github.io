@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f1">
+  <title>Quick Notes · Alex OS</title>
+  <link rel="stylesheet" href="../assets/alex-os.css">
+  <script src="../assets/quick-notes.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">A</span>Alex OS</a>
+      <a class="button" href="./index.html" aria-current="page">Quick Notes</a>
+    </div>
+  </header>
+  <main class="wrap page" id="main">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Quick Notes</span></nav>
+    <h1>Quick Notes</h1>
+    <p class="subheading">Markdown notes saved in this browser.</p>
+    <div class="notes-layout">
+      <aside class="panel note-sidebar" aria-label="Saved notes">
+        <button id="new-note" class="button primary" type="button">New note</button>
+        <ul id="note-list" class="note-list"></ul>
+        <p id="no-notes" class="notes-empty">Your saved notes will appear here.</p>
+        <details class="note-tools">
+          <summary>Manage notes</summary>
+          <div class="note-controls">
+            <button id="import-note" class="button" type="button">Import .md</button>
+            <button id="download-all" class="button" type="button" disabled>Download all</button>
+          </div>
+          <input id="import-files" type="file" accept=".md,.markdown,text/markdown" multiple hidden>
+        </details>
+      </aside>
+      <section class="panel note-editor" aria-label="Markdown editor">
+        <label class="sr-only" for="markdown">Markdown</label>
+        <textarea id="markdown" aria-describedby="note-status" placeholder="Start typing…"></textarea>
+        <div class="note-controls">
+          <button id="copy-note" class="button" type="button" disabled>Copy Markdown</button>
+          <button id="download-note" class="button" type="button" disabled>Download .md</button>
+          <button id="delete-note" class="button" type="button" disabled>Delete note</button>
+        </div>
+        <p class="note-status" id="note-status" role="status"></p>
+        <noscript>Quick Notes requires JavaScript to save and export text.</noscript>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
