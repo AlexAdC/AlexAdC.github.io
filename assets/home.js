@@ -1,15 +1,16 @@
 const search = document.querySelector("#project-search");
 const panels = [...document.querySelectorAll(".grid .panel")];
 const noResults = document.querySelector("#no-results");
+const normalize = value => value.toLowerCase().normalize("NFD").replace(/\p{Mark}/gu, "");
 const count = document.querySelector("#search-status");
 
 search.addEventListener("input", () => {
-  const words = search.value.toLowerCase().trim().split(/\s+/);
+  const words = normalize(search.value).trim().split(/\s+/);
   let matches = 0;
   for (const panel of panels) {
     let panelMatches = 0;
-    for (const item of panel.querySelectorAll("li[data-search]")) {
-      const haystack = item.dataset.search.toLowerCase();
+    for (const item of panel.querySelectorAll("li")) {
+      const haystack = normalize(item.dataset.search ?? item.textContent);
       item.hidden = !words.every(word => haystack.includes(word));
       if (!item.hidden) panelMatches += 1;
     }
