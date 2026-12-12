@@ -50,7 +50,17 @@ button, summary { cursor: pointer; }
   background: var(--surface);
 }
 
-.topbar { border-bottom: 1px solid var(--line); }
+html { scroll-padding-top: 85px; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.workspace-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.project-viewer { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
+.project-viewer iframe { display: block; width: 100%; height: 100%; border: 0; }
 .topbar .wrap {
   display: flex;
   justify-content: space-between;
