@@ -6,69 +6,130 @@
   <meta name="theme-color" content="#f7f6f1">
   <title>Quick Notes · Alex OS</title>
   <link rel="stylesheet" href="../assets/alex-os.css">
-  <link rel="stylesheet" href="../assets/quick-notes.css">
+  <link rel="stylesheet" href="../assets/quick-notes-editor.css">
   <script src="../assets/marked.umd.js" defer></script>
-  <script src="../assets/quick-notes.js" defer></script>
+  <script src="../assets/quick-notes-format.js" defer></script>
+  <script src="../assets/quick-notes-editor.js" defer></script>
   <script src="../assets/quick-notes-cloud.mjs" type="module"></script>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
+<body class="quick-notes-page">
+  <a class="skip-link" href="#markdown">Skip to editor</a>
   <header class="topbar">
     <div class="wrap">
       <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">A</span>Alex OS</a>
-      <a class="button" href="./index.html" aria-current="page">Quick Notes</a>
+      <div class="note-header-actions">
+        <button id="notes-toggle" class="note-action" type="button" aria-controls="note-sidebar" aria-expanded="false">Notes</button>
+        <button id="new-note" class="note-action" type="button">New note</button>
+      </div>
     </div>
   </header>
-  <main class="wrap page" id="main">
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Quick Notes</span></nav>
-    <h1>Quick Notes</h1>
-    <p class="subheading">Notes autosave every five seconds. Use *text* or **text** for bold and _text_ for italics.</p>
-    <section class="panel note-sync" id="note-sync" aria-label="Sync across devices" hidden>
-      <form class="note-sync-form" id="note-sign-in">
-        <label for="note-email">Email</label>
-        <input id="note-email" name="email" type="email" autocomplete="email" required>
-        <button class="button" type="submit">Email sign-in link</button>
-      </form>
-      <button class="button" id="note-sync-now" type="button" hidden>Sync now</button>
-      <button class="button" id="note-sign-out" type="button" hidden>Sign out</button>
-      <p class="note-status" id="note-sync-status" role="status">Sign in to sync notes with your other devices.</p>
-    </section>
-    <div class="notes-layout">
-      <aside class="panel note-sidebar" aria-labelledby="saved-notes">
-        <h2 id="saved-notes" tabindex="-1">All notes</h2>
-        <button id="new-note" class="button primary" type="button">New note</button>
-        <ul id="note-list" class="note-list"></ul>
-        <p id="no-notes" class="notes-empty">Your saved notes will appear here.</p>
-        <details class="note-tools">
-          <summary>Manage notes</summary>
-          <div class="note-controls">
-            <button id="import-note" class="button" type="button">Import .md</button>
-            <a class="button" href="../open.html?project=Notes%2Findex.html">Reference notes</a>
-            <button id="download-all" class="button" type="button" disabled>Download all</button>
-          </div>
-          <input id="import-files" type="file" accept=".md,.markdown,text/markdown" multiple hidden>
-        </details>
-      </aside>
-      <section class="panel note-editor" aria-label="Markdown editor">
-        <div class="note-editor-toolbar">
-          <div class="note-controls">
-            <button id="delete-note" class="button note-delete" type="button" disabled>Delete note</button>
-          </div>
-          <button id="source-mode" class="button" type="button" aria-pressed="false">Markdown source</button>
+  <main class="wrap notes-workspace" id="main">
+    <h1 class="sr-only">Quick Notes</h1>
+    <aside id="note-sidebar" class="note-drawer" aria-labelledby="saved-notes" hidden>
+      <h2 id="saved-notes" tabindex="-1">All notes</h2>
+      <label class="sr-only" for="note-search">Search notes</label>
+      <input id="note-search" class="note-field" type="search" placeholder="Search notes" autocomplete="off">
+      <ul id="note-list" class="note-list"></ul>
+      <p id="no-notes" class="notes-empty" role="status">No notes yet.</p>
+      <details class="quick-notes-tools">
+        <summary>Manage notes</summary>
+        <div class="note-inline">
+          <button id="import-note" class="note-action" type="button">Import Markdown</button>
+          <button id="download-all" class="note-action" type="button" disabled>Download all</button>
+          <a class="note-action" href="../open.html?project=Notes%2Findex.html">Reference notes</a>
         </div>
-        <span class="sr-only" id="live-instructions">Select a block to edit its Markdown. Press Escape to return to the formatted block.</span>
-        <div id="note-preview" class="note-preview" aria-label="Live preview" aria-describedby="live-instructions"></div>
-        <button id="append-block" class="button note-append" type="button">Add paragraph</button>
-        <label class="sr-only" for="markdown">Markdown</label>
-        <textarea id="markdown" hidden aria-describedby="note-status" placeholder="Start typing…"></textarea>
-        <div class="note-controls">
-          <button id="copy-note" class="button" type="button" disabled>Copy Markdown</button>
-          <button id="download-note" class="button" type="button" disabled>Download .md</button>
+        <input id="import-files" type="file" accept=".md,.markdown,text/markdown" multiple hidden>
+      </details>
+      <section id="note-sync" class="note-sync-controls" aria-labelledby="note-sync-heading" hidden>
+        <h3 id="note-sync-heading">Sync</h3>
+        <form class="note-sync-form" id="note-sign-in">
+          <label class="sr-only" for="note-email">Email</label>
+          <input id="note-email" class="note-field" name="email" type="email" autocomplete="email" placeholder="Email" required>
+          <button class="note-action" type="submit">Email sign-in link</button>
+        </form>
+        <div class="note-inline">
+          <button class="note-action" id="note-sync-now" type="button" hidden>Sync now</button>
+          <button class="note-action" id="note-sign-out" type="button" hidden>Sign out</button>
         </div>
-        <p class="note-status" id="note-status" role="status"></p>
-        <noscript>Quick Notes requires JavaScript to save and export text.</noscript>
+        <p class="note-caption" id="note-sync-status" role="status">Sign in to sync notes with your other devices.</p>
       </section>
-    </div>
+    </aside>
+    <section class="writing-area" id="writing-area" aria-label="Markdown editor" data-view="write">
+      <div class="writing-bar">
+        <div id="note-format" class="note-inline" role="group" aria-label="Formatting">
+          <button class="note-action" type="button" data-format="heading" aria-label="Heading" title="Heading">H</button>
+          <button class="note-action" type="button" data-format="bold" aria-label="Bold" title="Bold" aria-keyshortcuts="Control+B Meta+B"><strong>B</strong></button>
+          <button class="note-action" type="button" data-format="italic" aria-label="Italic" title="Italic" aria-keyshortcuts="Control+I Meta+I"><em>I</em></button>
+          <button class="note-action" type="button" data-format="bullet" aria-label="Bulleted list" title="Bulleted list">• List</button>
+          <button class="note-action" type="button" data-format="link" aria-label="Insert link" title="Insert link" aria-keyshortcuts="Control+K Meta+K">Link</button>
+        </div>
+        <div class="note-inline">
+          <div class="note-view" role="group" aria-label="Editor view">
+            <button type="button" data-view="write" aria-pressed="true">Write</button>
+            <button type="button" data-view="split" aria-pressed="false">Split</button>
+            <button type="button" data-view="preview" aria-pressed="false">Preview</button>
+          </div>
+          <details class="writing-menu" id="note-menu">
+            <summary aria-label="More note actions" title="More note actions">···</summary>
+            <div class="writing-menu-items">
+              <div id="extra-format" role="group" aria-label="More formatting">
+                <button type="button" data-format="heading-one">Heading 1</button>
+                <button type="button" data-format="heading-three">Heading 3</button>
+                <button type="button" data-format="ordered">Numbered list</button>
+                <button type="button" data-format="task">Task list</button>
+                <button type="button" data-format="quote">Quote</button>
+                <button type="button" data-format="strike">Strikethrough</button>
+                <button type="button" data-format="inline-code">Inline code</button>
+                <button type="button" data-format="code-block">Code block</button>
+                <button type="button" data-format="image">Image</button>
+                <button type="button" data-format="table">Table</button>
+                <button type="button" data-format="divider">Divider</button>
+                <button type="button" data-format="line-break">Line break</button>
+                <button type="button" data-format="undo">Undo</button>
+                <button type="button" data-format="redo">Redo</button>
+              </div>
+              <div class="writing-menu-actions">
+                <button id="find-note" type="button">Find in note</button>
+                <button id="copy-note" type="button" disabled>Copy Markdown</button>
+                <button id="download-note" type="button" disabled>Download .md</button>
+                <button id="delete-note" class="note-delete" type="button" disabled>Delete note</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+      <form class="note-inline note-find" id="note-find" role="search" aria-label="Find in note" hidden>
+        <label class="sr-only" for="find-text">Find in note</label>
+        <input id="find-text" class="note-field" type="search" placeholder="Find in note" autocomplete="off">
+        <button class="note-action" id="find-previous" type="button" aria-label="Previous match">↑</button>
+        <button class="note-action" type="submit" aria-label="Next match">↓</button>
+        <button class="note-action" id="find-close" type="button" aria-label="Close find">×</button>
+        <output id="find-result" class="note-caption" aria-live="polite"></output>
+      </form>
+      <div class="writing-panes">
+        <label class="sr-only" for="markdown">Markdown</label>
+        <textarea id="markdown" aria-describedby="note-status" placeholder="Start writing…" spellcheck="true"></textarea>
+        <div id="note-preview" class="writing-preview" aria-label="Markdown preview" tabindex="0" hidden></div>
+      </div>
+      <div class="writing-footer">
+        <p class="note-caption" id="note-status" role="status">Autosave on</p>
+        <p class="note-caption" id="note-count"></p>
+      </div>
+      <noscript>Quick Notes requires JavaScript to save and export text.</noscript>
+    </section>
+    <dialog id="markdown-link" aria-labelledby="link-heading">
+      <form id="markdown-link-form">
+        <h2 id="link-heading">Insert link</h2>
+        <label for="link-text" id="link-text-label">Link text</label>
+        <input id="link-text" class="note-field" type="text">
+        <label for="link-url">URL</label>
+        <input id="link-url" class="note-field" type="text" inputmode="url" autocomplete="url" placeholder="https://" required>
+        <div class="note-inline">
+          <button id="link-cancel" class="note-action" type="button">Cancel</button>
+          <button class="button primary" type="submit">Insert</button>
+        </div>
+      </form>
+    </dialog>
   </main>
 </body>
 </html>
