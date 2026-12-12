@@ -7,7 +7,6 @@ const sourceMode = document.querySelector("#source-mode");
 const noteList = document.querySelector("#note-list");
 const empty = document.querySelector("#no-notes");
 const status = document.querySelector("#note-status");
-const save = document.querySelector("#save-note");
 const copy = document.querySelector("#copy-note");
 const download = document.querySelector("#download-note");
 const downloadAll = document.querySelector("#download-all");
@@ -31,6 +30,7 @@ let draft = "";
 let editing = null;
 let showSource = false;
 let storage;
+let autosaveTimer = null;
 let cloudMode = false;
 let onChange = () => {};
 
@@ -60,13 +60,15 @@ function renderList() {
     button.type = "button";
     button.textContent = title(note.markdown);
     if (id === activeId) button.setAttribute("aria-current", "true");
-    button.addEventListener("click", () => openNote(id));
+    button.addEventListener("click", () => {
+      persistDraft();
+      openNote(id);
+    });
     item.append(button);
     return item;
   });
   noteList.replaceChildren(...buttons);
   empty.hidden = notes.size > 0;
-  save.disabled = !activeId && draft.length === 0;
   copy.disabled = draft.length === 0;
   download.disabled = draft.length === 0;
   downloadAll.disabled = notes.size === 0;
@@ -90,7 +92,15 @@ function saveNote(id, markdown) {
   }
 }
 
+function queueDraft() {
+  autosaveTimer ??= setTimeout(persistDraft, 5000);
+  renderList();
+}
+
 function persistDraft() {
+  if (autosaveTimer === null) return;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = null;
   if (!activeId && !draft.length) return;
   activeId ??= createId();
   status.textContent = saveNote(activeId, draft)
@@ -181,7 +191,7 @@ function editableBlock(range) {
     draft = draft.slice(0, range.start) + range.separator + value + draft.slice(range.end);
     range.end = range.start + range.separator.length + value.length;
     range.inserted = true;
-    persistDraft();
+    queueDraft();
     resizeBlock(input);
     if (event.inputType === "insertLineBreak" && !event.isComposing && input.selectionStart === value.length &&
         value.endsWith("\n\n") && value.trim() && !markdown.lexer(value).some(token => token.type === "code")) {
@@ -283,7 +293,10 @@ function showNotes(next, useCloud) {
 const cacheKey = id => "alex-os.quick-notes.cache." + id;
 window.alexOsNotes = {
   browserNotes,
-  snapshot: () => new Map(notes),
+  snapshot() {
+    persistDraft();
+    return new Map(notes);
+  },
   onChange(handler) { onChange = handler; },
   useBrowserNotes() { showNotes(browserNotes(), false); },
   useCloudNotes(next) { showNotes(next, true); },
@@ -315,7 +328,14 @@ try {
 
 openNote(recentNotes()[0]?.[0] ?? null);
 
-document.querySelector("#new-note").addEventListener("click", () => openNote(null, true));
+document.querySelector("#new-note").addEventListener("click", () => {
+  persistDraft();
+  openNote(null, true);
+});
+window.addEventListener("pagehide", persistDraft);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) persistDraft();
+});
 
 append.addEventListener("click", () => {
   const trailingLines = draft.match(/\n*$/)[0].length;
@@ -349,22 +369,7 @@ sourceMode.addEventListener("click", () => {
 
 editor.addEventListener("input", () => {
   draft = editor.value;
-  persistDraft();
-});
-
-function saveCurrent() {
-  persistDraft();
-  editing = null;
-  renderPreview();
-}
-
-save.addEventListener("click", saveCurrent);
-
-document.addEventListener("keydown", event => {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && !save.disabled) {
-    event.preventDefault();
-    saveCurrent();
-  }
+  queueDraft();
 });
 
 copy.addEventListener("click", async () => {
@@ -386,12 +391,15 @@ download.addEventListener("click", () => {
 });
 
 downloadAll.addEventListener("click", () => {
+  persistDraft();
   const markdown = recentNotes().map(([, note]) => note.markdown).join("\n\n---\n\n");
   downloadMarkdown("alex-os-notes.md", markdown);
 });
 
 remove.addEventListener("click", () => {
   if (!activeId || !window.confirm("Delete this note?")) return;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = null;
   try {
     if (!cloudMode) storage?.removeItem(prefix + activeId);
   } catch {
@@ -407,6 +415,7 @@ remove.addEventListener("click", () => {
 document.querySelector("#import-note").addEventListener("click", () => importFile.click());
 
 importFile.addEventListener("change", async () => {
+  persistDraft();
   let latest = null;
   let saved = true;
   let failed = false;
@@ -429,6 +438,7 @@ importFile.addEventListener("change", async () => {
 
 window.addEventListener("storage", event => {
   if (cloudMode || !event.key?.startsWith(prefix)) return;
+  persistDraft();
   const id = event.key.slice(prefix.length);
   const note = readNote(event.newValue);
   if (note) notes.set(id, note);
