@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brick Mosaic Planner · 4 × 3 baseplates</title>
+<style>
+:root{
+  --bg:#F3F0E8; --card:#FFFFFF; --ink:#1D2127; --muted:#6B6F76; --line:#E4E0D6;
+  --accent:#C8102E; --accent-ink:#fff; --blue:#0B5CAD; --yellow:#F2C230; --soft:#FAF8F3;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+h2{font-size:17px;margin-bottom:10px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+p{margin:0 0 8px}
+.hint{color:var(--muted);font-size:12.5px}
+canvas{max-width:100%;height:auto;display:block}
+
+/* header */
+header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 28px;background:var(--ink);color:#fff}
+.brand{display:flex;align-items:center;gap:14px}
+.brand h1{font-size:20px}
+.brand p{margin:2px 0 0;color:#B9BDC4;font-size:13px}
+.logo{width:42px;height:42px;border-radius:8px;background:var(--accent);display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px}
+.logo i{display:block;border-radius:50%;background:#E8445C;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#2C3138;border:1px solid #3A4048;border-radius:999px;padding:5px 11px;font-size:12.5px;color:#E7E9EC;white-space:nowrap}
+.chip b{color:#fff}
+
+/* tabs */
+nav.tabs{display:flex;gap:4px;padding:0 24px;background:var(--ink);border-top:1px solid #2C3138;overflow-x:auto}
+nav.tabs button{background:none;border:0;color:#AEB3BA;padding:12px 14px;font:inherit;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:#fff}
+nav.tabs button.active{color:#fff;border-bottom-color:var(--yellow)}
+
+main{padding:22px 24px 60px;max-width:1500px;margin:0 auto}
+.tab{display:none}
+.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid-design{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.panel-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+@media (max-width:1050px){.grid2,.grid-design,.panel-layout{grid-template-columns:1fr}}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px}
+@media (max-width:760px){.split{grid-template-columns:1fr}}
+.split h3{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stack>*+*{margin-top:8px}
+
+/* controls */
+button.btn,label.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer}
+button.btn:hover,label.btn:hover{border-color:#C9C3B5}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.primary:hover{filter:brightness(1.07)}
+button.sm{padding:4px 9px;font-size:12.5px}
+label.btn input{display:none}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field>span{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between}
+.field output{color:var(--ink);font-variant-numeric:tabular-nums}
+select,input[type=number],input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+.check{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{flex:1;text-align:center;padding:7px 6px;cursor:pointer;font-size:12.5px;font-weight:600;border-right:1px solid var(--line)}
+.seg label:last-child{border-right:0}
+.seg input{display:none}
+.seg label:has(input:checked){background:var(--ink);color:#fff}
+
+/* palette */
+.palbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:10px}
+.pal{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12.5px;user-select:none}
+.pal.off{opacity:.38}
+.pal .sw{width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.15);flex:none}
+.pal small{color:var(--muted);margin-left:auto}
+
+/* overview */
+#ovCanvas{cursor:pointer;border-radius:6px}
+table.kv{width:100%;border-collapse:collapse;font-size:13px}
+table.kv td{padding:6px 0;border-bottom:1px solid var(--line)}
+table.kv td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.note{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--yellow);border-radius:8px;padding:12px 14px;font-size:13px;margin-top:14px}
+.note ul{margin:6px 0 0;padding-left:18px}
+.note li{margin:3px 0}
+
+/* panels */
+.paneltop{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.picker{display:grid;grid-template-columns:repeat(4,56px);gap:4px}
+.picker button{position:relative;padding:0;border:2px solid transparent;border-radius:6px;background:#ddd;cursor:pointer;overflow:hidden;width:56px;height:56px}
+.picker button canvas{width:52px;height:52px}
+.picker button span{position:absolute;left:3px;top:3px;background:rgba(29,33,39,.85);color:#fff;font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 4px}
+.picker button.active{border-color:var(--accent)}
+.tools{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#panelCanvas{border:1px solid var(--line);border-radius:6px;touch-action:none}
+#panelCanvas.painting{cursor:crosshair}
+.legend{display:flex;flex-direction:column;gap:4px;max-height:430px;overflow:auto;padding-right:4px}
+.lg{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line)}
+.num{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-weight:700;font-size:12px;border:1px solid rgba(0,0,0,.15)}
+.lg .meta{color:var(--muted);font-size:11.5px}
+.lg .cnt{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+.brushes{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.brushes button{width:24px;height:24px;border-radius:5px;border:1px solid rgba(0,0,0,.2);cursor:pointer;padding:0}
+.brushes button.active{outline:3px solid var(--ink);outline-offset:1px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--muted)}
+
+/* BOM */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi b{display:block;font-size:26px;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi small{color:var(--muted)}
+.kpi.hl{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.tablewrap{overflow:auto}
+table.bom{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.bom th{text-align:right;font-size:11.5px;color:var(--muted);font-weight:600;padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap;vertical-align:bottom}
+table.bom th small{display:block;font-weight:500}
+table.bom td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.bom th:nth-child(-n+3),table.bom td:nth-child(-n+3){text-align:left}
+table.bom tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+table.bom td.z{color:#C6C1B6}
+td .swi{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.15);vertical-align:-2px;margin-right:6px}
+.bar{display:flex;height:16px;border-radius:5px;overflow:hidden;border:1px solid var(--line);margin:4px 0 14px}
+.bar i{display:block;height:100%}
+
+/* estimates */
+.est{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+@media (max-width:900px){.est{grid-template-columns:1fr}}
+table.inp{width:100%;border-collapse:collapse;font-size:13px}
+table.inp td{padding:5px 0;border-bottom:1px solid var(--line)}
+table.inp td:last-child{text-align:right}
+table.inp input{width:96px;text-align:right}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.opt.best{border-color:var(--accent);box-shadow:inset 0 4px 0 var(--accent)}
+.opt h3{margin-top:0}
+.opt table{width:100%;border-collapse:collapse;font-size:13px}
+.opt td{padding:5px 0;border-bottom:1px solid var(--line)}
+.opt td:last-child{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.big{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:2px 0 8px}
+
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  .pp{page-break-after:always;padding:6mm;font-size:11px}
+  .pp h2{font-size:18px;margin-bottom:4px}
+  .pp img{width:100%;max-width:170mm;display:block;margin:6px 0}
+  .pp table{border-collapse:collapse;width:100%;font-size:10.5px}
+  .pp td,.pp th{border-bottom:1px solid #ccc;padding:3px 4px;text-align:left}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo"><i></i><i></i><i></i><i></i></div>
+    <div>
+      <h1>Brick Mosaic Planner</h1>
+      <p>12 baseplates · 32 × 32 studs each · 4 columns × 3 rows</p>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="overview" class="active">1 · Overview &amp; layout</button>
+  <button data-tab="design">2 · Design</button>
+  <button data-tab="panels">3 · Panel charts</button>
+  <button data-tab="bom">4 · Parts list</button>
+  <button data-tab="estimates">5 · Estimates</button>
+</nav>
+
+<main>
+
+<!-- OVERVIEW -->
+<section class="tab active" id="tab-overview">
+  <div class="grid2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0">Mosaic preview</h2>
+        <div class="row">
+          <label class="check" style="margin:0"><input type="checkbox" id="ovLabels" checked> Panel labels</label>
+          <button class="btn sm" id="pngBtn">Download PNG</button>
+        </div>
+      </div>
+      <p class="hint">Click any panel to open its build chart.</p>
+      <canvas id="ovCanvas"></canvas>
+    </div>
+    <div class="card">
+      <h2>Layout schema</h2>
+      <div id="schema"></div>
+      <h3>Key dimensions</h3>
+      <table class="kv" id="dimTable"></table>
+      <div class="note">
+        <b>Build notes</b>
+        <ul>
+          <li>Plates are named by row (A–C, top to bottom) and column (1–4, left to right). A1 is the top-left plate.</li>
+          <li>Thin 32×32 baseplates bend easily. Mount all 12 on a rigid backing board (MDF, plywood or foam board, about 105 × 80 cm) before you add the tiles.</li>
+          <li>The planner keeps every piece inside its own plate, so you can build each plate on its own and hang the panels separately.</li>
+          <li>Real LEGO baseplates use an 8 mm stud pitch, so a 32-stud plate is about 25.5 cm. The finished mosaic is a little larger than 1 m × 75 cm.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN -->
+<section class="tab" id="tab-design">
+  <div class="grid-design">
+    <aside class="card">
+      <h2>Source image</h2>
+      <div class="row">
+        <label class="btn">Upload image<input type="file" accept="image/*" id="fileIn"></label>
+        <button class="btn" id="demoBtn">Demo image</button>
+      </div>
+      <p class="hint" style="margin-top:8px" id="srcName">Demo: sunset landscape</p>
+
+      <h3>Framing (4 : 3)</h3>
+      <div class="field"><span>Fit</span>
+        <select id="fit">
+          <option value="cover">Fill and crop</option>
+          <option value="contain">Fit inside (add background)</option>
+          <option value="stretch">Stretch</option>
+        </select>
+      </div>
+      <div class="field" id="focusX"><span>Horizontal crop <output id="fxO">0</output></span><input type="range" id="fx" min="-100" max="100" value="0"></div>
+      <div class="field" id="focusY"><span>Vertical crop <output id="fyO">0</output></span><input type="range" id="fy" min="-100" max="100" value="0"></div>
+      <div class="field" id="bgWrap" style="display:none"><span>Background</span><input type="color" id="bg" value="#ffffff"></div>
+
+      <h3>Adjust</h3>
+      <div class="field"><span>Brightness <output id="briO">0</output></span><input type="range" id="bri" min="-60" max="60" value="0"></div>
+      <div class="field"><span>Contrast <output id="conO">0</output></span><input type="range" id="con" min="-60" max="60" value="0"></div>
+      <div class="field"><span>Saturation <output id="satO">0</output></span><input type="range" id="sat" min="-100" max="100" value="0"></div>
+      <label class="check"><input type="checkbox" id="dither"> Dithering (smoother gradients, more 1×1 pieces)</label>
+
+      <h3>Finish</h3>
+      <div class="seg" id="finishSeg">
+        <label><input type="radio" name="finish" value="tile" checked>Flat tiles</label>
+        <label><input type="radio" name="finish" value="round">Round tiles</label>
+        <label><input type="radio" name="finish" value="plate">Plates</label>
+      </div>
+      <p class="hint" style="margin-top:6px" id="finishHint"></p>
+
+      <h3>Allow larger pieces</h3>
+      <div id="sizesBox"></div>
+      <p class="hint">Larger pieces cover single-colour areas, so you need fewer pieces. 1×1 always fills the rest.</p>
+    </aside>
+
+    <div class="card">
+      <div class="split">
+        <div><h3>Source, cropped to 4 : 3</h3><canvas id="srcCanvas"></canvas></div>
+        <div><h3>Brick mosaic · 128 × 96 studs</h3><canvas id="mosCanvas"></canvas></div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        <h2 style="margin:0">Colour palette <span class="hint" id="palCount"></span></h2>
+        <div class="row">
+          <button class="btn sm" data-preset="all">All</button>
+          <button class="btn sm" data-preset="none">None</button>
+          <button class="btn sm" data-preset="gray">Greyscale</button>
+          <button class="btn sm" data-preset="warm">Warm</button>
+          <button class="btn sm" data-preset="cool">Cool</button>
+        </div>
+      </div>
+      <p class="hint">Click a colour to turn it on or off. The image only uses the colours you turn on. Colour names and BrickLink IDs help you order. Check that each colour exists in the piece you choose.</p>
+      <div class="palbox" id="palBox"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PANELS -->
+<section class="tab" id="tab-panels">
+  <div class="panel-layout">
+    <div class="card">
+      <div class="paneltop">
+        <div>
+          <h3 style="margin-top:0">Choose a plate</h3>
+          <div class="picker" id="picker"></div>
+        </div>
+        <div class="tools">
+          <div class="row">
+            <button class="btn sm" id="prevP">◀ Prev</button>
+            <button class="btn sm" id="nextP">Next ▶</button>
+          </div>
+          <label class="check" style="margin:0"><input type="checkbox" id="showNums" checked> Colour numbers</label>
+          <div class="field" style="width:180px;margin:0"><span>Zoom <output id="zoomO">20</output></span><input type="range" id="zoom" min="12" max="30" value="20"></div>
+          <div class="row">
+            <button class="btn sm" id="printOne">Print this plate</button>
+            <button class="btn sm" id="printAll">Print all 12</button>
+          </div>
+        </div>
+      </div>
+      <canvas id="panelCanvas"></canvas>
+      <p class="hint" style="margin-top:8px">Columns 1–32 run left to right and rows 1–32 run top to bottom. Heavy lines every 8 studs help you count. Each piece shows its colour number from the key.</p>
+    </div>
+    <aside class="card">
+      <h2 id="panelTitle">Plate A1</h2>
+      <div class="stats" id="panelStats"></div>
+      <h3>Colour key</h3>
+      <div class="legend" id="panelLegend"></div>
+      <h3>Edit by hand</h3>
+      <label class="check"><input type="checkbox" id="paintMode"> Paint mode (click or drag on the chart)</label>
+      <div class="brushes" id="brushes"></div>
+      <p class="hint" style="margin-top:6px">Alt-click a stud to pick up its colour. <span id="editCount"></span></p>
+      <div class="row">
+        <button class="btn sm" id="revertPanel">Undo edits on this plate</button>
+        <button class="btn sm" id="revertAll">Undo all edits</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- BOM -->
+<section class="tab" id="tab-bom">
+  <div class="cards" id="bomCards"></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">Parts list by colour</h2>
+      <div class="row">
+        <label class="row" style="gap:6px">Spares <input type="number" id="spare" min="0" max="50" step="1" value="5" style="width:64px"> %</label>
+        <button class="btn sm" id="csvBtn">Export CSV</button>
+        <button class="btn sm" id="saveBtn">Save project</button>
+        <label class="btn sm" style="padding:4px 9px;font-size:12.5px">Load project<input type="file" accept=".json,application/json" id="loadIn"></label>
+      </div>
+    </div>
+    <p class="hint">The piece columns use the largest pieces you allowed, placed automatically. "With spares" rounds up each line. "All 1×1" shows the same mosaic if you use only 1×1 pieces.</p>
+    <div class="bar" id="colorBar"></div>
+    <div class="tablewrap"><table class="bom" id="bomTable"></table></div>
+  </div>
+</section>
+
+<!-- ESTIMATES -->
+<section class="tab" id="tab-estimates">
+  <div class="est">
+    <div class="card">
+      <h2>Your assumptions</h2>
+      <p class="hint">The default prices and weights are placeholders. Enter your supplier's prices (LEGO Pick a Brick, BrickLink, etc.) to get a real budget.</p>
+      <table class="inp" id="priceTable"></table>
+      <h3>Other</h3>
+      <table class="inp">
+        <tr><td>Currency symbol</td><td><input type="text" id="cur" value="€" style="width:60px"></td></tr>
+        <tr><td>Price per 32×32 baseplate</td><td><input type="number" id="platePrice" step="0.01" min="0" value="8.00"></td></tr>
+        <tr><td>Baseplate weight (g, approx.)</td><td><input type="number" id="plateW" step="1" min="0" value="40"></td></tr>
+        <tr><td>Piece weight per stud covered (g, approx.)</td><td><input type="number" id="gStud" step="0.01" min="0" value="0.15"></td></tr>
+        <tr><td>Placing speed (pieces per hour)</td><td><input type="number" id="rate" step="10" min="10" value="600"></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Comparison</h2>
+      <div class="compare" id="compare"></div>
+      <div class="note" id="estNote"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="printArea"></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- constants ---------- */
+const PC=4, PR=3, PS=32, W=PC*PS, H=PR*PS, NP=PC*PR, PITCH_CM=0.8, PLATE_CM=25.5;
+const ROWL='ABC';
+const pname=p=>ROWL[Math.floor(p/PC)]+(p%PC+1);
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const BASE_BG='#3A3F44';
+
+/* ---------- LEGO colours (name, hex, BrickLink colour id) ---------- */
+const RAW=[
+ ['White','FFFFFF',1],['Light Bluish Gray','A0A5A9',86],['Dark Bluish Gray','6C6E68',85],['Black','05131D',11],
+ ['Tan','E4CD9E',2],['Dark Tan','958A73',69],['Light Nougat','F6D7B3',90],['Nougat','D09168',28],['Medium Nougat','AA7D55',150],
+ ['Reddish Brown','582A12',88],['Dark Brown','352100',120],
+ ['Bright Light Yellow','FFF03A',103],['Yellow','F2CD37',3],['Bright Light Orange','F8BB3D',110],['Orange','FE8A18',4],['Dark Orange','A95500',68],
+ ['Coral','FF698F',220],['Red','C91A09',5],['Dark Red','720E0F',59],['Bright Pink','E4ADC8',104],['Dark Pink','C870A0',47],['Magenta','923978',71],
+ ['Lavender','E1D5ED',154],['Medium Lavender','AC78BA',157],['Dark Purple','3F3691',89],
+ ['Bright Light Blue','9FC3E9',105],['Medium Blue','5A93DB',42],['Dark Azure','078BC9',153],['Medium Azure','36AEBF',156],['Blue','0055BF',7],
+ ['Sand Blue','6074A1',55],['Dark Blue','0A3463',63],
+ ['Light Aqua','ADC3C0',152],['Dark Turquoise','008F9B',39],['Sand Green','A0BCAC',48],['Lime','BBE90B',34],['Bright Green','4B9F4A',36],
+ ['Green','237841',6],['Olive Green','9B9A5A',155],['Dark Green','184632',80]
+];
+function hexToRgb(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function rgbToLab(r,g,b){
+  const f=c=>{c/=255;return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)};
+  const R=f(r),G=f(g),B=f(b);
+  let X=(R*0.4124+G*0.3576+B*0.1805)/0.95047, Y=(R*0.2126+G*0.7152+B*0.0722), Z=(R*0.0193+G*0.1192+B*0.9505)/1.08883;
+  const t=v=>v>0.008856?Math.cbrt(v):(7.787*v+16/116);
+  X=t(X);Y=t(Y);Z=t(Z);
+  return [116*Y-16,500*(X-Y),200*(Y-Z)];
+}
+const PALETTE=RAW.map(([name,hex,bl])=>{const rgb=hexToRgb(hex);return {name,hex:'#'+hex,bl,rgb,lab:rgbToLab(...rgb)}});
+const lum=rgb=>0.299*rgb[0]+0.587*rgb[1]+0.114*rgb[2];
+const textOn=rgb=>lum(rgb)>150?'#1D2127':'#FFFFFF';
+const shade=(rgb,a)=>`rgb(${rgb.map(v=>Math.max(0,Math.min(255,v+a))).join(',')})`;
+
+/* ---------- piece catalogue ---------- */
+const SIZES={
+  tile:[
+    {k:'1x1',w:1,h:1,part:'3070b',label:'Tile 1×1'},
+    {k:'1x2',w:2,h:1,part:'3069b',label:'Tile 1×2'},
+    {k:'1x3',w:3,h:1,part:'63864',label:'Tile 1×3'},
+    {k:'1x4',w:4,h:1,part:'2431', label:'Tile 1×4'},
+    {k:'2x2',w:2,h:2,part:'3068b',label:'Tile 2×2'},
+    {k:'2x4',w:4,h:2,part:'87079',label:'Tile 2×4'}],
+  plate:[
+    {k:'1x1',w:1,h:1,part:'3024',label:'Plate 1×1'},
+    {k:'1x2',w:2,h:1,part:'3023',label:'Plate 1×2'},
+    {k:'1x3',w:3,h:1,part:'3623',label:'Plate 1×3'},
+    {k:'1x4',w:4,h:1,part:'3710',label:'Plate 1×4'},
+    {k:'2x2',w:2,h:2,part:'3022',label:'Plate 2×2'},
+    {k:'2x4',w:4,h:2,part:'3020',label:'Plate 2×4'}],
+  round:[
+    {k:'1x1',w:1,h:1,part:'98138',label:'Round tile 1×1'}]
+};
+const FINISH_HINT={
+  tile:'Smooth, flat finish. Flat tiles can be combined into larger pieces.',
+  round:'Dotted look, like LEGO Art sets. Only 1×1 round tiles are used.',
+  plate:'Studs stay visible. Plates can be combined into larger pieces.'
+};
+const DEFAULT_PRICE={'1x1':0.07,'1x2':0.08,'1x3':0.10,'1x4':0.12,'2x2':0.12,'2x4':0.20};
+
+/* ---------- state ---------- */
+const S={
+  img:null, fitted:null, fit:'cover', fx:0, fy:0, bg:'#ffffff', bri:0, con:0, sat:0, dither:false,
+  finish:'tile', allow:{'1x2':true,'1x3':true,'1x4':true,'2x2':true,'2x4':true},
+  enabled:new Set(PALETTE.map((_,i)=>i)),
+  base:new Int16Array(W*H), grid:new Int16Array(W*H), edits:new Map(),
+  pieces:[], panelPieces:[], counts:new Map(), panelCounts:[], studs:new Map(), panelStuds:[],
+  used:[], legendNum:new Map(),
+  panel:0, hover:-1, paint:false, brush:0, showNums:true, zoom:20, spare:5,
+  prices:{tile:{...DEFAULT_PRICE},plate:{...DEFAULT_PRICE},round:{'1x1':0.07}}
+};
+
+/* ---------- canvas helpers ---------- */
+function setupCanvas(cv,w,h){
+  const d=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(w*d); cv.height=Math.round(h*d);
+  cv.style.width=w+'px';
+  cv.dataset.w=w; cv.dataset.h=h;
+  const g=cv.getContext('2d'); g.setTransform(d,0,0,d,0,0);
+  return g;
+}
+function rr(g,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  g.beginPath(); g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h); g.lineTo(x+r,y+h);
+  g.quadraticCurveTo(x,y+h,x,y+h-r); g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+}
+function localXY(cv,e){
+  const r=cv.getBoundingClientRect();
+  return [(e.clientX-r.left)*(+cv.dataset.w/r.width),(e.clientY-r.top)*(+cv.dataset.h/r.height)];
+}
+
+/* ---------- demo image ---------- */
+function demoImage(){
+  const c=document.createElement('canvas'); c.width=1200; c.height=900; const g=c.getContext('2d');
+  const HZ=520;
+  const sky=g.createLinearGradient(0,0,0,HZ);
+  sky.addColorStop(0,'#14214f'); sky.addColorStop(.38,'#5b3f8a'); sky.addColorStop(.7,'#e5704a'); sky.addColorStop(1,'#ffd36e');
+  g.fillStyle=sky; g.fillRect(0,0,1200,HZ);
+  // stars
+  g.fillStyle='#fff';
+  for(let i=0;i<40;i++){const x=(i*317)%1200, y=(i*97)%180; g.fillRect(x,y,4,4);}
+  // sun glow + disc
+  const sg=g.createRadialGradient(600,HZ-20,20,600,HZ-20,260);
+  sg.addColorStop(0,'rgba(255,240,180,1)'); sg.addColorStop(.35,'rgba(255,200,90,.8)'); sg.addColorStop(1,'rgba(255,150,80,0)');
+  g.fillStyle=sg; g.beginPath(); g.arc(600,HZ-20,260,0,Math.PI*2); g.fill();
+  g.fillStyle='#fff3b0'; g.beginPath(); g.arc(600,HZ-30,95,0,Math.PI*2); g.fill();
+  // mountains (low in the middle so the sun stays visible)
+  const ridge=(base,amp,color,seed)=>{
+    g.fillStyle=color; g.beginPath(); g.moveTo(0,HZ+2);
+    for(let x=0;x<=1200;x+=6){
+      const edge=Math.pow(Math.abs(x-600)/600,.9);
+      const y=base-amp*edge*(0.55+0.45*Math.sin(x*0.011+seed))*(0.7+0.3*Math.sin(x*0.029+seed*2));
+      g.lineTo(x,y);
+    }
+    g.lineTo(1200,HZ+2); g.closePath(); g.fill();
+  };
+  ridge(HZ,330,'#6a3f78',1.3); ridge(HZ,220,'#3d2a5c',4.1); ridge(HZ,120,'#24203f',2.2);
+  // sea
+  const sea=g.createLinearGradient(0,HZ,0,900);
+  sea.addColorStop(0,'#f29b5c'); sea.addColorStop(.25,'#8a4f86'); sea.addColorStop(.7,'#2a2f6a'); sea.addColorStop(1,'#0e1638');
+  g.fillStyle=sea; g.fillRect(0,HZ,1200,380);
+  // sun reflection
+  g.fillStyle='rgba(255,236,160,.9)';
+  for(let i=0;i<11;i++){const y=HZ+16+i*32, w=230-i*17; g.fillRect(600-w/2+(i%2?14:-14),y,w,10);}
+  // sailboat
+  g.fillStyle='#1b1a33';
+  g.beginPath(); g.moveTo(840,700); g.lineTo(960,700); g.lineTo(940,725); g.lineTo(860,725); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(898,560); g.lineTo(898,695); g.lineTo(830,695); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(906,590); g.lineTo(906,695); g.lineTo(955,695); g.closePath(); g.fill();
+  return c;
+}
+
+/* ---------- image -> grid ---------- */
+function fitImage(){
+  const F=4, BW=W*F, BH=H*F;
+  const out=document.createElement('canvas'); out.width=BW; out.height=BH;
+  const g=out.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+  g.fillStyle=S.bg; g.fillRect(0,0,BW,BH);
+  const img=S.img, iw=img.width, ih=img.height;
+  let sx=0,sy=0,sw=iw,sh=ih,dx=0,dy=0,dw=BW,dh=BH;
+  if(S.fit==='cover'){
+    const s=Math.max(BW/iw,BH/ih); sw=BW/s; sh=BH/s;
+    sx=(iw-sw)/2*(1+S.fx/100); sy=(ih-sh)/2*(1+S.fy/100);
+  }else if(S.fit==='contain'){
+    const s=Math.min(BW/iw,BH/ih); dw=iw*s; dh=ih*s; dx=(BW-dw)/2; dy=(BH-dh)/2;
+  }
+  let cur=img,cx=sx,cy=sy,cw=sw,ch=sh;
+  while(cw>dw*2&&ch>dh*2){
+    const t=document.createElement('canvas'); t.width=Math.ceil(cw/2); t.height=Math.ceil(ch/2);
+    const tg=t.getContext('2d'); tg.imageSmoothingQuality='high';
+    tg.drawImage(cur,cx,cy,cw,ch,0,0,t.width,t.height);
+    cur=t; cx=0; cy=0; cw=t.width; ch=t.height;
+  }
+  g.drawImage(cur,cx,cy,cw,ch,dx,dy,dw,dh);
+  return out;
+}
+function processImage(){
+  if(!S.img) return;
+  S.fitted=fitImage();
+  const F=4, BW=W*F;
+  const data=S.fitted.getContext('2d').getImageData(0,0,W*F,H*F).data;
+  const buf=new Float32Array(W*H*3);
+  const cf=(259*(S.con*2.55+255))/(255*(259-S.con*2.55));
+  const bri=S.bri*2.55, sat=1+S.sat/100;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let r=0,g=0,b=0;
+    for(let yy=0;yy<F;yy++)for(let xx=0;xx<F;xx++){const j=((y*F+yy)*BW+(x*F+xx))*4; r+=data[j]; g+=data[j+1]; b+=data[j+2];}
+    r/=F*F; g/=F*F; b/=F*F;
+    r=cf*(r-128)+128+bri; g=cf*(g-128)+128+bri; b=cf*(b-128)+128+bri;
+    const gr=0.299*r+0.587*g+0.114*b;
+    r=gr+(r-gr)*sat; g=gr+(g-gr)*sat; b=gr+(b-gr)*sat;
+    const i=(y*W+x)*3; buf[i]=r; buf[i+1]=g; buf[i+2]=b;
+  }
+  const pal=[...S.enabled].sort((a,b)=>a-b);
+  const cache=new Map();
+  const nearest=(r,g,b)=>{
+    r=Math.max(0,Math.min(255,Math.round(r))); g=Math.max(0,Math.min(255,Math.round(g))); b=Math.max(0,Math.min(255,Math.round(b)));
+    const key=(r<<16)|(g<<8)|b; let v=cache.get(key); if(v!==undefined) return v;
+    const L=rgbToLab(r,g,b); let best=pal[0],bd=Infinity;
+    for(const p of pal){const q=PALETTE[p].lab; const d=(L[0]-q[0])**2+(L[1]-q[1])**2+(L[2]-q[2])**2; if(d<bd){bd=d;best=p;}}
+    cache.set(key,best); return best;
+  };
+  const add=(x,y,er,eg,eb,f)=>{if(x<0||x>=W||y>=H)return; const i=(y*W+x)*3; buf[i]+=er*f; buf[i+1]+=eg*f; buf[i+2]+=eb*f;};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=(y*W+x)*3; const r=buf[i],g=buf[i+1],b=buf[i+2];
+    const c=nearest(r,g,b); S.base[y*W+x]=c;
+    if(S.dither){
+      const q=PALETTE[c].rgb, er=Math.max(-255,Math.min(255,r-q[0])), eg=Math.max(-255,Math.min(255,g-q[1])), eb=Math.max(-255,Math.min(255,b-q[2]));
+      add(x+1,y,er,eg,eb,7/16); add(x-1,y+1,er,eg,eb,3/16); add(x,y+1,er,eg,eb,5/16); add(x+1,y+1,er,eg,eb,1/16);
+    }
+  }
+  S.edits.clear();
+  rebuild();
+}
+
+/* ---------- packing & counts ---------- */
+function activeSizes(){return SIZES[S.finish].filter(s=>s.k==='1x1'||S.allow[s.k]);}
+function inc(m,c,k,n=1){let o=m.get(c); if(!o){o={}; m.set(c,o);} o[k]=(o[k]||0)+n;}
+function applyEdits(){
+  S.grid.set(S.base);
+  for(const [i,c] of S.edits) S.grid[i]=c;
+}
+function pack(){
+  const g=S.grid, asg=new Uint8Array(W*H), pcs=[], per=[];
+  const orients=[];
+  activeSizes().filter(s=>s.k!=='1x1').sort((a,b)=>b.w*b.h-a.w*a.h||b.h-a.h).forEach(s=>{
+    orients.push([s.w,s.h,s.k]); if(s.w!==s.h) orients.push([s.h,s.w,s.k]);
+  });
+  for(let p=0;p<NP;p++){
+    const x0=(p%PC)*PS, y0=Math.floor(p/PC)*PS, list=[];
+    for(let y=y0;y<y0+PS;y++)for(let x=x0;x<x0+PS;x++){
+      const i=y*W+x; if(asg[i]) continue;
+      const c=g[i]; let pl=null;
+      for(const [w,h,k] of orients){
+        if(x+w>x0+PS||y+h>y0+PS) continue;
+        let ok=true;
+        for(let yy=y;yy<y+h&&ok;yy++)for(let xx=x;xx<x+w;xx++){const j=yy*W+xx; if(asg[j]||g[j]!==c){ok=false;break;}}
+        if(ok){pl={x,y,w,h,c,k};break;}
+      }
+      if(!pl) pl={x,y,w:1,h:1,c,k:'1x1'};
+      for(let yy=y;yy<y+pl.h;yy++)for(let xx=x;xx<x+pl.w;xx++) asg[yy*W+xx]=1;
+      list.push(pl); pcs.push(pl);
+    }
+    per.push(list);
+  }
+  S.pieces=pcs; S.panelPieces=per;
+  S.counts=new Map(); S.panelCounts=per.map(()=>new Map());
+  S.studs=new Map(); S.panelStuds=per.map(()=>new Map());
+  per.forEach((list,p)=>list.forEach(pc=>{inc(S.counts,pc.c,pc.k); inc(S.panelCounts[p],pc.c,pc.k);}));
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const c=g[y*W+x], p=Math.floor(y/PS)*PC+Math.floor(x/PS);
+    S.studs.set(c,(S.studs.get(c)||0)+1); S.panelStuds[p].set(c,(S.panelStuds[p].get(c)||0)+1);
+  }
+  S.used=[...S.studs.keys()].sort((a,b)=>a-b);
+  S.legendNum=new Map(S.used.map((c,i)=>[c,i+1]));
+}
+const sumObj=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+const withSpare=n=>n?Math.ceil(n*(1+S.spare/100)):0;
+
+/* ---------- drawing bricks ---------- */
+function paintBricks(g,ox,oy,cell,p){
+  const all=p<0, bx=all?0:(p%PC)*PS, by=all?0:Math.floor(p/PC)*PS, w=all?W:PS, h=all?H:PS;
+  g.fillStyle=BASE_BG; g.fillRect(ox,oy,w*cell,h*cell);
+  const gap=Math.max(0.5,cell*0.07), rad=cell*0.16, list=all?S.pieces:S.panelPieces[p];
+  const outline=cell>=7;
+  for(const pc of list){
+    const px=ox+(pc.x-bx)*cell, py=oy+(pc.y-by)*cell, col=PALETTE[pc.c];
+    g.fillStyle=col.hex;
+    if(S.finish==='round'){
+      g.beginPath(); g.arc(px+cell/2,py+cell/2,cell/2-gap,0,Math.PI*2); g.fill();
+      if(outline){g.strokeStyle='rgba(0,0,0,.2)'; g.lineWidth=1; g.stroke();}
+      continue;
+    }
+    rr(g,px+gap,py+gap,pc.w*cell-2*gap,pc.h*cell-2*gap,rad); g.fill();
+    if(outline){g.strokeStyle='rgba(0,0,0,.22)'; g.lineWidth=1; g.stroke();}
+    if(S.finish==='plate'&&cell>=5){
+      for(let yy=0;yy<pc.h;yy++)for(let xx=0;xx<pc.w;xx++){
+        g.beginPath(); g.arc(px+(xx+.5)*cell,py+(yy+.5)*cell,cell*0.3,0,Math.PI*2);
+        g.fillStyle=shade(col.rgb,16); g.fill();
+        if(outline){g.strokeStyle='rgba(0,0,0,.18)'; g.stroke();}
+      }
+    }
+  }
+}
+
+/* ---------- overview ---------- */
+function drawOverview(){
+  const cv=$('#ovCanvas'), cell=8, g=setupCanvas(cv,W*cell,H*cell);
+  cv.style.width='100%';
+  paintBricks(g,0,0,cell,-1);
+  g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=2;
+  for(let i=1;i<PC;i++){g.beginPath(); g.moveTo(i*PS*cell,0); g.lineTo(i*PS*cell,H*cell); g.stroke();}
+  for(let i=1;i<PR;i++){g.beginPath(); g.moveTo(0,i*PS*cell); g.lineTo(W*cell,i*PS*cell); g.stroke();}
+  if($('#ovLabels').checked){
+    g.font='700 22px system-ui,sans-serif'; g.textBaseline='middle'; g.textAlign='center';
+    for(let p=0;p<NP;p++){
+      const x=(p%PC)*PS*cell+10, y=Math.floor(p/PC)*PS*cell+10;
+      g.fillStyle='rgba(29,33,39,.82)'; rr(g,x,y,48,32,7); g.fill();
+      g.fillStyle='#fff'; g.fillText(pname(p),x+24,y+17);
+    }
+  }
+  if(S.hover>=0){
+    const x=(S.hover%PC)*PS*cell, y=Math.floor(S.hover/PC)*PS*cell;
+    g.strokeStyle='#F2C230'; g.lineWidth=6; g.strokeRect(x+3,y+3,PS*cell-6,PS*cell-6);
+  }
+}
+function drawSchema(){
+  const s=86, ox=70, oy=34, w=PC*s, h=PR*s, tw=PC*PLATE_CM, th=PR*PLATE_CM;
+  let svg=`<svg viewBox="0 0 ${ox+w+40} ${oy+h+70}" width="100%" style="max-width:520px;display:block;margin:0 auto" font-family="system-ui,sans-serif">`;
+  svg+=`<rect x="${ox-12}" y="${oy-12}" width="${w+24}" height="${h+24}" rx="6" fill="none" stroke="#B9B2A3" stroke-dasharray="5 4"/>`;
+  svg+=`<text x="${ox+w+12}" y="${oy-16}" font-size="10" fill="#8A8478" text-anchor="end">backing board ≈ 105 × 80 cm</text>`;
+  for(let p=0;p<NP;p++){
+    const x=ox+(p%PC)*s, y=oy+Math.floor(p/PC)*s;
+    svg+=`<rect x="${x+2}" y="${y+2}" width="${s-4}" height="${s-4}" rx="4" fill="#ECE8DF" stroke="#1D2127" stroke-width="1.5"/>`;
+    for(let i=1;i<4;i++){svg+=`<line x1="${x+2+i*(s-4)/4}" y1="${y+4}" x2="${x+2+i*(s-4)/4}" y2="${y+s-4}" stroke="#D6D0C3" stroke-width="1"/><line x1="${x+4}" y1="${y+2+i*(s-4)/4}" x2="${x+s-4}" y2="${y+2+i*(s-4)/4}" stroke="#D6D0C3" stroke-width="1"/>`;}
+    svg+=`<text x="${x+s/2}" y="${y+s/2+2}" font-size="20" font-weight="700" text-anchor="middle" fill="#1D2127">${pname(p)}</text>`;
+    svg+=`<text x="${x+s/2}" y="${y+s/2+18}" font-size="9.5" text-anchor="middle" fill="#6B6F76">32 × 32</text>`;
+  }
+  const by=oy+h+28;
+  svg+=`<line x1="${ox}" y1="${by}" x2="${ox+w}" y2="${by}" stroke="#C8102E" stroke-width="1.5"/><line x1="${ox}" y1="${by-6}" x2="${ox}" y2="${by+6}" stroke="#C8102E" stroke-width="1.5"/><line x1="${ox+w}" y1="${by-6}" x2="${ox+w}" y2="${by+6}" stroke="#C8102E" stroke-width="1.5"/>`;
+  svg+=`<text x="${ox+w/2}" y="${by+18}" font-size="12" font-weight="600" text-anchor="middle" fill="#C8102E">128 studs · ≈ ${tw.toFixed(1)} cm (4 × ${PLATE_CM} cm)</text>`;
+  const bx=ox-34;
+  svg+=`<line x1="${bx}" y1="${oy}" x2="${bx}" y2="${oy+h}" stroke="#0B5CAD" stroke-width="1.5"/><line x1="${bx-6}" y1="${oy}" x2="${bx+6}" y2="${oy}" stroke="#0B5CAD" stroke-width="1.5"/><line x1="${bx-6}" y1="${oy+h}" x2="${bx+6}" y2="${oy+h}" stroke="#0B5CAD" stroke-width="1.5"/>`;
+  svg+=`<text transform="translate(${bx-10},${oy+h/2}) rotate(-90)" font-size="12" font-weight="600" text-anchor="middle" fill="#0B5CAD">96 studs · ≈ ${th.toFixed(1)} cm</text>`;
+  svg+=`</svg>`;
+  $('#schema').innerHTML=svg;
+  const rows=[
+    ['Baseplates','12 (4 columns × 3 rows)'],
+    ['Studs per plate','32 × 32 = 1,024'],
+    ['Studs in the mosaic','128 × 96 = 12,288'],
+    ['Stud pitch','8 mm'],
+    ['Plate size (actual)',`≈ ${PLATE_CM} × ${PLATE_CM} cm`],
+    ['Mosaic size (actual)',`≈ ${tw.toFixed(1)} × ${th.toFixed(1)} cm`],
+    ['Mosaic size (nominal)','100 × 75 cm'],
+    ['Aspect ratio','4 : 3']
+  ];
+  $('#dimTable').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+}
+
+/* ---------- design tab ---------- */
+function drawDesign(){
+  if(S.fitted){
+    const sc=$('#srcCanvas'), g=setupCanvas(sc,512,384); sc.style.width='100%';
+    g.drawImage(S.fitted,0,0,512,384);
+  }
+  const mc=$('#mosCanvas'), cell=4, g2=setupCanvas(mc,W*cell,H*cell); mc.style.width='100%';
+  paintBricks(g2,0,0,cell,-1);
+  g2.strokeStyle='rgba(255,255,255,.75)'; g2.lineWidth=1;
+  for(let i=1;i<PC;i++){g2.beginPath(); g2.moveTo(i*PS*cell,0); g2.lineTo(i*PS*cell,H*cell); g2.stroke();}
+  for(let i=1;i<PR;i++){g2.beginPath(); g2.moveTo(0,i*PS*cell); g2.lineTo(W*cell,i*PS*cell); g2.stroke();}
+}
+function renderPalette(){
+  $('#palBox').innerHTML=PALETTE.map((c,i)=>{
+    const n=S.studs.get(i)||0;
+    return `<div class="pal ${S.enabled.has(i)?'':'off'}" data-i="${i}" title="${c.name} · BrickLink colour ${c.bl}"><span class="sw" style="background:${c.hex}"></span>${c.name}<small>${n?fmt(n):''}</small></div>`;
+  }).join('');
+  $('#palCount').textContent=`· ${S.enabled.size} on, ${S.used.length} used`;
+}
+function renderSizes(){
+  const box=$('#sizesBox');
+  const list=SIZES[S.finish==='round'?'tile':S.finish].filter(s=>s.k!=='1x1');
+  box.innerHTML=list.map(s=>`<label class="check"><input type="checkbox" data-k="${s.k}" ${S.allow[s.k]?'checked':''} ${S.finish==='round'?'disabled':''}> ${s.label} <span class="hint">(${s.part})</span></label>`).join('');
+  $('#finishHint').textContent=FINISH_HINT[S.finish];
+}
+
+/* ---------- panel tab ---------- */
+function drawPanelChart(cv,p,cell,nums){
+  const m=28, size=PS*cell, w=m+size+10, h=m+size+10;
+  const g=setupCanvas(cv,w,h);
+  g.fillStyle='#fff'; g.fillRect(0,0,w,h);
+  paintBricks(g,m,m,cell,p);
+  // major lines every 8 studs
+  g.strokeStyle='rgba(255,255,255,.75)'; g.lineWidth=1.5;
+  for(let i=8;i<PS;i+=8){
+    g.beginPath(); g.moveTo(m+i*cell,m); g.lineTo(m+i*cell,m+size); g.stroke();
+    g.beginPath(); g.moveTo(m,m+i*cell); g.lineTo(m+size,m+i*cell); g.stroke();
+  }
+  g.strokeStyle='#1D2127'; g.lineWidth=1.5; g.strokeRect(m,m,size,size);
+  // coordinates
+  g.textAlign='center'; g.textBaseline='middle';
+  for(let i=0;i<PS;i++){
+    const major=(i+1)%8===0||i===0;
+    g.font=`${major?700:500} ${Math.max(8,Math.min(11,cell*0.48))}px system-ui,sans-serif`;
+    g.fillStyle=major?'#1D2127':'#9A958B';
+    if(cell>=15||major||i%2===0){
+      g.fillText(String(i+1),m+(i+.5)*cell,m/2+2);
+      g.fillText(String(i+1),m/2,m+(i+.5)*cell);
+    }
+  }
+  if(nums&&cell>=12){
+    const bx=(p%PC)*PS, by=Math.floor(p/PC)*PS;
+    g.font=`700 ${Math.round(cell*0.46)}px system-ui,sans-serif`;
+    for(const pc of S.panelPieces[p]){
+      const cx=m+(pc.x-bx+pc.w/2)*cell, cy=m+(pc.y-by+pc.h/2)*cell+0.5;
+      g.fillStyle=textOn(PALETTE[pc.c].rgb);
+      g.fillText(String(S.legendNum.get(pc.c)),cx,cy);
+    }
+  }
+}
+function drawPicker(){
+  const pk=$('#picker');
+  if(!pk.children.length){
+    for(let p=0;p<NP;p++){
+      const b=document.createElement('button'); b.dataset.p=p;
+      b.innerHTML=`<canvas></canvas><span>${pname(p)}</span>`;
+      b.onclick=()=>{S.panel=p; renderPanel();};
+      pk.appendChild(b);
+    }
+  }
+  [...pk.children].forEach((b,p)=>{
+    b.classList.toggle('active',p===S.panel);
+    const cv=b.querySelector('canvas'), g=setupCanvas(cv,52,52);
+    cv.style.width='52px';
+    paintBricks(g,0,0,52/PS,p);
+  });
+}
+function legendRows(p){
+  const counts=p<0?S.counts:S.panelCounts[p], studs=p<0?S.studs:S.panelStuds[p];
+  return S.used.filter(c=>studs.get(c)).map(c=>{
+    const o=counts.get(c)||{}, sz=activeSizes().filter(s=>o[s.k]);
+    return {c,n:S.legendNum.get(c),studs:studs.get(c),pieces:sumObj(o),
+      detail:sz.map(s=>`${s.k.replace('x','×')}: ${o[s.k]}`).join(' · ')};
+  });
+}
+function renderPanel(){
+  const p=S.panel;
+  drawPicker();
+  drawPanelChart($('#panelCanvas'),p,S.zoom,S.showNums);
+  $('#panelTitle').textContent=`Plate ${pname(p)} · row ${ROWL[Math.floor(p/PC)]}, column ${p%PC+1}`;
+  const pieces=S.panelPieces[p].length, cols=[...S.panelStuds[p].keys()].length;
+  $('#panelStats').innerHTML=`
+    <div class="stat"><b>${fmt(pieces)}</b><span>pieces on this plate</span></div>
+    <div class="stat"><b>${cols}</b><span>colours</span></div>
+    <div class="stat"><b>1,024</b><span>studs covered</span></div>
+    <div class="stat"><b>${fmt(withSpare(pieces))}</b><span>with ${S.spare}% spares</span></div>`;
+  $('#panelLegend').innerHTML=legendRows(p).map(r=>{
+    const col=PALETTE[r.c];
+    return `<div class="lg"><div class="num" style="background:${col.hex};color:${textOn(col.rgb)}">${r.n}</div>
+      <div><div>${col.name}</div><div class="meta">BL ${col.bl} · ${r.detail}</div></div>
+      <div class="cnt">${fmt(r.pieces)}</div></div>`;
+  }).join('');
+  const pe=[...S.edits.keys()].filter(i=>Math.floor(Math.floor(i/W)/PS)*PC+Math.floor((i%W)/PS)===p).length;
+  $('#editCount').textContent=S.edits.size?`${S.edits.size} studs edited (${pe} on this plate).`:'';
+  renderBrushes();
+}
+function renderBrushes(){
+  const list=[...S.enabled].sort((a,b)=>a-b);
+  if(!S.enabled.has(S.brush)) S.brush=list[0]??0;
+  $('#brushes').innerHTML=list.map(i=>`<button data-i="${i}" title="${PALETTE[i].name}" class="${i===S.brush?'active':''}" style="background:${PALETTE[i].hex}"></button>`).join('');
+}
+
+/* ---------- BOM ---------- */
+function renderBOM(){
+  const sizes=activeSizes();
+  const totalPieces=S.pieces.length;
+  const totalSpare=S.used.reduce((a,c)=>a+sizes.reduce((b,s)=>b+withSpare((S.counts.get(c)||{})[s.k]||0),0),0);
+  const all1=S.used.reduce((a,c)=>a+withSpare(S.studs.get(c)),0);
+  const saved=1-totalPieces/(W*H);
+  $('#bomCards').innerHTML=`
+    <div class="kpi"><span>Studs to cover</span><b>${fmt(W*H)}</b><small>12 plates × 1,024</small></div>
+    <div class="kpi hl"><span>Pieces with larger sizes</span><b>${fmt(totalPieces)}</b><small>${fmt(totalSpare)} with ${S.spare}% spares · ${(saved*100).toFixed(0)}% fewer than all 1×1</small></div>
+    <div class="kpi"><span>Pieces, all 1×1</span><b>${fmt(W*H)}</b><small>${fmt(all1)} with spares</small></div>
+    <div class="kpi"><span>Colours used</span><b>${S.used.length}</b><small>of ${S.enabled.size} turned on</small></div>
+    <div class="kpi"><span>Baseplates</span><b>12</b><small>32 × 32 studs</small></div>`;
+  $('#colorBar').innerHTML=S.used.map(c=>`<i title="${PALETTE[c].name}: ${fmt(S.studs.get(c))} studs" style="width:${S.studs.get(c)/(W*H)*100}%;background:${PALETTE[c].hex}"></i>`).join('');
+  let h=`<thead><tr><th>#</th><th>Colour</th><th>BL ID</th><th>Studs</th>`;
+  sizes.forEach(s=>h+=`<th>${s.label}<small>${s.part}</small></th>`);
+  h+=`<th>Pieces</th><th>With spares</th><th>All 1×1<small>with spares</small></th></tr></thead><tbody>`;
+  const tot={studs:0,pieces:0,spare:0,all1:0}; const tsz={};
+  for(const c of S.used){
+    const col=PALETTE[c], o=S.counts.get(c)||{}, st=S.studs.get(c);
+    const pcs=sumObj(o), sp=sizes.reduce((a,s)=>a+withSpare(o[s.k]||0),0), a1=withSpare(st);
+    tot.studs+=st; tot.pieces+=pcs; tot.spare+=sp; tot.all1+=a1;
+    h+=`<tr><td>${S.legendNum.get(c)}</td><td><span class="swi" style="background:${col.hex}"></span>${col.name}</td><td>${col.bl}</td><td>${fmt(st)}</td>`;
+    sizes.forEach(s=>{const n=o[s.k]||0; tsz[s.k]=(tsz[s.k]||0)+n; h+=`<td class="${n?'':'z'}">${n?fmt(n):'–'}</td>`;});
+    h+=`<td><b>${fmt(pcs)}</b></td><td>${fmt(sp)}</td><td>${fmt(a1)}</td></tr>`;
+  }
+  h+=`</tbody><tfoot><tr><td></td><td>Total</td><td></td><td>${fmt(tot.studs)}</td>`;
+  sizes.forEach(s=>h+=`<td>${fmt(tsz[s.k]||0)}</td>`);
+  h+=`<td>${fmt(tot.pieces)}</td><td>${fmt(tot.spare)}</td><td>${fmt(tot.all1)}</td></tr></tfoot>`;
+  $('#bomTable').innerHTML=h;
+}
+function exportCSV(){
+  const sizes=activeSizes();
+  const rows=[['#','Colour','BrickLink colour ID','Hex','Studs',...sizes.map(s=>`${s.label} (${s.part})`),'Pieces','With spares','All 1x1 with spares']];
+  for(const c of S.used){
+    const col=PALETTE[c], o=S.counts.get(c)||{};
+    rows.push([S.legendNum.get(c),col.name,col.bl,col.hex,S.studs.get(c),...sizes.map(s=>o[s.k]||0),sumObj(o),
+      sizes.reduce((a,s)=>a+withSpare(o[s.k]||0),0),withSpare(S.studs.get(c))]);
+  }
+  rows.push([]);
+  rows.push(['Per plate']);
+  rows.push(['Plate','Colour','BrickLink colour ID',...sizes.map(s=>s.label),'Pieces']);
+  for(let p=0;p<NP;p++) for(const c of S.used){
+    const o=S.panelCounts[p].get(c); if(!o) continue;
+    rows.push([pname(p),PALETTE[c].name,PALETTE[c].bl,...sizes.map(s=>o[s.k]||0),sumObj(o)]);
+  }
+  download('lego-mosaic-parts.csv',rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');
+}
+function download(name,content,type){
+  const blob=content instanceof Blob?content:new Blob([content],{type});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+}
+
+/* ---------- estimates ---------- */
+function renderPriceInputs(){
+  const pr=S.prices[S.finish];
+  $('#priceTable').innerHTML=`<tr><td colspan="2"><b>Price per piece</b> <span class="hint">(${S.finish==='tile'?'flat tiles':S.finish==='round'?'round tiles':'plates'})</span></td></tr>`+
+    activeSizes().map(s=>`<tr><td>${s.label} <span class="hint">${s.part}</span></td><td><input type="number" step="0.01" min="0" data-k="${s.k}" value="${(pr[s.k]??0.1).toFixed(2)}"></td></tr>`).join('');
+}
+function renderEstimates(){
+  const cur=$('#cur').value||'€', pp=+$('#platePrice').value||0, pw=+$('#plateW').value||0, gs=+$('#gStud').value||0, rate=Math.max(1,+$('#rate').value||600);
+  const pr=S.prices[S.finish], sizes=activeSizes();
+  const money=v=>cur+' '+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  // A: all 1x1
+  const aPieces=S.used.reduce((a,c)=>a+withSpare(S.studs.get(c)),0);
+  const aCost=aPieces*(pr['1x1']||0);
+  // B: optimised
+  let bPieces=0,bCost=0,bStuds=0;
+  for(const c of S.used){const o=S.counts.get(c)||{}; for(const s of sizes){const n=withSpare(o[s.k]||0); bPieces+=n; bCost+=n*(pr[s.k]||0); bStuds+=n*s.w*s.h;}}
+  const plates=12*pp, wA=(aPieces*gs+12*pw)/1000, wB=(bStuds*gs+12*pw)/1000;
+  const hA=aPieces/rate, hB=bPieces/rate;
+  const card=(title,best,pieces,cost,kg,hrs)=>`<div class="opt ${best?'best':''}"><h3>${title}</h3>
+    <div class="big">${money(cost+plates)}</div>
+    <table>
+      <tr><td>Pieces (with spares)</td><td>${fmt(pieces)}</td></tr>
+      <tr><td>Pieces cost</td><td>${money(cost)}</td></tr>
+      <tr><td>12 baseplates</td><td>${money(plates)}</td></tr>
+      <tr><td>Weight (approx.)</td><td>${kg.toFixed(1)} kg</td></tr>
+      <tr><td>Placing time</td><td>${hrs.toFixed(1)} h</td></tr>
+    </table></div>`;
+  const bBetter=bCost<=aCost;
+  $('#compare').innerHTML=S.finish==='round'
+    ? card('Round tiles 1×1',true,aPieces,aCost,wA,hA)+`<div class="opt"><h3>Larger pieces</h3><p class="hint">This option isn't available with round tiles. Switch to flat tiles or plates on the Design tab to compare.</p></div>`
+    : card('All 1×1 pieces',!bBetter,aPieces,aCost,wA,hA)+card('With larger pieces',bBetter,bPieces,bCost,wB,hB);
+  $('#estNote').innerHTML=`<b>How these are calculated</b><ul>
+    <li>Pieces come from the current design and include ${S.spare}% spares per colour and size. You can change this on the Parts list tab.</li>
+    <li>Weight is studs covered × grams per stud, plus the baseplates. Use it as a rough guide when you plan how to hang the mosaic.</li>
+    <li>The cost doesn't include the backing board, frame or shipping. Check that each colour is sold in the piece you chose before you order.</li></ul>`;
+}
+
+/* ---------- chips ---------- */
+function renderChips(){
+  $('#chips').innerHTML=`
+    <span class="chip"><b>128 × 96</b> studs</span>
+    <span class="chip"><b>${fmt(W*H)}</b> studs to cover</span>
+    <span class="chip">≈ <b>${(PC*PLATE_CM).toFixed(0)} × ${(PR*PLATE_CM).toFixed(0)}</b> cm</span>
+    <span class="chip"><b>${S.used.length}</b> colours</span>
+    <span class="chip"><b>${fmt(S.pieces.length)}</b> pieces</span>`;
+}
+
+/* ---------- rebuild ---------- */
+function rebuild(){
+  applyEdits(); pack();
+  renderChips(); drawOverview(); drawDesign(); renderPalette();
+  renderPanel(); renderBOM(); renderPriceInputs(); renderEstimates();
+}
+function quickPanelRefresh(){ // during painting
+  applyEdits(); pack();
+  drawPanelChart($('#panelCanvas'),S.panel,S.zoom,S.showNums);
+}
+
+/* ---------- print ---------- */
+function printPanels(list){
+  const pa=$('#printArea'); pa.innerHTML='';
+  for(const p of list){
+    const cv=document.createElement('canvas'); drawPanelChart(cv,p,22,true);
+    const rows=legendRows(p).map(r=>{const c=PALETTE[r.c]; return `<tr><td><span style="display:inline-block;width:18px;height:18px;border-radius:4px;background:${c.hex};color:${textOn(c.rgb)};text-align:center;font-weight:700;line-height:18px;font-size:10px">${r.n}</span></td><td>${c.name}</td><td>BL ${c.bl}</td><td>${r.detail}</td><td style="text-align:right"><b>${r.pieces}</b></td></tr>`;}).join('');
+    const d=document.createElement('div'); d.className='pp';
+    d.innerHTML=`<h2>Plate ${pname(p)}: row ${ROWL[Math.floor(p/PC)]}, column ${p%PC+1}</h2>
+      <div>${S.panelPieces[p].length} pieces · ${[...S.panelStuds[p].keys()].length} colours · position ${p+1} of 12</div>
+      <img src="${cv.toDataURL('image/png')}">
+      <table><tr><th>#</th><th>Colour</th><th>ID</th><th>Pieces by size</th><th style="text-align:right">Total</th></tr>${rows}</table>`;
+    pa.appendChild(d);
+  }
+  setTimeout(()=>window.print(),150);
+}
+
+/* ---------- events ---------- */
+let timer=null;
+function schedule(){
+  if(S.edits.size&&!confirm(`If you change the design settings, the mosaic is regenerated and your ${S.edits.size} hand edits are lost. Continue?`)) return false;
+  S.edits.clear();
+  clearTimeout(timer); timer=setTimeout(processImage,90); return true;
+}
+$$('#tabs button').forEach(b=>b.onclick=()=>{
+  $$('#tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  $$('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+b.dataset.tab));
+  if(b.dataset.tab==='panels') renderPanel();
+  window.scrollTo({top:0});
+});
+function goPanels(p){S.panel=p; $('#tabs button[data-tab=panels]').click();}
+
+const ov=$('#ovCanvas');
+ov.addEventListener('mousemove',e=>{
+  const [x,y]=localXY(ov,e), cell=8, p=Math.floor(y/(PS*cell))*PC+Math.floor(x/(PS*cell));
+  const hp=(p>=0&&p<NP)?p:-1; if(hp!==S.hover){S.hover=hp; drawOverview();}
+});
+ov.addEventListener('mouseleave',()=>{S.hover=-1; drawOverview();});
+ov.addEventListener('click',e=>{const [x,y]=localXY(ov,e), p=Math.floor(y/(PS*8))*PC+Math.floor(x/(PS*8)); if(p>=0&&p<NP) goPanels(p);});
+$('#ovLabels').onchange=drawOverview;
+$('#pngBtn').onclick=()=>ov.toBlob(b=>download('lego-mosaic-preview.png',b));
+
+$('#fileIn').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const url=URL.createObjectURL(f), im=new Image();
+  im.onload=()=>{ if(S.edits.size&&!confirm(`Loading a new image removes your ${S.edits.size} hand edits. Continue?`)) return; S.img=im; S.edits.clear(); $('#srcName').textContent=f.name; processImage(); };
+  im.src=url; e.target.value='';
+};
+$('#demoBtn').onclick=()=>{ if(S.edits.size&&!confirm('Loading the demo image removes your hand edits. Continue?')) return; S.img=demoImage(); S.edits.clear(); $('#srcName').textContent='Demo: sunset landscape'; processImage(); };
+$('#fit').onchange=e=>{ const prev=S.fit; S.fit=e.target.value; if(!schedule()){S.fit=prev; e.target.value=prev; return;}
+  $('#bgWrap').style.display=S.fit==='contain'?'':'none';
+  $('#focusX').style.display=$('#focusY').style.display=S.fit==='cover'?'':'none'; };
+$('#bg').oninput=e=>{S.bg=e.target.value; schedule();};
+[['fx','fx'],['fy','fy'],['bri','bri'],['con','con'],['sat','sat']].forEach(([id,k])=>{
+  const el=$('#'+id); el.oninput=()=>{ const prev=S[k]; S[k]=+el.value; if(!schedule()){S[k]=prev; el.value=prev;} $('#'+id+'O').textContent=S[k]; };
+});
+$('#dither').onchange=e=>{S.dither=e.target.checked; if(!schedule()){S.dither=!S.dither; e.target.checked=S.dither;}};
+$$('input[name=finish]').forEach(r=>r.onchange=()=>{S.finish=r.value; renderSizes(); rebuild();});
+$('#sizesBox').addEventListener('change',e=>{const k=e.target.dataset.k; if(!k) return; S.allow[k]=e.target.checked; rebuild();});
+$('#palBox').addEventListener('click',e=>{
+  const el=e.target.closest('.pal'); if(!el) return; const i=+el.dataset.i;
+  if(S.enabled.has(i)){ if(S.enabled.size<=2){alert('Keep at least two colours turned on.'); return;} S.enabled.delete(i);} else S.enabled.add(i);
+  if(!schedule()){ if(S.enabled.has(i)) S.enabled.delete(i); else S.enabled.add(i); }
+  renderPalette();
+});
+const PRESETS={
+  all:()=>PALETTE.map((_,i)=>i),
+  none:()=>[0,3],
+  gray:()=>['White','Light Bluish Gray','Dark Bluish Gray','Black'].map(n=>PALETTE.findIndex(c=>c.name===n)),
+  warm:()=>['White','Black','Dark Bluish Gray','Light Bluish Gray','Tan','Dark Tan','Light Nougat','Nougat','Medium Nougat','Reddish Brown','Dark Brown','Bright Light Yellow','Yellow','Bright Light Orange','Orange','Dark Orange','Coral','Red','Dark Red','Bright Pink','Dark Pink','Magenta'].map(n=>PALETTE.findIndex(c=>c.name===n)),
+  cool:()=>['White','Black','Dark Bluish Gray','Light Bluish Gray','Lavender','Medium Lavender','Dark Purple','Bright Light Blue','Medium Blue','Dark Azure','Medium Azure','Blue','Sand Blue','Dark Blue','Light Aqua','Dark Turquoise','Sand Green','Lime','Bright Green','Green','Olive Green','Dark Green'].map(n=>PALETTE.findIndex(c=>c.name===n))
+};
+$$('[data-preset]').forEach(b=>b.onclick=()=>{
+  const prev=new Set(S.enabled); S.enabled=new Set(PRESETS[b.dataset.preset]());
+  if(!schedule()) S.enabled=prev; renderPalette();
+});
+
+// panels
+$('#prevP').onclick=()=>{S.panel=(S.panel+NP-1)%NP; renderPanel();};
+$('#nextP').onclick=()=>{S.panel=(S.panel+1)%NP; renderPanel();};
+$('#showNums').onchange=e=>{S.showNums=e.target.checked; renderPanel();};
+$('#zoom').oninput=e=>{S.zoom=+e.target.value; $('#zoomO').textContent=S.zoom; drawPanelChart($('#panelCanvas'),S.panel,S.zoom,S.showNums);};
+$('#printOne').onclick=()=>printPanels([S.panel]);
+$('#printAll').onclick=()=>printPanels([...Array(NP).keys()]);
+$('#paintMode').onchange=e=>{S.paint=e.target.checked; $('#panelCanvas').classList.toggle('painting',S.paint);};
+$('#brushes').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; S.brush=+b.dataset.i; renderBrushes();});
+const pcv=$('#panelCanvas'); let dragging=false;
+function cellAt(e){
+  const [x,y]=localXY(pcv,e), m=28, cx=Math.floor((x-m)/S.zoom), cy=Math.floor((y-m)/S.zoom);
+  if(cx<0||cy<0||cx>=PS||cy>=PS) return -1;
+  return ((Math.floor(S.panel/PC)*PS+cy)*W)+(S.panel%PC)*PS+cx;
+}
+function paintAt(e){
+  const i=cellAt(e); if(i<0) return;
+  if(S.brush===S.base[i]) S.edits.delete(i); else S.edits.set(i,S.brush);
+  quickPanelRefresh();
+}
+pcv.addEventListener('pointerdown',e=>{
+  if(e.altKey){const i=cellAt(e); if(i>=0){S.brush=S.grid[i]; if(!S.enabled.has(S.brush)) S.enabled.add(S.brush); renderBrushes();} return;}
+  if(!S.paint) return; dragging=true; pcv.setPointerCapture(e.pointerId); paintAt(e);
+});
+pcv.addEventListener('pointermove',e=>{if(dragging) paintAt(e);});
+const endPaint=()=>{if(dragging){dragging=false; rebuild();}};
+pcv.addEventListener('pointerup',endPaint); pcv.addEventListener('pointercancel',endPaint);
+$('#revertPanel').onclick=()=>{
+  for(const i of [...S.edits.keys()]){const p=Math.floor(Math.floor(i/W)/PS)*PC+Math.floor((i%W)/PS); if(p===S.panel) S.edits.delete(i);}
+  rebuild();
+};
+$('#revertAll').onclick=()=>{ if(S.edits.size&&confirm('Undo all hand edits?')){S.edits.clear(); rebuild();} };
+
+// BOM
+$('#spare').oninput=e=>{S.spare=Math.max(0,+e.target.value||0); renderBOM(); renderEstimates(); renderPanel();};
+$('#csvBtn').onclick=exportCSV;
+$('#saveBtn').onclick=()=>{
+  applyEdits();
+  const data={app:'brick-mosaic-planner',version:1,width:W,height:H,finish:S.finish,allow:S.allow,spare:S.spare,
+    palette:PALETTE.map(c=>({name:c.name,hex:c.hex,bl:c.bl})),enabled:[...S.enabled],grid:Array.from(S.grid)};
+  download('lego-mosaic-project.json',JSON.stringify(data),'application/json');
+};
+$('#loadIn').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>{
+    try{
+      const d=JSON.parse(t);
+      if(!d.grid||d.grid.length!==W*H) throw new Error('Wrong size');
+      const map=d.palette.map(pc=>PALETTE.findIndex(c=>c.name===pc.name));
+      S.base=Int16Array.from(d.grid.map(v=>Math.max(0,map[v])));
+      S.edits.clear(); S.finish=d.finish||'tile'; S.allow=Object.assign(S.allow,d.allow||{}); S.spare=d.spare??5;
+      S.enabled=new Set((d.enabled||[]).map(v=>map[v]).filter(v=>v>=0)); S.base.forEach(v=>S.enabled.add(v));
+      $('#spare').value=S.spare; $$('input[name=finish]').forEach(r=>r.checked=r.value===S.finish);
+      $('#srcName').textContent='Loaded project: '+f.name;
+      renderSizes(); rebuild();
+    }catch(err){alert('Couldn’t read that project file: '+err.message);}
+  });
+  e.target.value='';
+};
+
+// estimates
+$('#priceTable').addEventListener('input',e=>{const k=e.target.dataset.k; if(!k) return; S.prices[S.finish][k]=+e.target.value||0; renderEstimates();});
+['cur','platePrice','plateW','gStud','rate'].forEach(id=>$('#'+id).addEventListener('input',renderEstimates));
+
+/* ---------- init ---------- */
+drawSchema();
+renderSizes();
+S.img=demoImage();
+processImage();
+})();
+</script>
+</body>
+</html>

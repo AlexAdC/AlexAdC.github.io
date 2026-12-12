@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyberpunk 2077: Stealth Netrunner Playthrough</title>
+  <style>
+    :root {
+      --bg: #080a10;
+      --bg-elev: #0f131f;
+      --bg-card: #131826;
+      --bg-hover: #192033;
+      --border: #252f4a;
+      --border-bright: #00f0ff55;
+      --text: #e6ecf8;
+      --text-muted: #93a1be;
+      --text-dim: #62708f;
+      --cyan: #00f0ff;
+      --yellow: #fcee09;
+      --pink: #ff2a6d;
+      --purple: #c084fc;
+      --green: #38f29b;
+      --amber: #ffb020;
+      --code-bg: #1b2236;
+      --radius: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(0, 240, 255, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(255, 42, 109, 0.08), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Sticky HUD Header */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 10, 16, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .hud-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 16px;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: var(--yellow);
+      color: #090b10;
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--cyan);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .progress-summary strong {
+      color: var(--yellow);
+    }
+
+    .progress-track {
+      margin-top: 8px;
+      height: 6px;
+      background: #181f33;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 22px 16px 72px;
+    }
+
+    /* Hero Card */
+    .hero {
+      background: linear-gradient(145deg, rgba(19, 24, 38, 0.95), rgba(13, 17, 29, 0.98));
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--yellow);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.45rem, 3vw, 2.05rem);
+      line-height: 1.2;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+    }
+
+    .hero h1 span {
+      color: var(--cyan);
+    }
+
+    .callout {
+      background: rgba(0, 240, 255, 0.05);
+      border-left: 3px solid var(--cyan);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .callout p {
+      margin: 0;
+    }
+
+    .callout p + p {
+      margin-top: 8px;
+    }
+
+    /* Controls Panel */
+    .controls {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1 1 220px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 34px 9px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--cyan);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 2px 6px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--cyan);
+      background: var(--bg-hover);
+    }
+
+    .btn.active {
+      background: rgba(0, 240, 255, 0.14);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn.danger:hover {
+      border-color: var(--pink);
+      color: var(--pink);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter-chip {
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
+
+    .filter-chip.active {
+      background: rgba(252, 238, 9, 0.14);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    /* Phase Navigation Pills */
+    .phase-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+      scrollbar-width: thin;
+    }
+
+    .phase-pill {
+      flex-shrink: 0;
+      text-decoration: none;
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .phase-pill:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Phase Sections */
+    .phase {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .phase-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.08), rgba(19, 24, 38, 0.9));
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .phase.collapsed .phase-header {
+      border-bottom: none;
+    }
+
+    .phase-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .chevron {
+      color: var(--cyan);
+      font-size: 0.9rem;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .phase.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .phase-header h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .phase-badge {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+
+    .phase-badge.done {
+      background: rgba(56, 242, 155, 0.14);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .phase-body {
+      padding: 16px 18px 18px;
+    }
+
+    .phase.collapsed .phase-body {
+      display: none;
+    }
+
+    .phase-note {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      background: rgba(192, 132, 252, 0.07);
+      border-left: 3px solid var(--purple);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.91rem;
+      color: var(--text-muted);
+    }
+
+    .subsection {
+      margin-top: 18px;
+    }
+
+    .subsection:first-child {
+      margin-top: 0;
+    }
+
+    .subsection h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      color: var(--yellow);
+      letter-spacing: 0.01em;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .sub-note {
+      margin: 0 0 10px;
+      font-size: 0.89rem;
+      color: var(--text-muted);
+    }
+
+    .plain-ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+      color: var(--text);
+      font-size: 0.93rem;
+    }
+
+    .plain-ol li {
+      margin: 5px 0;
+    }
+
+    /* Checklist Styles */
+    ul.checklist,
+    ol.checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    ul.checklist ul.checklist,
+    ul.checklist ol.checklist {
+      margin-top: 6px;
+      margin-left: 26px;
+      padding-left: 12px;
+      border-left: 2px solid var(--border);
+    }
+
+    .check-item {
+      margin-bottom: 6px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.18s ease;
+    }
+
+    .check-row:hover {
+      background: var(--bg-hover);
+      border-color: var(--border);
+    }
+
+    .check-row input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      flex-shrink: 0;
+      width: 21px;
+      height: 21px;
+      margin: 2px 0 0;
+      border: 2px solid var(--cyan);
+      border-radius: 5px;
+      background: var(--bg);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .check-row input[type="checkbox"]:checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .check-row input[type="checkbox"]:checked::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid #061014;
+      border-width: 0 2.4px 2.4px 0;
+      transform: rotate(45deg);
+    }
+
+    .check-text {
+      flex: 1;
+      font-size: 0.94rem;
+      min-width: 0;
+      word-wrap: break-word;
+    }
+
+    .check-row.is-checked .check-text {
+      color: var(--text-dim);
+      text-decoration: line-through;
+      text-decoration-color: rgba(147, 161, 190, 0.45);
+    }
+
+    .check-row.is-checked code {
+      opacity: 0.65;
+    }
+
+    .num-prefix {
+      color: var(--yellow);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    code {
+      background: var(--code-bg);
+      color: var(--cyan);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      font-size: 0.85em;
+      border: 1px solid #2b3553;
+    }
+
+    strong {
+      color: #ffffff;
+    }
+
+    em {
+      color: #c7d2ea;
+    }
+
+    .warn-hl {
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--bg-elev);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .hidden-by-filter {
+      display: none !important;
+    }
+
+    .back-to-top {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 40;
+      background: var(--bg-card);
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      opacity: 0.9;
+    }
+
+    .back-to-top:hover {
+      background: var(--cyan);
+      color: #080a10;
+    }
+
+    @media (max-width: 640px) {
+      .phase-header {
+        padding: 13px 14px;
+      }
+      .phase-body {
+        padding: 14px 12px 16px;
+      }
+      ul.checklist ul.checklist,
+      ul.checklist ol.checklist {
+        margin-left: 16px;
+        padding-left: 10px;
+      }
+      .check-row {
+        padding: 9px 8px;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="hud-header">
+    <div class="hud-inner">
+      <div class="hud-top">
+        <div class="brand">
+          <span class="brand-badge">CP2077</span>
+          <span class="brand-title">Stealth Netrunner Playthrough</span>
+        </div>
+        <div class="progress-summary">
+          <span>Completed: <strong id="totalDone">0</strong> / <span id="totalCount">0</span></span>
+          <strong id="totalPct">0%</strong>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Cyberpunk 2077: <span>Stealth Netrunner Playthrough</span></h1>
+      <div class="callout">
+        <p><strong>Mobile Tip:</strong> Tap each checkbox as you play. Everything is ordered chronologically with <strong>zero story spoilers</strong>, optimal choices (<strong>⭐ Recommended</strong>), Female V romance dialogues (<code>💜</code>), every missable weapon/car, and <strong>all endings unlocked</strong>.</p>
+        <p><strong>Legend:</strong> <code>🧠</code> Build &bull; <code>🎯</code> Choice &bull; <code>💜</code> Romance &bull; <code>🔫</code> Weapon &bull; <code>🚗</code> Vehicle &bull; <code>⚠️</code> Missable</p>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Checklist controls">
+      <div class="controls-row">
+        <div class="search-box">
+          <input type="search" id="searchInput" placeholder="Search quests, weapons, perks, choices..." aria-label="Search checklist" />
+          <button type="button" class="search-clear" id="searchClear" aria-label="Clear search">&times;</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn" id="toggleUncheckedBtn">Hide Checked</button>
+          <button type="button" class="btn" id="expandAllBtn">Expand All</button>
+          <button type="button" class="btn" id="collapseAllBtn">Collapse All</button>
+          <button type="button" class="btn danger" id="resetBtn">Reset Progress</button>
+        </div>
+      </div>
+      <div class="filters" role="group" aria-label="Category filters">
+        <button type="button" class="filter-chip active" data-filter="all">All</button>
+        <button type="button" class="filter-chip" data-filter="🧠">🧠 Build</button>
+        <button type="button" class="filter-chip" data-filter="🎯">🎯 Choice</button>
+        <button type="button" class="filter-chip" data-filter="💜">💜 Romance</button>
+        <button type="button" class="filter-chip" data-filter="🔫">🔫 Weapon</button>
+        <button type="button" class="filter-chip" data-filter="🚗">🚗 Vehicle</button>
+        <button type="button" class="filter-chip" data-filter="⚠️">⚠️ Missable</button>
+      </div>
+    </section>
+
+    <nav class="phase-nav" aria-label="Jump to phase">
+      <a class="phase-pill" href="#phase-1">Phase 1: Act 1</a>
+      <a class="phase-pill" href="#phase-2">Phase 2: Early Act 2</a>
+      <a class="phase-pill" href="#phase-3">Phase 3: Judy &amp; Evelyn</a>
+      <a class="phase-pill" href="#phase-4">Phase 4: Panam</a>
+      <a class="phase-pill" href="#phase-5">Phase 5: Lv 20–60</a>
+      <a class="phase-pill" href="#phase-6">Phase 6: Phantom Liberty</a>
+      <a class="phase-pill" href="#phase-7">Phase 7: Takemura &amp; River</a>
+      <a class="phase-pill" href="#phase-8">Phase 8: Endgame</a>
+    </nav>
+
+    <!-- PHASE 1 -->
+    <section class="phase" id="phase-1">
+      <div class="phase-header" role="button" tabindex="0" aria-expanded="true">
+        <div class="phase-title-wrap">
+          <span class="chevron">&#9660;</span>
+          <h2>Phase 1: Character Creation &amp; Act 1 (Levels 1–10)</h2>
+        </div>
+        <span class="phase-badge">0 / 0</span>
+      </div>
+      <div class="phase-body">
+        <div class="subsection">
+          <h3>1. New Game Setup</h3>
+          <ul class="checklist">
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p1-1" /><span class="check-text">🎯 <strong>Lifepath:</strong> Pick any (<code>Streetkid</code>, <code>Nomad</code>, or <code>Corpo</code>). Only changes the prologue and bonus dialogue.</span></label>
+            </li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p1-2" /><span class="check-text">💜 <strong>Female V Romance Requirement:</strong> Choose <strong>Female Body Type + Female Voice</strong> <em>(Judy requires both; River requires Female Body Type. You can romance both on the same playthrough without conflict!)</em></span></label>
+            </li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p1-3" /><span class="check-text">🧠 <strong>Starting Attributes:</strong></span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-3a" /><span class="check-text"><strong>Intelligence:</strong> +3 <em>(Total: 6)</em></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-3b" /><span class="check-text"><strong>Body:</strong> +3 <em>(Total: 6)</em></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-3c" /><span class="check-text"><strong>Technical Ability:</strong> +1 <em>(Total: 4)</em></span></label></li>
+              </ul>
+            </li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p1-4" /><span class="check-text">⚠️ <strong>Attribute Warning:</strong> Never use your 1-time Attribute Reset casually. Perks can be refunded infinitely for free.</span></label>
+            </li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>2. Opening Missions &amp; Watson Setup</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-5" /><span class="check-text">✅ Complete <em>Practice Makes Perfect</em>, <em>The Rescue</em>, and <em>The Ripperdoc</em> <em>(no impactful choices)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-6" /><span class="check-text">🔫 <strong>Dying Night (Power Pistol):</strong> Claim for free from Wilson's weapon shop in Megabuilding H10 <em>(great early backup gun)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-7" /><span class="check-text">🧠 <strong>Early Quickhacks:</strong> Buy/equip <strong>Ping</strong> (reveal enemies/cameras) and <strong>Reboot Optics</strong> (blind targets).</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-8" /><span class="check-text">🧠 <strong>Early Combat:</strong> Use Ping -&gt; sneak takedowns -&gt; blow up red containers -&gt; toss grenades to stagger groups.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-9" /><span class="check-text">🔫 <strong>Fenrir (Power SMG):</strong> During early Watson monk gig (<em>Sacrum Profanum / Losing My Religion</em>), grab from the table right next to the captive monk.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-10" /><span class="check-text">🚗 <strong>Quadra Type-66 "Hoon" (Free Weaponized Car):</strong> Go to dilapidated warehouses in <strong>Northside, Watson</strong> <em>(available once Act 2 begins)</em>. Grab the keys from rubble right beside the car.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>3. Early Perk Checklist (Levels 2–9)</h3>
+          <p class="sub-note"><em>Put early Attribute points into <strong>Intelligence</strong> (aiming for 9, then 15), while grabbing these Level 4 base perks first:</em></p>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-11" /><span class="check-text">🧠 <strong>Intelligence (4):</strong> <code>Eye in the Sky</code> &bull; <code>Warning: Explosion Hazard</code> &bull; <code>Optimization</code> &bull; <code>Encryption</code> &bull; <code>Subordination</code> &bull; <code>Proximate Propagation</code> &bull; <code>Carhacker</code></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-12" /><span class="check-text">🧠 <strong>Cool (4):</strong> <code>Feline Footwork</code> &bull; <code>Blind Spot</code> <em>(level Cool to 4 when ready)</em></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-13" /><span class="check-text">🧠 <strong>Body (4):</strong> <code>Painkiller</code> &bull; <code>Dorph-head</code></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-14" /><span class="check-text">🧠 <strong>Technical Ability (4):</strong> <code>Glutton for War</code> &bull; <code>First Aid</code> &bull; <code>Transfusion</code></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-15" /><span class="check-text">🧠 <strong>Reflexes (4):</strong> <code>Slippery</code> <em>(level Reflexes to 4 when ready)</em></span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>4. Main Job: The Information &amp; The Pickup</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-16" /><span class="check-text">✅ Complete <em>The Ride</em> &amp; <em>The Information</em> <em>(no impactful choices)</em>.</span></label></li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p1-17" /><span class="check-text">🎯 <strong>⭐ Recommended Choice (<em>The Pickup</em>):</strong></span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-17a" /><span class="check-text">Meet Meredith Stout (optional objective) and accept her credit chip.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-17b" /><span class="check-text">⚠️ <strong>Corpo Warning:</strong> Do <strong>NOT</strong> crack/clean the chip in your inventory, and do <strong>NOT</strong> warn Royce about it.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-17c" /><span class="check-text">Pay Royce with Meredith's unhacked chip <em>(or attack Royce directly)</em>. Do <strong>NOT</strong> pay €$10,000 of your own money.</span></label></li>
+              </ul>
+            </li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-18" /><span class="check-text">🔫 <strong>Chaos (Tech Pistol):</strong> ⚠️ <em>Missable.</em> Loot from Royce's body after the fight. <em>(Keeping Dum Dum peaceful locks out Chaos &amp; Meredith's quest, though it drops <code>Doom Doom</code> much later)</em>.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>5. Main Job: The Heist ⚠️ (3 Highly Missable Weapons)</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-19" /><span class="check-text">🔫 <strong>Kongou (Power Pistol):</strong> ⚠️ Grab off the nightstand next to the bed in the penthouse.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-20" /><span class="check-text">🔫 <strong>Nehan (Throwing Knife):</strong> ⚠️ Loot from the older VIP on the floor right after the penthouse cutscene.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-21" /><span class="check-text">🔫 <strong>Satori (Katana):</strong> ⚠️ Before escaping out to the balcony, go <strong>up the stairs</strong> to the roof helipad and loot inside the AV.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p1-22" /><span class="check-text">🎯 <strong>⭐ End-of-Mission Cab Choice:</strong> Pick <strong>"Take him home, to his family"</strong> <em>(Unlocks the "Heroes" side quest, a free motorcycle, and dual Iconic pistols)</em>.</span></label></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 2 -->
+    <section class="phase" id="phase-2">
+      <div class="phase-header" role="button" tabindex="0" aria-expanded="true">
+        <div class="phase-title-wrap">
+          <span class="chevron">&#9660;</span>
+          <h2>Phase 2: Early Act 2 – Core Gear &amp; Build Spike (Levels 10–15)</h2>
+        </div>
+        <span class="phase-badge">0 / 0</span>
+      </div>
+      <div class="phase-body">
+        <div class="subsection">
+          <h3>1. Immediate Act 2 Unlocks &amp; Free Loot</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-1" data-default-checked="true" checked /><span class="check-text">✅ Complete <em>Love Like Fire</em> &amp; <em>Playing For Time</em> <em>(no impactful choices)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-2" /><span class="check-text">🚗 <strong>Jackie's Arch (Motorcycle) &amp; 🔫 La Chingona Dorada (Pistols):</strong> Complete side job <strong>Heroes</strong>. Wait 24 in-game hours, return to <em>El Coyote Cojo</em> bar, and grab both pistols off the memorial altar.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-3" /><span class="check-text">🔫 <strong>Sir John Phallustiff (Club):</strong> Watch for a text from Meredith Stout -&gt; complete side job <strong>Venus in Furs</strong> at No-Tell Motel -&gt; grab off the bed.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-4" data-default-checked="true" checked /><span class="check-text">🔫 <strong>Guts (Power Shotgun):</strong> Fast travel to <em>Memorial Park / Corpo Plaza</em> (City Center). Look under the glass walkway in the bushes beside a monk.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-5" /><span class="check-text">🔫 <strong>Plan B (Power Pistol):</strong> Drive to the <strong>Badlands Landfill</strong> (southeast). Loot from the body where you woke up <em>(check the nearby freezer to start a bonus Netrunner quest)</em>.</span></label></li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p2-6" /><span class="check-text">🔫 <strong>Skippy (Smart Pistol):</strong> Find the <code>?</code> side job (<em>Machine Gun</em>) in an alley in <strong>Vista Del Rey, Heywood</strong>.</span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-6a" /><span class="check-text">🎯 <strong>⭐ Choice:</strong> Pick <strong>"Puppy-Loving Pacifist"</strong> first! <em>(After 50 incapacitations, it permanently upgrades to headshot mode)</em>.</span></label></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>2. Level 10 Upgrade Stop</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-7" /><span class="check-text">🧠 Visit a <strong>Ripperdoc</strong>: Buy an upgraded <strong>Tier 2+ Cyberdeck</strong> and fill empty cyberware slots.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-8" /><span class="check-text">🧠 Visit a <strong>Netrunner Vendor</strong>: Buy higher-tier quickhacks (<strong>Sonic Shock</strong>, <strong>Memory Wipe</strong>, <strong>Contagion</strong>, <strong>Overheat</strong>, <strong>Bait</strong>). <em>Skip 24 hours outside shop to refresh stock if needed.</em></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-9" /><span class="check-text">🧠 <strong>Intelligence (9) Perks:</strong> Push Intelligence to 9 -&gt; unlock <code>Hack Queue</code> &bull; <code>Feedback Loop</code> &bull; <code>Data Recycler</code> &bull; <code>Counter-A-Hack</code> &bull; <code>Embedded Exploit</code> &bull; <code>Speculation</code>.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>3. Level 15 Power Spike: Overclock</h3>
+          <p class="sub-note"><em>Push <strong>Intelligence to 15</strong> first, then <strong>Body to 15</strong> so your health fuels infinite hacking:</em></p>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-10" /><span class="check-text">🧠 <strong>Intelligence (15) Perks:</strong> <code>Overclock</code> &bull; <code>Sublimation</code> &bull; <code>Blood Daemon</code> &bull; <code>Race Against Mind</code> &bull; <code>Power Surge</code> &bull; <code>Queue Acceleration</code> &bull; <code>Queue Prioritization</code> &bull; <code>Queue Hack_Root</code></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-11" /><span class="check-text">🧠 <strong>Body (15) Perks:</strong> <code>Adrenaline Rush</code> &bull; <code>Calm Mind</code> <em>(Optional: <code>Juggernaut</code>, <code>Unstoppable Force</code>)</em></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-12" /><span class="check-text">🧠 <strong>Stealth Kill Combo Unlocked:</strong> Queue <code>Memory Wipe</code> (Tier 4 costs way less RAM!) + <code>Reboot Optics</code> + <code>Sonic Shock</code> for untraceable instant takedowns.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p2-13" /><span class="check-text">🧠 <strong>Group Wipe Combo:</strong> Queue <code>Contagion</code> + <code>Overheat</code> to detonate enemy squads.</span></label></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 3 -->
+    <section class="phase" id="phase-3">
+      <div class="phase-header" role="button" tabindex="0" aria-expanded="true">
+        <div class="phase-title-wrap">
+          <span class="chevron">&#9660;</span>
+          <h2>Phase 3: Main Story – Evelyn &amp; Judy's Romance Arc</h2>
+        </div>
+        <span class="phase-badge">0 / 0</span>
+      </div>
+      <div class="phase-body">
+        <div class="subsection">
+          <h3>1. Automatic Love</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-1" data-default-checked="true" checked /><span class="check-text">🔫 <strong>Lizzie (Iconic Tech Pistol):</strong> ⚠️ <strong>Core Build Backup Weapon!</strong> In Lizzie's Bar basement (server room), pick it up off the table right after talking to Judy.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-2" data-default-checked="true" checked /><span class="check-text">🎯 <strong>⭐ Woodman Office Choice:</strong> Pick standard/aggressive dialogue to fight him in his office <em>(easier route + extra loot)</em>.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>2. The Space In Between &amp; Disasterpiece</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-3" data-default-checked="true" checked /><span class="check-text">🔫 <strong>Cottonmouth (One-Handed Club):</strong> Grab off the bed in Fingers' clinic bedroom.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-4" data-default-checked="true" checked /><span class="check-text">🎯 <strong>⭐ Interrogation Choice:</strong> Avoid punching Fingers if you want to keep him friendly.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-5" /><span class="check-text">✅ Complete <em>Disasterpiece</em> &amp; <em>Double Life</em> <em>(no impactful choices)</em>.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>3. 💜 Female V Romance #1: Judy Alvarez Questline</h3>
+          <p class="sub-note"><em>(Requires Female Body + Female Voice. Unlocks via phone call 24h after "Double Life". Wait 24–48h and reply to texts between each quest).</em></p>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-6" /><span class="check-text"><strong>Side Job 1 – Both Sides, Now:</strong> Complete the quest <em>(dialogue choices here don't affect romance)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-7" /><span class="check-text"><strong>Side Job 2 – Ex-Factor:</strong> Reply to Judy's text -&gt; answer her call and pick <code>"Yeah, I'll help"</code> -&gt; finish quest.</span></label></li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p3-8" /><span class="check-text"><strong>Side Job 3 – Talkin' 'Bout a Revolution:</strong> Reply to text -&gt; answer call -&gt; at her apartment meeting:</span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-8a" /><span class="check-text">Agree to help right away: <code>"You can count on me."</code></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-8b" /><span class="check-text">Refuse payment &amp; stay over: <code>"Out of the question"</code> <em>(or <code>"I'm all right now"</code>)</em> -&gt; <code>"Forget about it. It's passed."</code> -&gt; <code>"[Lean] Sure, thanks."</code></span></label></li>
+              </ul>
+            </li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p3-9" /><span class="check-text"><strong>Side Job 4 – Pisces:</strong> ⚠️ <strong>CRITICAL ROMANCE CHECK!</strong> In the penthouse meeting:</span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-9a" /><span class="check-text">Do <strong>NOT</strong> go along with Maiko's plan and <strong>NEVER</strong> accept Maiko's payment <em>(either one permanently locks out Judy's romance!)</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-9b" /><span class="check-text">Pick: <code>"Hold on, think you've gone too far"</code> -&gt; <code>"[Draw Weapon] Let's cut to the quick"</code> -&gt; defeat the bosses <em>(if Maiko attacks afterward, defeat her or refuse her eddies)</em>.</span></label></li>
+              </ul>
+            </li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p3-10" /><span class="check-text"><strong>Side Job 5 – Pyramid Song:</strong> Answer Judy's call -&gt; pick <code>"Hell yeah, I'm in"</code>.</span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-10a" /><span class="check-text">⚠️ After the dive, agree to stay at the cabin: <code>"[Stand] Why not."</code> <em>(Do NOT pick "Bad idea, prolly")</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-10b" /><span class="check-text">Start the generator -&gt; knock and enter the bathroom:</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-10c" /><span class="check-text">💜 Pick <code>"[Sit] We're still synced"</code> -&gt; <code>"[Touch] It is ours"</code> <em>(initiates romance scene)</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-10d" /><span class="check-text">💜 <strong>Next Morning on the Dock:</strong> Sit beside her and pick <code>"The beginning of something amazing."</code> <em>(Locks in official relationship + unlocks Judy's apartment!)</em></span></label></li>
+              </ul>
+            </li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-11" /><span class="check-text">🔫 <strong>Mox (Power Shotgun):</strong> Gifted by Judy on her kitchen counter after completing <em>Pyramid Song</em>.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>4. Voodoo Boys Arc: M'ap Tann Pèlen -&gt; I Walk The Line -&gt; Transmission</h3>
+          <ul class="checklist">
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p3-12" /><span class="check-text">🎯 <strong>NetWatch Agent Choice (<em>I Walk The Line</em> cinema room):</strong></span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-12a" /><span class="check-text"><strong>⭐ Option A (Peaceful Exit later):</strong> Pick <code>"[Incapacitate Agent] Convo's going nowhere"</code> -&gt; lets you walk out peacefully in <em>Transmission</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p3-12b" /><span class="check-text"><strong>Option B (Extra Boss Fight):</strong> Pick <code>"OK, fine"</code> -&gt; triggers a hostile escape &amp; boss fight in <em>Transmission</em>.</span></label></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 4 -->
+    <section class="phase" id="phase-4">
+      <div class="phase-header" role="button" tabindex="0" aria-expanded="true">
+        <div class="phase-title-wrap">
+          <span class="chevron">&#9660;</span>
+          <h2>Phase 4: Panam's Arc (Unlocks "The Star" Ending)</h2>
+        </div>
+        <span class="phase-badge">0 / 0</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-note"><em>(Panam can only be romanced by Male V, so Female V stays best friends with her—still follow all steps below for top-tier rifles, cars, and <strong>The Star</strong> ending, which lets Judy join you if romanced!)</em></p>
+
+        <div class="subsection">
+          <h3>1. Ghost Town</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-1" /><span class="check-text">🎯 <strong>⭐ Crucial Choice:</strong> After recovering Panam's truck, pick <strong>"OK, so where's the hideout?"</strong> <em>(Required for Widow Maker + builds Panam trust)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-2" /><span class="check-text">🔫 <strong>Widow Maker (Iconic Tech Precision Rifle):</strong> ⚠️ Loot from Nash's body in the cave battle <em>(amazing mid-game rifle for your build!)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-3" /><span class="check-text">🎯 <strong>Bar Scene:</strong> <code>"[Drink] To your ride"</code> -&gt; friendly chat <em>(sharing one room is optional/friendly for Female V)</em>.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>2. Free Badlands Cars (Available After Ghost Town)</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-4" /><span class="check-text">🚗 <strong>Rayfield Caliburn "Murk Man" (Free Black Hypercar):</strong> Reach <strong>Street Cred 40</strong>, wait 3 in-game days after <em>Ghost Town</em>, and drive halfway back into Nash's Badlands cave. Hop into the car inside the shipping container.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-5" /><span class="check-text">🚗 <strong>Thorton Colby CX410 Butte (Red Pickup):</strong> Drive to the abandoned desert film set in the Eastern Badlands and hop inside.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-6" /><span class="check-text">🚗 <strong>Mackinaw "Demiurge" (Monster Truck):</strong> Go to the abandoned church near the Southern Badlands protein farms -&gt; interact with laptop &amp; arcade machine -&gt; go east into desert scrubland -&gt; stand on the lone mattress at <strong>4:00 AM</strong> until V passes out.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>3. Life During Wartime &amp; Panam's Side Quests</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-7" /><span class="check-text">✅ Complete <em>Lightning Breaks</em> <em>(no impactful choices)</em>.</span></label></li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p4-8" /><span class="check-text">🎯 <strong>⭐ Recommended Dialogue (<em>Life During Wartime</em>):</strong></span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-8a" /><span class="check-text">In car: <code>"Stay in the car. You're hurt..."</code></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-8b" /><span class="check-text">After Mitch: <code>"I gotta get Hellman, will you help?"</code> -&gt; <code>"I'll help you settle the score with Kang Tao"</code></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-8c" /><span class="check-text">Outside gas station <em>(Timed)</em>: <code>"It really wasn't Panam's fault"</code></span></label></li>
+              </ul>
+            </li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-9" /><span class="check-text">🔫 <strong>Overwatch (Silenced Sniper Rifle):</strong> Complete Panam's side job <strong>Riders on the Storm</strong> -&gt; grab beside her motorcycle at the end.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p4-10" /><span class="check-text">🎯 <strong>Unlock "The Star" Ending:</strong> Finish Panam's remaining side jobs (<strong>With a Little Help from My Friends</strong> &amp; <strong>Queen of the Highway</strong>).</span></label></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 5 -->
+    <section class="phase" id="phase-5">
+      <div class="phase-header" role="button" tabindex="0" aria-expanded="true">
+        <div class="phase-title-wrap">
+          <span class="chevron">&#9660;</span>
+          <h2>Phase 5: Mid-to-Late Build Progression (Levels 20–60)</h2>
+        </div>
+        <span class="phase-badge">0 / 0</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-note"><em>Level your remaining Attributes in this order while playing Phases 6–8:</em></p>
+        <ol class="plain-ol">
+          <li><strong>Cool -&gt; 15</strong> (Stealth mobility)</li>
+          <li><strong>Intelligence -&gt; 20</strong> (Max Hack Queues)</li>
+          <li><strong>Technical Ability -&gt; 15</strong> (Cyberware capacity)</li>
+          <li><strong>Reflexes -&gt; 15</strong> (Air Dash mobility)</li>
+          <li><strong>Body -&gt; 16</strong> (Final point at Level 60)</li>
+        </ol>
+
+        <div class="subsection">
+          <h3>Perk Checklist (Levels 20–60)</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p5-1" /><span class="check-text">🧠 <strong>Cool (15):</strong> <code>Ninjutsu</code> &bull; <code>Serpentine</code> &bull; <code>Creeping Death</code> &bull; <code>Vanishing Act</code> <em>(crouch-sprint auto-activates Optical Camo!)</em></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p5-2" /><span class="check-text">🧠 <strong>Intelligence (20):</strong> <code>Queue Mastery</code> <em>(Optional filler: <code>Shadowrunner</code>, <code>System Overwhelm</code>)</em></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p5-3" /><span class="check-text">🧠 <strong>Technical Ability (9 -&gt; 15):</strong> <code>Health Freak</code> &bull; <code>Borrowed Time</code> &bull; <code>All Things Cyber</code> &bull; <code>Renaissance Punk</code> &bull; <code>Chrome Constitution</code> &bull; <code>Driver Update</code> &bull; <code>License to Chrome</code> &bull; <code>Chipware Connoisseur</code></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p5-4" /><span class="check-text">🧠 <strong>Reflexes (9 -&gt; 15):</strong> <code>Dash</code> &bull; <code>Can't Touch This</code> &bull; <code>Air Dash</code> &bull; <code>Aerodynamic</code> &bull; <code>Aerial Acrobat</code></span></label></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 6 -->
+    <section class="phase" id="phase-6">
+      <div class="phase-header" role="button" tabindex="0" aria-expanded="true">
+        <div class="phase-title-wrap">
+          <span class="chevron">&#9660;</span>
+          <h2>Phase 6: Phantom Liberty Expansion (Best Gear + "The Tower" Ending)</h2>
+        </div>
+        <span class="phase-badge">0 / 0</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-note"><em>Starts automatically via phone call after completing <strong>Transmission</strong>. Jump in early to grab your best-in-slot Netrunner weapons!</em></p>
+
+        <div class="subsection">
+          <h3>1. Entering Dogtown &amp; Relic Perks</h3>
+          <ul class="checklist">
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p6-1" /><span class="check-text">🧠 <strong>Relic Perks Priority:</strong></span></label>
+              <ol class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-1a" /><span class="check-text"><span class="num-prefix">1.</span> <code>Emergency Cloaking</code> <em>(Priority 1 – instant stealth reset)</em></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-1b" /><span class="check-text"><span class="num-prefix">2.</span> <code>Sensory Protocol</code> <em>(Priority 2 – slow-mo when spotted)</em></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-1c" /><span class="check-text"><span class="num-prefix">3.</span> <code>Vulnerability Analytics</code> <em>(Priority 3)</em></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-1d" /><span class="check-text"><span class="num-prefix">4.</span> <code>Machine Learning</code> <em>(Priority 4)</em></span></label></li>
+              </ol>
+            </li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-2" /><span class="check-text">🔫 <strong>Hawk (Power Assault Rifle):</strong> ⚠️ During <em>Lucretia My Reflection</em>, grab next to the resting spot in the safehouse right after your VIP ally leaves.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>2. Free Dogtown X-MOD2 Weapons (Grab Anytime in Dogtown)</h3>
+          <ul class="checklist">
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p6-3" /><span class="check-text">🔫 <strong>Achilles x-MOD2 (Tech Precision Rifle):</strong> ⭐ <strong>Core Build Secondary Weapon!</strong> Across from the Black Sapphire building, climb the decrepit boardwalk to find a secret room.</span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-3a" /><span class="check-text">Equip <strong>SO-21 Saika</strong> scope + <strong>Wallpuncher</strong> mod + <strong>Equalizer</strong> mod.</span></label></li>
+              </ul>
+            </li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-4" /><span class="check-text">🔫 <strong>Kyubi x-MOD2 (Power Assault Rifle):</strong> Near <em>Golden Pacific</em> fast travel, dive to the bottom of the deep circular pool by the Roerich building.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-5" /><span class="check-text">🔫 <strong>Guillotine x-MOD2 (Power SMG):</strong> Near <em>Terra Cognita</em> fast travel, check inside the tree roots in the overgrown ruined building.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-6" /><span class="check-text">🔫 <strong>Cut-O-Matic x-MOD2 (Chainsword):</strong> In <em>Terra Cognita</em>, climb/jump up to the head of the giant crashed shuttle statue.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>3. Main Job: You Know My Name</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-7" /><span class="check-text">🔫 <strong>Her Majesty (Silenced Power Pistol):</strong> Given automatically in the Moth's armory <em>(incredible with Optical Camo)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-8" /><span class="check-text">🔫 <strong>Rasetsu (Tech Sniper Rifle):</strong> ⭐ <strong>Core Build Primary Weapon!</strong> Given automatically during the sniper cover sequence.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>4. Main Job: Firestarter ⚠️ (Major Branching Point)</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-9" /><span class="check-text">💾 <strong>CRITICAL:</strong> Make a <strong>Manual Save</strong> when entering the stadium lab so you can experience both DLC paths!</span></label></li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p6-10" /><span class="check-text">🎯 <strong>⭐ Path A – Help Reed (Recommended for All Main-Game Endings + Most Loot):</strong></span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-10a" /><span class="check-text">Choose to <strong>side with Reed</strong>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-10b" /><span class="check-text">🔫 <strong>Fang (Knife), Bald Eagle (Revolver) &amp; Wild Dog (LMG):</strong> ⚠️ Loot all three off the stadium boss right after the fight.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-10c" /><span class="check-text">🔫 <strong>Erebus (SMG) OR Canto Mk.6 (Cyberdeck):</strong> ⚠️ In <em>Somewhat Damaged</em>, while hiding from the facility robot, power up the <strong>Maintenance Room</strong> doors to loot the Erebus spec <em>(craft either Erebus OR the Canto cyberdeck later using the robot's component)</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-10d" /><span class="check-text">🎯 <strong>⭐ Unlock "The Tower" Main-Game Ending:</strong> At the end of <em>Somewhat Damaged</em>, <strong>refuse the target's final request</strong> (keep them alive).</span></label></li>
+              </ul>
+            </li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p6-11" /><span class="check-text">🎯 <strong>Path B – Help Songbird (Alternative Story Path):</strong></span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-11a" /><span class="check-text">Choose to <strong>side with Songbird</strong> in <em>Firestarter</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p6-11b" /><span class="check-text">In <em>The Killing Moon</em>: Handing her over at the shuttle <strong>also unlocks "The Tower" ending</strong>. Refusing to hand her over and winning the standoff drops 🔫 <strong>Pariah (Silenced Tech Pistol)</strong> <em>(locks out "The Tower", gives a unique DLC ending)</em>.</span></label></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 7 -->
+    <section class="phase" id="phase-7">
+      <div class="phase-header" role="button" tabindex="0" aria-expanded="true">
+        <div class="phase-title-wrap">
+          <span class="chevron">&#9660;</span>
+          <h2>Phase 7: Takemura, Johnny, River's Romance &amp; Side Arcs</h2>
+        </div>
+        <span class="phase-badge">0 / 0</span>
+      </div>
+      <div class="phase-body">
+        <div class="subsection">
+          <h3>1. Takemura's Arc: Down on the Street -&gt; Gimme Danger -&gt; Play It Safe -&gt; Search and Destroy</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-1" /><span class="check-text">🔫 <strong>Prototype: Shingen Mark V (Smart SMG):</strong> During <em>Gimme Danger</em>, loot inside open shipping <strong>Container 227</strong> in Arasaka Industrial Park <em>(watch for laser mines)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-2" /><span class="check-text">🎯 <strong>Optional Recon Chat (<em>Gimme Danger</em>):</strong> Agree to join Takemura (<code>"Might as well"</code> -&gt; <code>"Stand and Start Recon"</code>) to hear his backstory.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-3" /><span class="check-text">🔫 <strong>Genjiroh (Smart Pistol):</strong> During <em>Play It Safe</em>, before the second sniper, open the locked door on the right of the walkway <em>(Keypad code: <strong>2906</strong>)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-4" /><span class="check-text">🎯 <strong>⭐ Boss Choice (<em>Play It Safe</em>):</strong> <strong>Spare Oda</strong> (do not shoot him after defeating him).</span></label></li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p7-5" /><span class="check-text">⚠️ <strong>CRITICAL MISSABLE (<em>Search and Destroy</em>):</strong></span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-5a" /><span class="check-text">Knock <strong>4 times</strong> on the hideout door.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-5b" /><span class="check-text">After the ambush drops you through the floor, <strong>DO NOT leave the building!</strong></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-5c" /><span class="check-text">Crouch under the rubble to your <strong>immediate left</strong>, fight back <strong>upstairs</strong>, and <strong>rescue Takemura</strong> <em>(Required for "The Devil" trophy and full ending)</em>.</span></label></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>2. Johnny &amp; Rogue's Arc (Unlocks "The Sun" + Secret Ending!)</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-6" /><span class="check-text">Complete <em>Tapeworm</em> -&gt; starts side job <strong>Chippin' In</strong>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-7" /><span class="check-text">🔫 <strong>Malorian Arms 3516 (Johnny's Pistol):</strong> Looted from Grayson on the Ebunike ship during <em>Chippin' In</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-8" /><span class="check-text">🚗 <strong>Porsche 911 II (930) Turbo:</strong> Loot the key from Grayson (or spare him for it), climb up to the ship's crane controls, lower the shipping container, and claim the car inside!</span></label></li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p7-9" /><span class="check-text">⚠️ <strong>CRITICAL SECRET ENDING DIALOGUE (<em>Chippin' In</em> Oil Fields):</strong><br /><em>Pick these <strong>exact lines</strong> at the grave to unlock "(Don't Fear) The Reaper":</em></span></label>
+              <ol class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-9a" /><span class="check-text"><span class="num-prefix">1.</span> <code>[Inscribe Johnny's initials]</code> -&gt; <code>"Let's do something about that."</code></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-9b" /><span class="check-text"><span class="num-prefix">2.</span> <code>"The guy who saved my life"</code></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-9c" /><span class="check-text"><span class="num-prefix">3.</span> <code>"Nah, fucked that up too."</code></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-9d" /><span class="check-text"><span class="num-prefix">4.</span> <code>"What do you want from me?"</code></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-9e" /><span class="check-text"><span class="num-prefix">5.</span> <code>"OK. But as second chances go, this is your last."</code></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-9f" /><span class="check-text"><span class="num-prefix">6.</span> <code>"You were a real dick in the beginning."</code></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-9g" /><span class="check-text"><span class="num-prefix">7.</span> <code>"When you said you let down your friends..."</code></span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-9h" /><span class="check-text"><span class="num-prefix">8.</span> <code>"Yeah, I'll call Rogue."</code></span></label></li>
+              </ol>
+            </li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-10" /><span class="check-text">🎯 <strong>Unlock "The Sun" Ending:</strong> Complete the follow-up date quest <strong>Blistering Love</strong> with Rogue.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>3. 💜 Female V Romance #2: River Ward Questline</h3>
+          <p class="sub-note"><em>(Requires Female Body Type. Unlocks via phone call from Elizabeth Peralez after "Life During Wartime").</em></p>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-11" /><span class="check-text"><strong>Side Job 1 – I Fought the Law:</strong> Complete the investigation <em>(choices here don't affect romance)</em>.</span></label></li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p7-12" /><span class="check-text"><strong>Side Job 2 – The Hunt:</strong> Wait 24h+ for River's call &amp; text -&gt; meet him in the evening.</span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-12a" /><span class="check-text">Supportive lines: <code>"Hasn't let me down yet"</code> -&gt; <code>"I wanna see for myself"</code> -&gt; tell Johnny <code>"River's all right"</code> -&gt; in car: <code>"Sign me up for that beer"</code>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-12b" /><span class="check-text">At Joss's kitchen table: Pick <code>"'Course"</code> <em>(refusing fails the questline!)</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-12c" /><span class="check-text">⚠️ <strong>Braindance Check:</strong> Scan all clues in the 3rd Braindance <em>(especially the solar panel &amp; farm number plate)</em>. If River asks you to guess the location, pick <strong>"Edgewood"</strong> <em>(picking wrong fails the questline!)</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-12d" /><span class="check-text">🔫 <strong>Tinker Bell (Iconic One-Handed Club):</strong> Optional grab inside the upstairs house at the farm <em>(press the hidden button under the desk to open the secret side room)</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-12e" /><span class="check-text">💜 <strong>End-of-Mission Talk:</strong> Express interest in River, then pick <code>"Don't do it, River"</code> <em>(or <code>"We both will"</code>)</em> -&gt; <code>"I'll help you"</code> -&gt; <code>"Just remember you can count on me"</code> <em>(never leave him to handle it alone)</em>.</span></label></li>
+              </ul>
+            </li>
+            <li class="check-item">
+              <label class="check-row"><input type="checkbox" data-id="p7-13" /><span class="check-text"><strong>Side Job 3 – Following the River:</strong> Reply warmly to River's texts (<code>"We could knock a few back together if you want"</code>) -&gt; answer his call (<code>"Definitely, be glad"</code>).</span></label>
+              <ul class="checklist">
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-13a" /><span class="check-text"><strong>AR Game with Kids:</strong> <strong>Let the kids win!</strong> <em>(Don't shoot the targets)</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-13b" /><span class="check-text"><strong>Dinner Table:</strong> Raise your hand when the kids ask who thinks you and River make a good match.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-13c" /><span class="check-text">💜 <strong>On the Water Tower:</strong> Flirt/tell him not to get ahead of himself -&gt; grab 🔫 <strong>Crash (Iconic Power Revolver)</strong> when offered -&gt; when he hands you a drink, pick <code>"[Kiss] To us."</code> <em>(initiates romance scene)</em>.</span></label></li>
+                <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-13d" /><span class="check-text">💜 <strong>Next Morning:</strong> Talk to River and pick <code>"[Kiss] I feel good around you"</code> <em>(locks in official relationship—do NOT pick the "friends" option!)</em>.</span></label></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>4. Remaining Iconic Weapons</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-14" /><span class="check-text">🔫 <strong>Divided We Stand (Smart Assault Rifle):</strong> Complete <strong>Stadium Love</strong> in Santo Domingo <em>(score 44/44 in the shooting contest OR wipe out the party and take it off the table)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p7-15" /><span class="check-text">🔫 <strong>Breakthrough (Tech Sniper Spec):</strong> Clear the NCPD Organized Crime Activity in southern <em>Rancho Coronado, Santo Domingo</em> <em>(optional alternative to Rasetsu)</em>.</span></label></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 8 -->
+    <section class="phase" id="phase-8">
+      <div class="phase-header" role="button" tabindex="0" aria-expanded="true">
+        <div class="phase-title-wrap">
+          <span class="chevron">&#9660;</span>
+          <h2>Phase 8: Endgame Cyberware &amp; All Endings Trigger</h2>
+        </div>
+        <span class="phase-badge">0 / 0</span>
+      </div>
+      <div class="phase-body">
+        <div class="subsection">
+          <h3>1. Final Cyberware Checklist (Visit Ripperdoc Every 10 Levels)</h3>
+          <p class="sub-note"><em>Collect Cyberware Capacity Shards from enemies and equip Tier 5/5++ versions:</em></p>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-1" /><span class="check-text">🧠 <strong>Operating System:</strong> Upgraded Tier 5++ <strong>Cyberdeck</strong> <em>(Tetratronic Rippler or NetWatch Netdriver recommended)</em></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-2" /><span class="check-text">🧠 <strong>Frontal Cortex:</strong> <code>Axolotl</code> &bull; <code>RAM Upgrade</code> &bull; <code>Ex-Disk</code></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-3" /><span class="check-text">🧠 <strong>Skeleton:</strong> <code>Epimorphic Skeleton</code> &bull; <code>Feen-X</code></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-4" /><span class="check-text">🧠 <strong>Nervous System:</strong> <code>NeoFiber</code> &bull; <code>Synaptic Accelerator</code> <em>(or <code>Reflex Tuner</code>)</em></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-5" /><span class="check-text">🧠 <strong>Integumentary &amp; Circulatory:</strong> <code>Optical Camo</code> &bull; <code>Blood Pump</code> &bull; <code>Biomonitor</code> &bull; <code>Heal-On-Kill</code></span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-6" /><span class="check-text">🧠 <strong>Arms:</strong> <code>Monowire</code></span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>2. Point of No Return: Nocturne Op55N1</h3>
+          <p class="sub-note"><em>After completing an ending, choosing <strong>"Sure, just one more gig"</strong> puts you right back outside Embers with bonus rewards so you can play <strong>every</strong> ending on one save!</em></p>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-7" /><span class="check-text">💜 <strong>Romance Tie-In:</strong> Before committing on the rooftop, you'll have the option to call <strong>Judy</strong> or <strong>River</strong> <em>(whichever partner you call here becomes your main partner in the ending epilogue—calling Judy + picking <strong>The Star</strong> is a massive fan favorite for Female V!)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-8" /><span class="check-text">🎯 <strong>The Star <em>(Aldecaldos)</em>:</strong> Ask Panam for help on the rooftop. <em>(⭐ Best hopeful ending, especially with Judy romanced)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-9" /><span class="check-text">🎯 <strong>The Sun <em>(Afterlife Legend)</em>:</strong> Say <code>"Think you and Rogue should go"</code> -&gt; Take Pseudoendotrizine.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-10" /><span class="check-text">🎯 <strong>(Don't Fear) The Reaper <em>(Secret Solo Ending)</em>:</strong> Look at the <code>"Think you and Rogue should go"</code> option, <strong>DO NOT click anything</strong>, and wait in real-time for <strong>~5 minutes</strong> until Johnny proposes a solo plan!</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-11" /><span class="check-text">🎯 <strong>The Devil <em>(Arasaka)</em>:</strong> Accept Hanako's offer <em>(with Takemura alive from Phase 7)</em>.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-12" /><span class="check-text">🎯 <strong>Temperance:</strong> Accessible at the very end of <em>The Star</em>, <em>The Sun</em>, or <em>Secret Ending</em> depending on your final choice in cyberspace.</span></label></li>
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-13" /><span class="check-text">🎯 <strong>The Tower <em>(Phantom Liberty Cure)</em>:</strong> Call Reed instead of going to Embers <em>(or from the rooftop)</em> if unlocked in Phase 6.</span></label></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>3. Post-Credits Bonus Weapon</h3>
+          <ul class="checklist">
+            <li class="check-item"><label class="check-row"><input type="checkbox" data-id="p8-14" /><span class="check-text">🔫 <strong>Ba Xing Chong (Smart Shotgun Spec):</strong> After beating the final boss and selecting <em>"One More Gig"</em>, return to the <strong>Ebunike ship</strong> in Northside, Watson, unlock the boss's private room with your new access token, and loot the weapon case.</span></label></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="empty-state" id="emptyState">
+      No checklist items match your current filter or search.
+    </div>
+  </main>
+
+  <a href="#top" class="back-to-top" aria-label="Back to top">&uarr; Top</a>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "cp2077_stealth_netrunner_checklist_v1";
+      const COLLAPSE_KEY = "cp2077_stealth_netrunner_collapsed_v1";
+
+      const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"][data-id]'));
+      const phases = Array.from(document.querySelectorAll(".phase"));
+      const filterChips = Array.from(document.querySelectorAll(".filter-chip"));
+      const searchInput = document.getElementById("searchInput");
+      const searchClear = document.getElementById("searchClear");
+      const toggleUncheckedBtn = document.getElementById("toggleUncheckedBtn");
+      const expandAllBtn = document.getElementById("expandAllBtn");
+      const collapseAllBtn = document.getElementById("collapseAllBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const emptyState = document.getElementById("emptyState");
+
+      let activeFilter = "all";
+      let hideChecked = false;
+      let searchQuery = "";
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function saveState() {
+        const state = {};
+        checkboxes.forEach((cb) => {
+          state[cb.dataset.id] = cb.checked;
+        });
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadCollapsed() {
+        try {
+          const raw = localStorage.getItem(COLLAPSE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveCollapsed() {
+        const map = {};
+        phases.forEach((phase) => {
+          map[phase.id] = phase.classList.contains("collapsed");
+        });
+        try {
+          localStorage.setItem(COLLAPSE_KEY, JSON.stringify(map));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function syncRowVisual(cb) {
+        const row = cb.closest(".check-row");
+        if (row) {
+          row.classList.toggle("is-checked", cb.checked);
+        }
+      }
+
+      function updateProgress() {
+        let total = checkboxes.length;
+        let done = 0;
+
+        phases.forEach((phase) => {
+          const phaseBoxes = Array.from(phase.querySelectorAll('input[type="checkbox"][data-id]'));
+          const phaseDone = phaseBoxes.filter((cb) => cb.checked).length;
+          done += phaseDone;
+
+          const badge = phase.querySelector(".phase-badge");
+          if (badge) {
+            badge.textContent = phaseDone + " / " + phaseBoxes.length;
+            badge.classList.toggle("done", phaseBoxes.length > 0 && phaseDone === phaseBoxes.length);
+          }
+        });
+
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        document.getElementById("totalDone").textContent = done;
+        document.getElementById("totalCount").textContent = total;
+        document.getElementById("totalPct").textContent = pct + "%";
+        document.getElementById("progressFill").style.width = pct + "%";
+      }
+
+      function itemMatchesSelf(item) {
+        const ownRow = item.querySelector(":scope > .check-row");
+        if (!ownRow) return false;
+
+        const cb = ownRow.querySelector('input[type="checkbox"]');
+        if (hideChecked && cb && cb.checked) {
+          return false;
+        }
+
+        const text = ownRow.innerText || "";
+        if (activeFilter !== "all" && !text.includes(activeFilter)) {
+          return false;
+        }
+
+        if (searchQuery && !text.toLowerCase().includes(searchQuery)) {
+          return false;
+        }
+
+        return true;
+      }
+
+      function applyFilters() {
+        const isFiltering = activeFilter !== "all" || hideChecked || searchQuery.length > 0;
+        let visiblePhaseCount = 0;
+
+        phases.forEach((phase) => {
+          const subsections = Array.from(phase.querySelectorAll(".subsection"));
+          let phaseHasVisible = false;
+
+          // Evaluate bottom-up so parent items stay visible if any child matches
+          const allItems = Array.from(phase.querySelectorAll(".check-item")).reverse();
+          const matchMap = new Map();
+
+          allItems.forEach((item) => {
+            const directChildren = Array.from(item.querySelectorAll(":scope > ul.checklist > .check-item, :scope > ol.checklist > .check-item"));
+            const anyChildVisible = directChildren.some((child) => matchMap.get(child) === true);
+            const selfMatches = itemMatchesSelf(item);
+
+            // When only hideChecked is active (no search/category filter), hide checked parents unless an unchecked child exists
+            const visible = selfMatches || anyChildVisible;
+            matchMap.set(item, visible);
+            item.classList.toggle("hidden-by-filter", !visible);
+          });
+
+          subsections.forEach((sub) => {
+            const subItems = Array.from(sub.querySelectorAll(".check-item"));
+            const subVisible = subItems.some((item) => !item.classList.contains("hidden-by-filter"));
+            sub.classList.toggle("hidden-by-filter", !subVisible);
+            if (subVisible) phaseHasVisible = true;
+          });
+
+          // Handle phases without subsections (none currently, safe fallback)
+          if (subsections.length === 0) {
+            const pItems = Array.from(phase.querySelectorAll(".check-item"));
+            phaseHasVisible = pItems.some((item) => !item.classList.contains("hidden-by-filter"));
+          }
+
+          phase.classList.toggle("hidden-by-filter", !phaseHasVisible);
+          if (phaseHasVisible) {
+            visiblePhaseCount++;
+            if (isFiltering && (activeFilter !== "all" || searchQuery.length > 0)) {
+              phase.classList.remove("collapsed");
+            }
+          }
+        });
+
+        emptyState.classList.toggle("visible", visiblePhaseCount === 0);
+      }
+
+      // Initialize saved checkbox states
+      const saved = loadSavedState();
+      checkboxes.forEach((cb) => {
+        if (saved && Object.prototype.hasOwnProperty.call(saved, cb.dataset.id)) {
+          cb.checked = Boolean(saved[cb.dataset.id]);
+        } else {
+          cb.checked = cb.dataset.defaultChecked === "true";
+        }
+        syncRowVisual(cb);
+
+        cb.addEventListener("change", () => {
+          syncRowVisual(cb);
+          saveState();
+          updateProgress();
+          if (hideChecked) {
+            applyFilters();
+          }
+        });
+      });
+
+      // Initialize collapsed phase states
+      const collapsedMap = loadCollapsed();
+      phases.forEach((phase) => {
+        if (collapsedMap[phase.id]) {
+          phase.classList.add("collapsed");
+          const header = phase.querySelector(".phase-header");
+          if (header) header.setAttribute("aria-expanded", "false");
+        }
+
+        const header = phase.querySelector(".phase-header");
+        if (header) {
+          const togglePhase = () => {
+            const isCollapsed = phase.classList.toggle("collapsed");
+            header.setAttribute("aria-expanded", String(!isCollapsed));
+            saveCollapsed();
+          };
+          header.addEventListener("click", togglePhase);
+          header.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              togglePhase();
+            }
+          });
+        }
+      });
+
+      // Category filter chips
+      filterChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          filterChips.forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          activeFilter = chip.dataset.filter;
+          applyFilters();
+        });
+      });
+
+      // Search input
+      searchInput.addEventListener("input", () => {
+        searchQuery = searchInput.value.trim().toLowerCase();
+        searchClear.classList.toggle("visible", searchQuery.length > 0);
+        applyFilters();
+      });
+
+      searchClear.addEventListener("click", () => {
+        searchInput.value = "";
+        searchQuery = "";
+        searchClear.classList.remove("visible");
+        applyFilters();
+        searchInput.focus();
+      });
+
+      // Hide checked toggle
+      toggleUncheckedBtn.addEventListener("click", () => {
+        hideChecked = !hideChecked;
+        toggleUncheckedBtn.classList.toggle("active", hideChecked);
+        toggleUncheckedBtn.textContent = hideChecked ? "Showing Unchecked" : "Hide Checked";
+        applyFilters();
+      });
+
+      // Expand / Collapse all
+      expandAllBtn.addEventListener("click", () => {
+        phases.forEach((p) => {
+          p.classList.remove("collapsed");
+          const h = p.querySelector(".phase-header");
+          if (h) h.setAttribute("aria-expanded", "true");
+        });
+        saveCollapsed();
+      });
+
+      collapseAllBtn.addEventListener("click", () => {
+        phases.forEach((p) => {
+          p.classList.add("collapsed");
+          const h = p.querySelector(".phase-header");
+          if (h) h.setAttribute("aria-expanded", "false");
+        });
+        saveCollapsed();
+      });
+
+      // Reset progress
+      resetBtn.addEventListener("click", () => {
+        if (!confirm("Reset checklist progress back to the original markdown defaults?")) {
+          return;
+        }
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {
+          // Ignore
+        }
+        checkboxes.forEach((cb) => {
+          cb.checked = cb.dataset.defaultChecked === "true";
+          syncRowVisual(cb);
+        });
+        updateProgress();
+        applyFilters();
+      });
+
+      updateProgress();
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>
