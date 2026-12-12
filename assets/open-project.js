@@ -47,6 +47,7 @@ const projects = new Map([
     "projects/do-it-yourself/lego-mosaic-planner.html",
     "LEGO Mosaic Planner"
   ],
+  ["projects/do-it-yourself/slim-arcade-cabinet.html", "Slim Arcade Cabinet Build Plan"],
   [
     "Archive/moneypenny.html",
     "Moneypenny"
