@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>20261213_tesla_m3_combined_slides</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap"><style>
+@page { size: 13.333in 7.5in; margin: 0; }
+* { margin: 0; box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: #D9DEE4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 1280px; height: 720px; margin: 28px auto; overflow: hidden; position: relative; box-shadow: 0 6px 24px rgba(36,59,83,.18); background: #F8F9FB; }
+.page > section { width: 1920px; height: 1080px; position: relative; overflow: hidden; transform: scale(0.666667); transform-origin: 0 0; }
+section aside { display: none; }
+table { border-collapse: collapse; }
+table.t th, table.t td { padding: .35em .6em; border-bottom: 2px solid #D9E2EC; vertical-align: middle; }
+table.t th { border-bottom-color: #243B53; }
+ul.ls li { padding-left: 4px; }
+a { color: #2F6FB5; font-weight: 600; }
+x-shape { display: block; }
+x-shape[kind="ellipse"] { border-radius: 50%; }
+@media print {
+  html, body { background: none; }
+  .page { margin: 0; box-shadow: none; width: 13.333in; height: 7.5in; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+}
+
+:root {
+  --ink: #1F2933;
+  --navy: #243B53;
+  --paper: #F8F9FB;
+  --paper2: #EEF2F7;
+  --line: #D9E2EC;
+  --body: #4A5A6B;
+  --muted: #627D98;
+  --blue: #2F6FB5;
+  --green: #1E7F4F;
+  --amber: #E09F3E;
+  --red: #B5473A;
+  --sky: #BCCCDC;
+}
+body { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--ink); }
+section { padding: 128px 128px 160px; background: var(--paper); counter-increment: page; display: flex; flex-direction: column; }
+section.dark { background: var(--navy); color: #F0F4F8; }
+h1, h2, h3 { font-family: 'Space Grotesk', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+h2 { font-size: 56px; font-weight: 700; color: var(--ink); line-height: 1.1; letter-spacing: -1px; }
+h3 { font-size: 28px; font-weight: 700; color: var(--navy); line-height: 1.25; }
+.sub { font-size: 28px; color: var(--muted); margin-top: 12px; line-height: 1.35; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--amber); }
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; font-size: 24px; color: #829AB1; }
+.dark .foot { color: #9FB3C8; }
+
+.body { font-size: 28px; color: var(--body); line-height: 1.45; }
+.small { font-size: 24px; color: var(--muted); line-height: 1.4; }
+
+/* cover */
+.cover h1 { font-size: 96px; font-weight: 700; color: #F7F9FC; line-height: 1.04; letter-spacing: -2px; margin-top: 24px; }
+.cover .lede { font-size: 28px; color: var(--sky); line-height: 1.45; margin-top: 28px; width: 1400px; }
+.heroes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; margin-top: 64px; }
+.hero { background: #2F4A66; border-radius: 16px; padding: 24px 24px 22px; }
+.hero .n { font-family: 'Space Grotesk', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 56px; font-weight: 700; color: #F7F9FC; line-height: 1.1; }
+.hero .n.g { color: #7BDCB5; }
+.hero .n.b { color: #9CC9F5; }
+.hero .l { font-size: 24px; color: var(--sky); margin-top: 6px; line-height: 1.3; }
+
+/* verdict */
+.verdict { font-size: 40px; line-height: 1.35; color: var(--ink); margin-top: 28px; width: 1600px; }
+.verdict b { color: var(--blue); }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 56px; }
+.kpi { background: #FFFFFF; border: 2px solid var(--line); border-left: 8px solid var(--blue); border-radius: 14px; padding: 24px 26px; }
+.kpi .k { font-size: 24px; color: var(--muted); line-height: 1.3; }
+.kpi .v { font-family: 'Space Grotesk', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 56px; font-weight: 700; color: var(--navy); line-height: 1.15; margin-top: 6px; }
+.kpi .e { font-size: 24px; color: var(--body); line-height: 1.35; margin-top: 6px; }
+.kpi.g { border-left-color: var(--green); }
+.kpi.a { border-left-color: var(--amber); }
+
+/* tables */
+table.t { font-size: 24px; color: var(--ink); width: 100%; margin-top: 28px; }
+table.t th { background: var(--navy); color: #F0F4F8; font-weight: 600; text-align: left; }
+table.t td.r, table.t th.r { text-align: right; }
+table.t td.b { font-weight: 700; }
+table.t td.sb { background: var(--green); color: #FFFFFF; font-weight: 700; }
+table.t td.gd { background: var(--blue); color: #FFFFFF; font-weight: 700; }
+table.t td.fr { background: #E4E9F0; color: #334E68; font-weight: 600; }
+table.t td.ot { background: var(--red); color: #FFFFFF; font-weight: 700; }
+table.t td.ck { background: #F6E3C3; color: #7A4B0E; font-weight: 700; }
+table.t td.pos { color: var(--green); font-weight: 600; }
+table.t td.neg { color: var(--red); }
+table.t td.wo { color: var(--red); }
+table.t tr.tot { background: var(--paper2); font-weight: 700; }
+
+/* two columns */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 36px; }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 36px; }
+ul.ls { font-size: 28px; color: var(--body); line-height: 1.4; padding-left: 36px; }
+ul.ls li { margin-bottom: 14px; }
+ul.ls.sm { font-size: 24px; }
+
+/* picks */
+.pick { background: #FFFFFF; border: 2px solid var(--line); border-top: 10px solid var(--blue); border-radius: 16px; padding: 28px 30px; display: flex; flex-direction: column; gap: 10px; }
+.pick.sb { border-top-color: var(--green); }
+.pick.fr { border-top-color: var(--amber); }
+.badge { align-self: flex-start; font-size: 24px; font-weight: 700; color: #FFFFFF; background: var(--blue); border-radius: 8px; padding: 4px 14px; }
+.badge.sb { background: var(--green); }
+.badge.fr { background: #F6E3C3; color: #7A4B0E; }
+.pick .car { font-family: 'Space Grotesk', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 40px; font-weight: 700; color: var(--ink); line-height: 1.15; margin-top: 8px; }
+.pick .price { font-family: 'Space Grotesk', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 56px; font-weight: 700; color: var(--navy); line-height: 1.1; }
+.pick .pnote { font-size: 24px; color: var(--muted); }
+.pick .row { font-size: 28px; color: var(--body); line-height: 1.35; }
+.pick .row b { color: var(--ink); }
+.pick .why { font-size: 24px; color: var(--body); line-height: 1.4; border-top: 2px solid var(--paper2); padding-top: 14px; margin-top: 6px; }
+.pick .links { font-size: 24px; margin-top: 4px; }
+
+/* charts */
+.chart { position: relative; }
+.ax { position: absolute; font-size: 24px; color: var(--muted); }
+.axr { text-align: right; width: 90px; }
+.axc { text-align: center; width: 120px; }
+.ann { position: absolute; font-size: 24px; font-weight: 700; color: var(--ink); }
+.ann.red { color: var(--red); }
+.ann.grn { color: var(--green); }
+.legend { display: flex; gap: 36px; align-items: center; font-size: 24px; color: var(--body); margin-top: 12px; }
+.lg { display: flex; align-items: center; gap: 10px; }
+.lg x-shape { width: 22px; height: 22px; }
+
+/* overlap bar */
+.ovl { display: flex; margin-top: 18px; height: 72px; border-radius: 12px; overflow: hidden; }
+.ovl div { display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: #FFFFFF; }
+.ov1 { background: #829AB1; }
+.ov2 { background: var(--blue); }
+.ov3 { background: var(--navy); }
+
+.stat { background: #FFFFFF; border: 2px solid var(--line); border-radius: 16px; padding: 28px 30px; }
+.stat .v { font-family: 'Space Grotesk', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 56px; font-weight: 700; color: var(--navy); line-height: 1.1; }
+.stat .k { font-size: 24px; color: var(--body); line-height: 1.4; margin-top: 8px; }
+
+.note { font-size: 24px; color: var(--muted); line-height: 1.4; margin-top: 20px; }
+</style></head><body>
+<div class="page"><section id="cover" class="dark cover">
+<p class="eyebrow">Market scan · 13 Dec 2026 · three portals combined</p>
+<h1>Tesla Model 3 RWD<br>for sale in Spain</h1>
+<p class="lede">coches.net, Wallapop and Milanuncios in one view: the same car listed on two or three portals is counted once, and every car is rated on one scale against your brief (RWD / SR+, max €28,000 all-in, ≤ €20,000 a clear buy).</p>
+<div class="heroes">
+<div class="hero"><p class="n">1,273</p><p class="l">ads scanned</p></div>
+<div class="hero"><p class="n">75</p><p class="l">RWD cars ≤ €28k all-in</p></div>
+<div class="hero"><p class="n">37</p><p class="l">on 2–3 portals</p></div>
+<div class="hero"><p class="n g">11</p><p class="l">Strong buy</p></div>
+<div class="hero"><p class="n b">11</p><p class="l">Good</p></div>
+<div class="hero"><p class="n">€18,600</p><p class="l">cheapest all-in</p></div>
+</div>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">1 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="verdict" class="">
+<h2>The verdict</h2>
+<p class="verdict">75 different RWD Model 3s fit <b>€28k all-in</b>; 11 rate <b>Strong buy</b> and 11 <b>Good</b>. Under €20k you get a 2019–20 SR+ with 150–240k km, mostly past its battery warranty. The best balance is a <b>2024 Highland at €26,450</b> (17% below market) or a <b>2023 RWD at €25.3–25.5k</b> with warranty to 2031.</p>
+<div class="kpis">
+<div class="kpi g"><p class="k">Best value, newest car</p><p class="v">€26,450</p><p class="e">2024 Highland · 77,440 km · Torrelavega</p></div>
+<div class="kpi"><p class="k">Cheapest 2023 RWD</p><p class="v">€25,300</p><p class="e">119,000 km · Colmenar Viejo</p></div>
+<div class="kpi"><p class="k">Cheapest with warranty left</p><p class="v">€19,200</p><p class="e">2019 SR+ · 151,000 km · Alicante dealer</p></div>
+<div class="kpi a"><p class="k">Ex-renting / fleet stated</p><p class="v">3 of 75</p><p class="e">most ads don’t say; 4 more say “1 owner”</p></div>
+</div>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">2 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="running-costs">
+<h2>Switching to an EV saves about &euro;1,108 a year</h2>
+<p class="sub">2017 Citro&euml;n C4 Grand Picasso diesel vs. a newer family EV &middot; 14,400 km per year</p>
+<table class="t" aria-label="Estimated annual running costs">
+<thead><tr><th scope="col">Cost category</th><th scope="col" class="r">C4 Grand Picasso</th><th scope="col" class="r">Family EV</th><th scope="col" class="r">Annual difference</th></tr></thead>
+<tbody>
+<tr><td>Energy / fuel</td><td class="r">&euro;1,339 (&euro;9.30 / 100 km)</td><td class="r">&euro;431 (&euro;0.17 / kWh)</td><td class="r pos">&euro;908 saved</td></tr>
+<tr><td>Maintenance &amp; repairs</td><td class="r">&euro;850</td><td class="r">&euro;300</td><td class="r pos">&euro;550 saved</td></tr>
+<tr><td>Insurance</td><td class="r">&euro;450</td><td class="r">&euro;800</td><td class="r neg">&euro;350 extra</td></tr>
+<tr class="tot"><td>Total annual cost</td><td class="r">&euro;2,639</td><td class="r">&euro;1,531</td><td class="r pos">&euro;1,108 saved</td></tr>
+</tbody>
+</table>
+<div class="cols" style="gap:24px;margin-top:40px">
+<div class="kpi g"><div class="k">Average monthly saving</div><div class="v">~&euro;92</div></div>
+<div class="kpi g"><div class="k">Projected saving over five years</div><div class="v">~&euro;5,540</div></div>
+</div>
+<p class="note">Charging assumes the overnight PVPC rate above the Bono Social consumption cap. The five-year estimate holds mileage, tariffs and annual costs constant.</p>
+<div class="foot"><span>13 Dec 2026 &middot; Running-cost estimates</span><span class="pg">3 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="running-cost-assumptions">
+<h2>What drives the running-cost estimate</h2>
+<p class="sub">Planning allowances for maintenance and insurance in Spain</p>
+<div class="cols3">
+<div class="pick">
+<h3>Diesel maintenance</h3>
+<div class="price">&euro;850 / year</div>
+<p class="row">Planning allowance for servicing and repairs on the nine-year-old C4.</p>
+<p class="why">Indicative ranges are &euro;500&ndash;&euro;850 a year for servicing, brakes and tyres, plus &euro;300&ndash;&euro;650 for unplanned repairs. The AdBlue/SCR tank module can cost &euro;800&ndash;&euro;1,800 to replace. DPF and Eolys wear can add costs.</p>
+</div>
+<div class="pick sb">
+<h3>EV maintenance</h3>
+<div class="price">&euro;300 / year</div>
+<p class="row">Budget for inspections, cabin filters, brake fluid and potentially faster tyre wear from vehicle weight.</p>
+<p class="why">A battery EV avoids oil changes and repairs to diesel EGR valves, DPF filters, clutches and exhaust systems.</p>
+</div>
+<div class="pick fr">
+<h3>Insurance premium gap</h3>
+<div class="price">+&euro;350 / year</div>
+<p class="row">The C4 uses <i>terceros ampliado</i> (&euro;350&ndash;&euro;550 a year). The EV uses <i>todo riesgo con franquicia</i> (&euro;700&ndash;&euro;950).</p>
+<p class="why">Higher replacement value, vehicle risk ratings and costlier bodywork can raise premiums on a newer EV.</p>
+</div>
+</div>
+<p class="note">Using the high end of both diesel maintenance ranges would increase the estimated EV savings. Actual insurance premiums depend on individual quotes.</p>
+<div class="foot"><span>13 Dec 2026 &middot; Running-cost estimates</span><span class="pg">4 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="portals" class="">
+<h2>Three portals, one market</h2>
+<p class="sub">Dealers post the same car everywhere at the same price; private sellers mostly pick one portal.</p>
+<div class="cols" style="grid-template-columns: 1040px 1fr; gap: 56px; margin-top: 24px;">
+<div>
+<table class="t" style="margin-top:0">
+<tr><th style="width:40%">RWD / SR+ cars</th><th class="r">coches.net</th><th class="r">Wallapop</th><th class="r">Milanuncios</th></tr>
+<tr><td>Ads scanned (all versions)</td><td class="r">308</td><td class="r">676</td><td class="r">289</td></tr>
+<tr><td>Unique cars (all versions)</td><td class="r">276</td><td class="r">282</td><td class="r">257</td></tr>
+<tr><td>RWD / SR+ cars</td><td class="r">141</td><td class="r">133</td><td class="r">102</td></tr>
+<tr><td>RWD ≤ €28k all-in</td><td class="r">44</td><td class="r">46</td><td class="r">30 + 12*</td></tr>
+<tr><td>Found only there</td><td class="r">7</td><td class="r">23</td><td class="r">8</td></tr>
+<tr><td>Own rating: Strong buy / Good</td><td class="r">11 / 5</td><td class="r">8 / 6</td><td class="r">3 / 4</td></tr>
+<tr><td>Cheapest all-in</td><td class="r">€19,000</td><td class="r">€18,600</td><td class="r">€19,050</td></tr>
+</table>
+<p class="note">* 12 Milanuncios ads don’t state the version; 6 of them match RWD cars on the other portals, 1 an AWD ad.</p>
+</div>
+<div>
+<h3>75 in-budget cars, by number of portals</h3>
+<div class="ovl"><div class="ov1" style="flex:38">38 on one</div><div class="ov2" style="flex:16">16</div><div class="ov3" style="flex:21">21 on all</div></div>
+<p class="small" style="margin-top:10px">one portal · two · all three</p>
+<ul class="ls sm" style="margin-top:28px">
+<li>Wallapop has the most cars no one else lists: 23, mostly private, including 5 Strong buys.</li>
+<li>Asking prices match across portals for every shared car but two (€150 and €300 apart).</li>
+<li>Wallapop repeats dealer ads heavily: Flexicar posted 322 ads for 36 cars.</li>
+</ul>
+</div>
+</div>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">5 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="byyear" class="">
+<h2>What €28k buys, by year</h2>
+<p class="sub">Typical RWD prices cross the budget line with the 2023 cars; 2024+ Highland starts around €31k.</p>
+<div style="display:flex; gap:48px; margin-top:20px; align-items:flex-start">
+<div><div class="chart" style="width:1000px;height:560px"><svg width="1000" height="560" viewBox="0 0 1000 560" aria-label="Median all-in price of RWD Model 3s by registration year on each portal" style="position:absolute;left:0;top:0"><line x1="110" x2="970" y1="425" y2="425" stroke="#D9E2EC" stroke-width="2"/><line x1="110" x2="970" y1="312" y2="312" stroke="#D9E2EC" stroke-width="2"/><line x1="110" x2="970" y1="200" y2="200" stroke="#D9E2EC" stroke-width="2"/><line x1="110" x2="970" y1="88" y2="88" stroke="#D9E2EC" stroke-width="2"/><line x1="110" x2="970" y1="245" y2="245" stroke="#B5473A" stroke-width="3" stroke-dasharray="10 8"/><polyline points="110,382 233,360 356,263 479,279 601,200 724,144 847,88 970,88" fill="none" stroke="#E09F3E" stroke-width="5"/><circle cx="110" cy="382" r="8" fill="#E09F3E"/><circle cx="233" cy="360" r="8" fill="#E09F3E"/><circle cx="356" cy="263" r="8" fill="#E09F3E"/><circle cx="479" cy="279" r="8" fill="#E09F3E"/><circle cx="601" cy="200" r="8" fill="#E09F3E"/><circle cx="724" cy="144" r="8" fill="#E09F3E"/><circle cx="847" cy="88" r="8" fill="#E09F3E"/><circle cx="970" cy="88" r="8" fill="#E09F3E"/><polyline points="110,382 233,369 356,242 479,262 601,194 724,126 847,71 970,86" fill="none" stroke="#2F6FB5" stroke-width="5"/><circle cx="110" cy="382" r="8" fill="#2F6FB5"/><circle cx="233" cy="369" r="8" fill="#2F6FB5"/><circle cx="356" cy="242" r="8" fill="#2F6FB5"/><circle cx="479" cy="262" r="8" fill="#2F6FB5"/><circle cx="601" cy="194" r="8" fill="#2F6FB5"/><circle cx="724" cy="126" r="8" fill="#2F6FB5"/><circle cx="847" cy="71" r="8" fill="#2F6FB5"/><circle cx="970" cy="86" r="8" fill="#2F6FB5"/><polyline points="110,395 233,352 356,269 479,256 601,169 724,138 847,71 970,114" fill="none" stroke="#243B53" stroke-width="5"/><circle cx="110" cy="395" r="8" fill="#243B53"/><circle cx="233" cy="352" r="8" fill="#243B53"/><circle cx="356" cy="269" r="8" fill="#243B53"/><circle cx="479" cy="256" r="8" fill="#243B53"/><circle cx="601" cy="169" r="8" fill="#243B53"/><circle cx="724" cy="138" r="8" fill="#243B53"/><circle cx="847" cy="71" r="8" fill="#243B53"/><circle cx="970" cy="114" r="8" fill="#243B53"/></svg><p class="ax axr" style="left:0;top:409px">20k</p><p class="ax axr" style="left:0;top:296px">25k</p><p class="ax axr" style="left:0;top:184px">30k</p><p class="ax axr" style="left:0;top:72px">35k</p><p class="ax axc" style="left:50px;top:492px">2019</p><p class="ax axc" style="left:173px;top:492px">2020</p><p class="ax axc" style="left:296px;top:492px">2021</p><p class="ax axc" style="left:419px;top:492px">2022</p><p class="ax axc" style="left:541px;top:492px">2023</p><p class="ax axc" style="left:664px;top:492px">2024</p><p class="ax axc" style="left:787px;top:492px">2025</p><p class="ax axc" style="left:910px;top:492px">2026</p><p class="ann red" style="left:120px;top:203px;width:300px">€28k budget</p></div>
+<div class="legend"><div class="lg"><x-shape kind="ellipse" style="background:#2F6FB5"></x-shape>Wallapop (all-in)</div><div class="lg"><x-shape kind="ellipse" style="background:#243B53"></x-shape>Milanuncios (all-in)</div><div class="lg"><x-shape kind="ellipse" style="background:#E09F3E"></x-shape>coches.net (asking)</div></div>
+</div>
+<div style="width:616px">
+<table class="t" style="margin-top:0">
+<tr><th>Year</th><th class="r">≤ €28k</th><th class="r">Cheapest</th><th class="r">Typical</th></tr>
+<tr><td>2019</td><td class="r">28</td><td class="r">€19,000</td><td class="r">€21,600</td></tr><tr><td>2020</td><td class="r">24</td><td class="r">€18,600</td><td class="r">€22,850</td></tr><tr><td>2021</td><td class="r">6</td><td class="r">€21,500</td><td class="r">€27,550</td></tr><tr><td>2022</td><td class="r">9</td><td class="r">€21,400</td><td class="r">€27,400</td></tr><tr><td>2023</td><td class="r">7</td><td class="r">€25,300</td><td class="r">€30,800</td></tr><tr><td>2024</td><td class="r">1</td><td class="r">€26,450</td><td class="r">€33,000</td></tr><tr><td>2025</td><td class="r">0</td><td class="r">—</td><td class="r">€35,750</td></tr><tr><td>2026</td><td class="r">0</td><td class="r">—</td><td class="r">€34,400</td></tr>
+</table>
+<p class="note">≤ €28k: the 75 combined cars. Cheapest: all-in, red-flag cars left out. Typical: average of the Wallapop and Milanuncios medians for all RWD cars of that year.</p>
+</div>
+</div>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">6 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="scatter" class="">
+<h2>Price vs mileage: the 75 in-budget cars</h2>
+<div class="chart" style="width:1664px;height:648px;margin-top:16px"><svg width="1664" height="600" viewBox="0 0 1664 600" aria-label="All-in price against mileage for the 75 in-budget RWD Model 3s, coloured by rating" style="position:absolute;left:0;top:0"><line x1="100" x2="1640" y1="540" y2="540" stroke="#E4E9F0" stroke-width="2"/><line x1="100" x2="1640" y1="439" y2="439" stroke="#E4E9F0" stroke-width="2"/><line x1="100" x2="1640" y1="339" y2="339" stroke="#E4E9F0" stroke-width="2"/><line x1="100" x2="1640" y1="238" y2="238" stroke="#E4E9F0" stroke-width="2"/><line x1="100" x2="1640" y1="138" y2="138" stroke="#E4E9F0" stroke-width="2"/><line x1="100" x2="1640" y1="37" y2="37" stroke="#E4E9F0" stroke-width="2"/><line x1="100" x2="1640" y1="439" y2="439" stroke="#1E7F4F" stroke-width="3" stroke-dasharray="10 8"/><line x1="1048" x2="1048" y1="12" y2="540" stroke="#B5473A" stroke-width="3" stroke-dasharray="10 8"/><circle cx="1180" cy="407" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1172" cy="389" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1009" cy="379" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1048" cy="379" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1107" cy="379" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1225" cy="379" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1285" cy="364" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1071" cy="354" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1166" cy="354" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="787" cy="331" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="858" cy="299" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="959" cy="284" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="917" cy="281" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="963" cy="281" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="988" cy="281" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="734" cy="279" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="627" cy="276" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1018" cy="273" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1225" cy="251" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="323" cy="236" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="900" cy="221" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1022" cy="221" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="724" cy="185" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="713" cy="180" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1071" cy="180" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="686" cy="175" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="911" cy="175" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1154" cy="168" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="503" cy="125" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="694" cy="125" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="808" cy="120" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="752" cy="115" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1148" cy="115" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="291" cy="110" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="756" cy="105" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="667" cy="95" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="840" cy="87" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="929" cy="87" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="444" cy="80" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="594" cy="75" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="485" cy="67" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="726" cy="67" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="515" cy="62" r="12" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="556" cy="62" r="9" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="853" cy="50" r="15" fill="#9AA5B1" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="648" cy="389" r="9" fill="#E09F3E" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1367" cy="331" r="9" fill="#E09F3E" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1107" cy="299" r="9" fill="#E09F3E" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="669" cy="158" r="9" fill="#E09F3E" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="485" cy="62" r="9" fill="#E09F3E" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1622" cy="490" r="9" fill="#B5473A" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1632" cy="329" r="15" fill="#B5473A" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="544" cy="115" r="12" fill="#B5473A" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="965" cy="404" r="12" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="929" cy="402" r="9" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="947" cy="387" r="15" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="988" cy="384" r="9" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1014" cy="379" r="12" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="682" cy="344" r="9" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="722" cy="336" r="9" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="983" cy="301" r="9" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="805" cy="173" r="12" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="811" cy="163" r="15" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="763" cy="85" r="15" fill="#2F6FB5" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1462" cy="510" r="9" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1160" cy="490" r="9" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1142" cy="487" r="15" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1314" cy="485" r="9" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="994" cy="480" r="9" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1504" cy="460" r="15" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1101" cy="452" r="9" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="1006" cy="444" r="15" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="539" cy="369" r="9" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="870" cy="364" r="9" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/><circle cx="559" cy="115" r="12" fill="#1E7F4F" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="2"/></svg><p class="ax axr" style="left:0;top:524px">€18k</p><p class="ax axr" style="left:0;top:423px">€20k</p><p class="ax axr" style="left:0;top:323px">€22k</p><p class="ax axr" style="left:0;top:222px">€24k</p><p class="ax axr" style="left:0;top:122px">€26k</p><p class="ax axr" style="left:0;top:21px">€28k</p><p class="ax axc" style="left:40px;top:554px">0k km</p><p class="ax axc" style="left:336px;top:554px">50k km</p><p class="ax axc" style="left:632px;top:554px">100k km</p><p class="ax axc" style="left:928px;top:554px">150k km</p><p class="ax axc" style="left:1225px;top:554px">200k km</p><p class="ax axc" style="left:1521px;top:554px">250k km</p><p class="ann grn" style="left:112px;top:445px;width:320px">€20k: clear buy</p><p class="ann red" style="left:1060px;top:12px;width:420px">160k km: battery warranty ends</p></div>
+<div class="legend"><div class="lg"><x-shape kind="ellipse" style="background:#1E7F4F"></x-shape>Strong buy</div><div class="lg"><x-shape kind="ellipse" style="background:#2F6FB5"></x-shape>Good</div><div class="lg"><x-shape kind="ellipse" style="background:#9AA5B1"></x-shape>Fair</div><div class="lg"><x-shape kind="ellipse" style="background:#E09F3E"></x-shape>Version to confirm</div><div class="lg"><x-shape kind="ellipse" style="background:#B5473A"></x-shape>Out (red flag)</div><div class="lg">Bigger dot = listed on more portals</div></div>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">7 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="picks1" class="">
+<h2>Top picks: newer cars with warranty to 2031–32</h2>
+<div class="cols3">
+<div class="pick sb"><p class="badge sb">Strong buy</p><p class="car">2024 Highland RWD</p><p class="price">€26,450</p><p class="pnote">all-in · cash €25,000 · private</p><p class="row"><b>77,440 km</b> · 17% below market</p><p class="row">Torrelavega (Cantabria)</p><p class="row">Warranty ~5.5 years / 83k km</p><p class="why">The only 2024 car under budget; one owner. On coches.net and Milanuncios.</p><p class="links">Open listing: <a href="https://www.coches.net/tesla-model-3-72177484-covo.aspx">C</a> · <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-629904159.htm">M</a></p></div>
+<div class="pick gd"><p class="badge gd">Good</p><p class="car">2023 RWD LFP</p><p class="price">€25,300</p><p class="pnote">all-in · cash €23,900 · private</p><p class="row"><b>119,000 km</b> · 11.5% below market</p><p class="row">Colmenar Viejo (Madrid)</p><p class="row">Warranty ~4.5 years / 41k km</p><p class="why">Verified seller, single owner, no accidents, both cables. coches.net rates it Strong buy.</p><p class="links">Open listing: <a href="https://www.coches.net/tesla-model-3-71248322-covo.aspx">C</a> · <a href="https://es.wallapop.com/item/tesla-model-3-2023-1289022243">W</a></p></div>
+<div class="pick gd"><p class="badge gd">Good</p><p class="car">2023 RWD LFP</p><p class="price">€25,500</p><p class="pnote">all-in · NERVO Cars, transfer included</p><p class="row"><b>120,000 km</b> · 11.7% below market</p><p class="row">Manises (Valencia)</p><p class="row">Warranty ~4.5 years / 40k km</p><p class="why">Dealer car, “arriving soon”, first registered 08/2023. On all three portals.</p><p class="links">Open listing: <a href="https://www.coches.net/tesla-model-3-72180486-covo.aspx">C</a> · <a href="https://es.wallapop.com/item/tesla-model-3-standard-rwd-lfp-azul-metalizado-1333565529">W</a> · <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-rwd-629956225.htm">M</a></p></div>
+</div>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">8 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="picks2" class="">
+<h2>Top picks: cheapest, and the best ex-renting match</h2>
+<div class="cols3">
+<div class="pick sb"><p class="badge sb">Strong buy</p><p class="car">2021 RWD</p><p class="price">€21,500</p><p class="pnote">all-in · Tucoche123.com, transfer included</p><p class="row"><b>130,000 km</b> · 18% below market</p><p class="row">Valencia</p><p class="row">Warranty ~2.5 years / 30k km</p><p class="why">Dealer with a 12-month warranty. Wallapop only; listed as 325 cv, so confirm the version.</p><p class="links">Open listing: <a href="https://es.wallapop.com/item/tesla-model-3-325-cv-2021-1327595277">W</a></p></div>
+<div class="pick sb"><p class="badge sb">Strong buy</p><p class="car">2019 SR+</p><p class="price">€19,900</p><p class="pnote">all-in · cash €18,750 · private</p><p class="row"><b>153,000 km</b> · 11% below market</p><p class="row">Valladolid</p><p class="row">Warranty ~0.5 years / 7k km</p><p class="why">Under the €20k clear-buy line with warranty still running. All three portals rate it Strong buy.</p><p class="links">Open listing: <a href="https://www.coches.net/tesla-model-3-72182340-covo.aspx">C</a> · <a href="https://es.wallapop.com/item/tesla-model-3-2019-1333739929">W</a> · <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-629985901.htm">M</a></p></div>
+<div class="pick fr"><p class="badge fr">Fair · brief match</p><p class="car">2022 RWD LFP</p><p class="price">€25,150</p><p class="pnote">all-in · Autoboxes, VAT deductible</p><p class="row"><b>103,500 km</b> · 3% below market</p><p class="row">El Rebolledo (Alicante)</p><p class="row">Warranty to 09/2030</p><p class="why">Ex-renting from Belgium, one owner: the origin your brief prefers. On all three portals.</p><p class="links">Open listing: <a href="https://www.coches.net/tesla-model-3-72157756-covo.aspx">C</a> · <a href="https://es.wallapop.com/item/tesla-model-3-2022-1305357792">W</a> · <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-629467331.htm">M</a></p></div>
+</div>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">9 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="disagree" class="">
+<h2>Same car, different verdicts</h2>
+<p class="sub">Each portal scored against its own comparables, so one car could be a Strong buy on one and Out on another. This deck uses one scale.</p>
+<table class="t">
+<tr><th style="width:22%">Car</th><th style="width:11%">coches.net</th><th style="width:11%">Wallapop</th><th style="width:11%">Milanuncios</th><th style="width:11%">Combined</th><th>Why</th></tr>
+<tr><td>2019 · 176,000 km · €19,050</td><td class="sb">Strong buy</td><td class="sb">Strong buy</td><td class="fr">Fair</td><td class="sb">Strong buy</td><td>Under €20k; Milanuncios caps expired-warranty cars at Fair</td></tr><tr><td>2019 · 237,000 km · €19,600</td><td class="sb">Strong buy</td><td class="sb">Strong buy</td><td class="fr">Fair</td><td class="sb">Strong buy</td><td>Same: under €20k, warranty over</td></tr><tr><td>2023 · 258,600 km · €22,200</td><td class="sb">Strong buy</td><td class="ot">Out</td><td class="fr">Fair</td><td class="ot">Out</td><td>~75k km a year: likely ex-VTC</td></tr><tr><td>2023 · 75,000 km · €26,450</td><td class="sb">Strong buy</td><td class="ot">Out</td><td class="">—</td><td class="ot">Out</td><td>Wallapop copy: no details, new profile</td></tr><tr><td>2023 · 120,000 km · €25,500</td><td class="sb">Strong buy</td><td class="gd">Good</td><td class="sb">Strong buy</td><td class="gd">Good</td><td>Average discount 11.7%, just under 12%</td></tr><tr><td>2023 · 119,000 km · €25,300</td><td class="sb">Strong buy</td><td class="gd">Good</td><td class="">—</td><td class="gd">Good</td><td>Average discount 11.5%</td></tr><tr><td>2023 · 127,112 km · €27,750</td><td class="fr">Fair</td><td class="fr">Fair</td><td class="gd">Good</td><td class="fr">Fair</td><td>Average discount 4%</td></tr>
+</table>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">10 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="list1" class="">
+<h2>All 75 in-budget RWD cars (1/7)</h2>
+<p class="sub">Cheapest all-in first · warranty left: years/km · C = coches.net, W = Wallapop, M = Milanuncios (links)</p>
+<table class="t" style="margin-top:20px">
+<tr><th style="width:10%">Rating</th><th style="width:5%">Year</th><th style="width:9%">Version</th><th class="r" style="width:8%">Km</th><th class="r" style="width:8%">Cash</th><th class="r" style="width:8%">All-in</th><th class="r" style="width:10%">vs market</th><th style="width:14%">Location</th><th style="width:12%">Seller</th><th style="width:9%">Warranty</th><th style="width:7%">Listings</th></tr>
+<tr><td class="sb">Strong buy</td><td>2020</td><td>SR+</td><td class="r">230,000</td><td class="r">€17,500</td><td class="r b">€18,600</td><td class="r pos">9% below</td><td>Villaviciosa</td><td>Private</td><td class="wo">over</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2020-1329912058">W</a></td></tr><tr><td class="sb">Strong buy</td><td>2019</td><td>SR+</td><td class="r">179,000</td><td class="r">€17,900</td><td class="r b">€19,000</td><td class="r pos">12% below</td><td>Cuenca</td><td>Private</td><td class="wo">over</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2019-1299122028">W</a></td></tr><tr><td class="ot">Out</td><td>2021</td><td>SR+</td><td class="r">257,000</td><td class="r">€17,900</td><td class="r b">€19,000</td><td class="r pos">15% below</td><td>Madrid</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-72189001-covo.aspx">C</a></td></tr><tr><td class="sb">Strong buy</td><td>2019</td><td>SR+</td><td class="r">176,000</td><td class="r">€17,950</td><td class="r b">€19,050</td><td class="r pos">12% below</td><td>Sabadell</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-72122919-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-standard-range-plus-2019-1324692627">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-628458836.htm">M</a></td></tr><tr><td class="sb">Strong buy</td><td>2020</td><td>SR+</td><td class="r">205,000</td><td class="r">€18,000</td><td class="r b">€19,100</td><td class="r pos">9% below</td><td>Jaca</td><td>Private</td><td class="wo">over</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2020-1324134307">W</a></td></tr><tr><td class="sb">Strong buy</td><td>2019</td><td>SR+</td><td class="r">151,000</td><td class="r">€18,950</td><td class="r b">€19,200</td><td class="r pos">17% below</td><td>Alicante</td><td>A. Torrevieja</td><td class="">0.5y/9k</td><td><a href="https://www.coches.net/tesla-model-3-72057107-covo.aspx">C</a></td></tr><tr><td class="sb">Strong buy</td><td>2019</td><td>SR+</td><td class="r">237,000</td><td class="r">€18,500</td><td class="r b">€19,600</td><td class="r pos">3% below</td><td>Molina de Segura</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-71629406-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2019-1228708997">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-617360065.htm">M</a></td></tr><tr><td class="sb">Strong buy</td><td>2020</td><td>SR+</td><td class="r">169,000</td><td class="r">€19,500</td><td class="r b">€19,750</td><td class="r pos">10% below</td><td>Albolote</td><td>Todomotor G.</td><td class="wo">over</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2020-1324400542">W</a></td></tr><tr><td class="sb">Strong buy</td><td>2019</td><td>SR+</td><td class="r">153,000</td><td class="r">€18,750</td><td class="r b">€19,900</td><td class="r pos">10% below</td><td>Valladolid</td><td>Private</td><td class="">0.5y/7k</td><td><a href="https://www.coches.net/tesla-model-3-72182340-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2019-1333739929">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-629985901.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">182,400</td><td class="r">€19,499</td><td class="r b">€20,650</td><td class="r pos">4% below</td><td>Tenerife</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-71160251-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-607230297.htm">M</a></td></tr><tr><td class="gd">Good</td><td>2020</td><td>SR+</td><td class="r">146,000</td><td class="r">€19,500</td><td class="r b">€20,700</td><td class="r pos">8% below</td><td>Barcelona</td><td>Private</td><td class="">1.5y/14k</td><td><a href="https://www.coches.net/tesla-model-3-72081394-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-627389494.htm">M</a></td></tr>
+</table>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">11 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="list2" class="">
+<h2>All 75 in-budget RWD cars (2/7)</h2>
+<p class="sub">Cheapest all-in first · warranty left: years/km · C = coches.net, W = Wallapop, M = Milanuncios (links)</p>
+<table class="t" style="margin-top:20px">
+<tr><th style="width:10%">Rating</th><th style="width:5%">Year</th><th style="width:9%">Version</th><th class="r" style="width:8%">Km</th><th class="r" style="width:8%">Cash</th><th class="r" style="width:8%">All-in</th><th class="r" style="width:10%">vs market</th><th style="width:14%">Location</th><th style="width:12%">Seller</th><th style="width:9%">Warranty</th><th style="width:7%">Listings</th></tr>
+<tr><td class="gd">Good</td><td>2020</td><td>SR+</td><td class="r">140,000</td><td class="r">€20,500</td><td class="r b">€20,750</td><td class="r pos">8% below</td><td>Granada</td><td>Private</td><td class="">1.5y/20k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2020-1332287638">W</a></td></tr><tr><td class="ck">Check</td><td>2019</td><td>unknown</td><td class="r">92,545</td><td class="r">€19,800</td><td class="r b">€21,000</td><td class="r ">—</td><td>Bargas</td><td>Private</td><td class="">0.5y/67k</td><td><a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-616064157.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">181,000</td><td class="r">€19,800</td><td class="r b">€21,000</td><td class="r pos">2% below</td><td>Madrid</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-71365931-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2020-sr-1260811800">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-595669617.htm">M</a></td></tr><tr><td class="gd">Good</td><td>2019</td><td>SR+</td><td class="r">143,000</td><td class="r">€19,850</td><td class="r b">€21,050</td><td class="r pos">8% below</td><td>Torrijos</td><td>Private</td><td class="">0.5y/17k</td><td><a href="https://www.coches.net/tesla-model-3-62653006-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2019-306cv-1312543955">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-612051442.htm">M</a></td></tr><tr><td class="gd">Good</td><td>2020</td><td>SR+</td><td class="r">150,000</td><td class="r">€19,900</td><td class="r b">€21,100</td><td class="r pos">6% below</td><td>Girona</td><td>Private</td><td class="">1.5y/10k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2020-1327910645">W</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">153,500</td><td class="r">€20,000</td><td class="r b">€21,200</td><td class="r pos">5% below</td><td>Málaga</td><td>Private</td><td class="">1.5y/6k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2020-1315340500">W</a></td></tr><tr><td class="gd">Good</td><td>2020</td><td>SR+</td><td class="r">154,230</td><td class="r">€19,990</td><td class="r b">€21,200</td><td class="r pos">6% below</td><td>Goyan</td><td>Private</td><td class="">1.5y/5k</td><td><a href="https://www.coches.net/tesla-model-3-71668494-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-618146497.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">160,000</td><td class="r">€19,999</td><td class="r b">€21,200</td><td class="r pos">5% below</td><td>Valencia</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-72148461-covo.aspx">C</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">170,000</td><td class="r">€20,000</td><td class="r b">€21,200</td><td class="r pos">3% below</td><td>Barcelona</td><td>Private</td><td class="wo">over</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2019-1303019264">W</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>unknown</td><td class="r">190,000</td><td class="r">€20,000</td><td class="r b">€21,200</td><td class="r pos">1% below</td><td>Alcobendas</td><td>Private</td><td class="wo">over</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2019-1317407460">W</a></td></tr><tr><td class="sb">Strong buy</td><td>2022</td><td>LR RWD</td><td class="r">74,149</td><td class="r">€20,200</td><td class="r b">€21,400</td><td class="r pos">23% below</td><td>Madrid</td><td>Private</td><td class="">3.5y/85k</td><td><a href="https://www.coches.net/tesla-model-3-72173488-covo.aspx">C</a></td></tr>
+</table>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">12 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="list3" class="">
+<h2>All 75 in-budget RWD cars (3/7)</h2>
+<p class="sub">Cheapest all-in first · warranty left: years/km · C = coches.net, W = Wallapop, M = Milanuncios (links)</p>
+<table class="t" style="margin-top:20px">
+<tr><th style="width:10%">Rating</th><th style="width:5%">Year</th><th style="width:9%">Version</th><th class="r" style="width:8%">Km</th><th class="r" style="width:8%">Cash</th><th class="r" style="width:8%">All-in</th><th class="r" style="width:10%">vs market</th><th style="width:14%">Location</th><th style="width:12%">Seller</th><th style="width:9%">Warranty</th><th style="width:7%">Listings</th></tr>
+<tr><td class="sb">Strong buy</td><td>2021</td><td>RWD</td><td class="r">130,000</td><td class="r">€21,500</td><td class="r b">€21,500</td><td class="r pos">18% below</td><td>Valencia</td><td>Tucoche123</td><td class="">2.5y/30k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-325-cv-2021-1327595277">W</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">200,000</td><td class="r">€20,300</td><td class="r b">€21,500</td><td class="r neg">2% above</td><td>Llíria</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-71720712-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2020-1311679088">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-619201062.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">164,000</td><td class="r">€20,500</td><td class="r b">€21,700</td><td class="r pos">1% below</td><td>Bustavalle</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-72185736-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-630001720.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">180,000</td><td class="r">€20,500</td><td class="r b">€21,700</td><td class="r ">at market</td><td>La Riera de Gaià</td><td>Private</td><td class="wo">over</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2021-1303185191">W</a></td></tr><tr><td class="gd">Good</td><td>2019</td><td>SR+</td><td class="r">98,300</td><td class="r">€21,900</td><td class="r b">€21,900</td><td class="r pos">8% below</td><td>Menorca</td><td>Private</td><td class="">0.5y/61k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2019-1304475907">W</a></td></tr><tr><td class="gd">Good</td><td>2019</td><td>SR+</td><td class="r">105,000</td><td class="r">€20,800</td><td class="r b">€22,050</td><td class="r pos">6% below</td><td>Marbella</td><td>Private</td><td class="">0.5y/55k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2019-1312828176">W</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">116,000</td><td class="r">€20,900</td><td class="r b">€22,150</td><td class="r pos">5% below</td><td>S. de la Ribera</td><td>Private</td><td class="">1.5y/44k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2021-1003074813">W</a></td></tr><tr><td class="ck">Check</td><td>2019</td><td>unknown</td><td class="r">213,900</td><td class="r">€20,900</td><td class="r b">€22,150</td><td class="r ">—</td><td>El Carambolo</td><td>Private</td><td class="wo">over</td><td><a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-627750080.htm">M</a></td></tr><tr><td class="ot">Out</td><td>2023</td><td>RWD</td><td class="r">258,600</td><td class="r">€20,950</td><td class="r b">€22,200</td><td class="r pos">16% below</td><td>Alicante</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-72015080-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-rwd-2023-negro-283-cv-1321812201">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-626153529.htm">M</a></td></tr><tr><td class="gd">Good</td><td>2021</td><td>RWD</td><td class="r">149,000</td><td class="r">€22,500</td><td class="r b">€22,750</td><td class="r pos">9% below</td><td>Albalat</td><td>EVEAUTO.es</td><td class="">2.5y/11k</td><td><a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-shanghai-622018507.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">128,000</td><td class="r">€21,500</td><td class="r b">€22,800</td><td class="r pos">1% below</td><td>Marbella</td><td>Private</td><td class="">1.5y/32k</td><td><a href="https://www.coches.net/tesla-model-3-71400495-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2020-1296724410">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-612479586.htm">M</a></td></tr>
+</table>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">13 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="list4" class="">
+<h2>All 75 in-budget RWD cars (4/7)</h2>
+<p class="sub">Cheapest all-in first · warranty left: years/km · C = coches.net, W = Wallapop, M = Milanuncios (links)</p>
+<table class="t" style="margin-top:20px">
+<tr><th style="width:10%">Rating</th><th style="width:5%">Year</th><th style="width:9%">Version</th><th class="r" style="width:8%">Km</th><th class="r" style="width:8%">Cash</th><th class="r" style="width:8%">All-in</th><th class="r" style="width:10%">vs market</th><th style="width:14%">Location</th><th style="width:12%">Seller</th><th style="width:9%">Warranty</th><th style="width:7%">Listings</th></tr>
+<tr><td class="ck">Check</td><td>2019</td><td>unknown</td><td class="r">170,000</td><td class="r">€21,500</td><td class="r b">€22,800</td><td class="r ">—</td><td>Sant Boi</td><td>Private</td><td class="wo">over</td><td><a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-615316929.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">145,000</td><td class="r">€21,800</td><td class="r b">€23,100</td><td class="r neg">3% above</td><td>Barcelona</td><td>Private</td><td class="">1.5y/15k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-estandar-plus-2020-1326233009">W</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">138,000</td><td class="r">€22,900</td><td class="r b">€23,150</td><td class="r neg">2% above</td><td>Mataró</td><td>TFM Motors</td><td class="">1.5y/22k</td><td><a href="https://www.coches.net/tesla-model-3-71657156-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2020-1308314859">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-shanghai-617866006.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">145,621</td><td class="r">€22,900</td><td class="r b">€23,150</td><td class="r neg">3% above</td><td>Dos Hermanas</td><td>OcasionPlus</td><td class="">1.5y/14k</td><td><a href="https://www.coches.net/tesla-model-3-72088483-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-estandar-plus-rwd-225-kw-306-cv-1328771279">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-shanghai-627646049.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">149,981</td><td class="r">€22,890</td><td class="r b">€23,150</td><td class="r neg">4% above</td><td>Paterna</td><td>Muy Car</td><td class="">0.5y/10k</td><td><a href="https://www.coches.net/tesla-model-3-71998539-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-estandar-plus-rwd-225-kw-306-cv-1313142876">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-625222939.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">107,000</td><td class="r">€21,900</td><td class="r b">€23,200</td><td class="r pos">1% below</td><td>Menorca</td><td>Private</td><td class="">0.5y/53k</td><td><a href="https://www.coches.net/tesla-model-3-71430816-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2019-1310429477">W</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">89,000</td><td class="r">€22,990</td><td class="r b">€23,250</td><td class="r pos">3% below</td><td>Tenerife</td><td>Certo Motor</td><td class="">1.5y/71k</td><td><a href="https://www.coches.net/tesla-model-3-71480431-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-613971257.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">155,000</td><td class="r">€22,000</td><td class="r b">€23,300</td><td class="r neg">5% above</td><td>Madrid</td><td>Private</td><td class="">1.5y/5k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2020-1327852049">W</a></td></tr><tr><td class="fr">Fair</td><td>2022</td><td>RWD</td><td class="r">190,000</td><td class="r">€23,500</td><td class="r b">€23,750</td><td class="r pos">3% below</td><td>Marbella</td><td>Shop (Fidel)</td><td class="wo">over</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2022-1321360699">W</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">37,696</td><td class="r">€23,799</td><td class="r b">€24,050</td><td class="r pos">5% below</td><td>Sevilla</td><td>Autohero</td><td class="">0.5y/122k</td><td><a href="https://www.coches.net/tesla-model-3-72129011-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-standard-range-1331040614">W</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">135,000</td><td class="r">€22,999</td><td class="r b">€24,350</td><td class="r neg">7% above</td><td>Benamocarra</td><td>Private</td><td class="">0.5y/25k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2019-1307787463">W</a></td></tr>
+</table>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">14 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="list5" class="">
+<h2>All 75 in-budget RWD cars (5/7)</h2>
+<p class="sub">Cheapest all-in first · warranty left: years/km · C = coches.net, W = Wallapop, M = Milanuncios (links)</p>
+<table class="t" style="margin-top:20px">
+<tr><th style="width:10%">Rating</th><th style="width:5%">Year</th><th style="width:9%">Version</th><th class="r" style="width:8%">Km</th><th class="r" style="width:8%">Cash</th><th class="r" style="width:8%">All-in</th><th class="r" style="width:10%">vs market</th><th style="width:14%">Location</th><th style="width:12%">Seller</th><th style="width:9%">Warranty</th><th style="width:7%">Listings</th></tr>
+<tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">155,710</td><td class="r">€23,000</td><td class="r b">€24,350</td><td class="r neg">12% above</td><td>Cuellar</td><td>Private</td><td class="">0.5y/4k</td><td><a href="https://www.coches.net/tesla-model-3-71625055-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-617288185.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">105,425</td><td class="r">€24,790</td><td class="r b">€25,050</td><td class="r neg">7% above</td><td>Segovia</td><td>Flexicar</td><td class="">1.5y/54k</td><td><a href="https://www.coches.net/tesla-model-3-71998631-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-estandar-plus-rwd-1331038921">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-625844601.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2022</td><td>RWD LFP</td><td class="r">103,500</td><td class="r">€24,900</td><td class="r b">€25,150</td><td class="r pos">2% below</td><td>El Rebolledo</td><td>Autoboxes</td><td class="">3.5y/56k</td><td><a href="https://www.coches.net/tesla-model-3-72157756-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2022-1305357792">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-629467331.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">164,000</td><td class="r">€23,760</td><td class="r b">€25,150</td><td class="r neg">14% above</td><td>Burgos</td><td>Private</td><td class="wo">over</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2020-1280364894">W</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">98,949</td><td class="r">€24,990</td><td class="r b">€25,250</td><td class="r neg">8% above</td><td>Lugo</td><td>Flexicar</td><td class="">0.5y/61k</td><td><a href="https://www.coches.net/tesla-model-3-72112274-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-estandar-plus-rwd-1330715506">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-628259700.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>LR RWD</td><td class="r">137,000</td><td class="r">€24,990</td><td class="r b">€25,250</td><td class="r neg">11% above</td><td>Toledo</td><td>OC CARS</td><td class="">0.5y/23k</td><td><a href="https://www.coches.net/tesla-model-3-71811241-covo.aspx">C</a></td></tr><tr><td class="gd">Good</td><td>2023</td><td>RWD LFP</td><td class="r">119,000</td><td class="r">€23,900</td><td class="r b">€25,300</td><td class="r pos">11% below</td><td>Colmenar Viejo</td><td>Private</td><td class="">4.5y/41k</td><td><a href="https://www.coches.net/tesla-model-3-71248322-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2023-1289022243">W</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>LR RWD</td><td class="r">178,000</td><td class="r">€24,000</td><td class="r b">€25,400</td><td class="r neg">17% above</td><td>Málaga</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-71897311-covo.aspx">C</a></td></tr><tr><td class="gd">Good</td><td>2023</td><td>RWD LFP</td><td class="r">120,000</td><td class="r">€25,490</td><td class="r b">€25,500</td><td class="r pos">11% below</td><td>Manises</td><td>NERVO Cars</td><td class="">4.5y/40k</td><td><a href="https://www.coches.net/tesla-model-3-72180486-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-standard-rwd-lfp-azul-metalizado-1333565529">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-rwd-629956225.htm">M</a></td></tr><tr><td class="ck">Check</td><td>2022</td><td>unknown</td><td class="r">96,000</td><td class="r">€24,200</td><td class="r b">€25,600</td><td class="r ">—</td><td>Tenerife</td><td>Private</td><td class="">3.5y/64k</td><td><a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-613833985.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">68,000</td><td class="r">€25,990</td><td class="r b">€26,250</td><td class="r neg">6% above</td><td>Madrid / Valencia</td><td>Clicars</td><td class="">1.5y/92k</td><td><a href="https://www.coches.net/tesla-model-3-72000607-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-625923867.htm">M</a></td></tr>
+</table>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">15 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="list6" class="">
+<h2>All 75 in-budget RWD cars (6/7)</h2>
+<p class="sub">Cheapest all-in first · warranty left: years/km · C = coches.net, W = Wallapop, M = Milanuncios (links)</p>
+<table class="t" style="margin-top:20px">
+<tr><th style="width:10%">Rating</th><th style="width:5%">Year</th><th style="width:9%">Version</th><th class="r" style="width:8%">Km</th><th class="r" style="width:8%">Cash</th><th class="r" style="width:8%">All-in</th><th class="r" style="width:10%">vs market</th><th style="width:14%">Location</th><th style="width:12%">Seller</th><th style="width:9%">Warranty</th><th style="width:7%">Listings</th></tr>
+<tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">100,300</td><td class="r">€25,990</td><td class="r b">€26,250</td><td class="r neg">12% above</td><td>Barcenaciones</td><td>Flexicar</td><td class="">0.5y/59k</td><td><a href="https://www.coches.net/tesla-model-3-71746561-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-estandar-plus-rwd-1334075907">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-619804435.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2022</td><td>RWD LFP</td><td class="r">119,500</td><td class="r">€24,900</td><td class="r b">€26,350</td><td class="r ">at market</td><td>Cabanillas</td><td>Private</td><td class="">3.5y/40k</td><td><a href="https://www.coches.net/tesla-model-3-72148655-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-2022-1331614205">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-629151551.htm">M</a></td></tr><tr><td class="ot">Out</td><td>2023</td><td>RWD</td><td class="r">75,000</td><td class="r">€25,000</td><td class="r b">€26,450</td><td class="r pos">14% below</td><td>Argentona</td><td>Private</td><td class="">4.5y/85k</td><td><a href="https://www.coches.net/tesla-model-3-71659046-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-1306846865">W</a></td></tr><tr><td class="sb">Strong buy</td><td>2024</td><td>RWD</td><td class="r">77,440</td><td class="r">€25,000</td><td class="r b">€26,450</td><td class="r pos">17% below</td><td>Torrelavega</td><td>Private</td><td class="">5.5y/82k</td><td><a href="https://www.coches.net/tesla-model-3-72177484-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-629904159.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">110,000</td><td class="r">€24,990</td><td class="r b">€26,450</td><td class="r neg">11% above</td><td>Barcelona</td><td>Private</td><td class="">1.5y/50k</td><td><a href="https://www.coches.net/tesla-model-3-71553537-covo.aspx">C</a></td></tr><tr><td class="fr">Fair</td><td>2022</td><td>SR+</td><td class="r">177,000</td><td class="r">€25,000</td><td class="r b">€26,450</td><td class="r neg">6% above</td><td>Morón</td><td>Private</td><td class="wo">over</td><td><a href="https://www.coches.net/tesla-model-3-71999391-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-625834704.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2021</td><td>RWD</td><td class="r">32,312</td><td class="r">€26,300</td><td class="r b">€26,550</td><td class="r pos">5% below</td><td>Valencia</td><td>Val. Ocasión</td><td class="">2.5y/127k</td><td><a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-612688867.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">110,734</td><td class="r">€25,200</td><td class="r b">€26,650</td><td class="r neg">14% above</td><td>Sant Joan</td><td>Private</td><td class="">1.5y/49k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2020-con-fsd-1263832169">W</a></td></tr><tr><td class="fr">Fair</td><td>2021</td><td>SR+</td><td class="r">95,769</td><td class="r">€26,590</td><td class="r b">€26,850</td><td class="r neg">2% above</td><td>Madrid</td><td>Clicars</td><td class="">2.5y/64k</td><td><a href="https://www.coches.net/tesla-model-3-72177864-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-629916148.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2022</td><td>RWD LFP</td><td class="r">125,000</td><td class="r">€25,500</td><td class="r b">€27,000</td><td class="r neg">3% above</td><td>Vigo</td><td>Private</td><td class="">3.5y/35k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2022-1188442823">W</a></td></tr><tr><td class="fr">Fair</td><td>2021</td><td>RWD</td><td class="r">140,000</td><td class="r">€25,500</td><td class="r b">€27,000</td><td class="r neg">7% above</td><td>Coslada</td><td>Private</td><td class="">2.5y/20k</td><td><a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-456363372.htm">M</a></td></tr>
+</table>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">16 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="list7" class="">
+<h2>All 75 in-budget RWD cars (7/7)</h2>
+<p class="sub">Cheapest all-in first · warranty left: years/km · C = coches.net, W = Wallapop, M = Milanuncios (links)</p>
+<table class="t" style="margin-top:20px">
+<tr><th style="width:10%">Rating</th><th style="width:5%">Year</th><th style="width:9%">Version</th><th class="r" style="width:8%">Km</th><th class="r" style="width:8%">Cash</th><th class="r" style="width:8%">All-in</th><th class="r" style="width:10%">vs market</th><th style="width:14%">Location</th><th style="width:12%">Seller</th><th style="width:9%">Warranty</th><th style="width:7%">Listings</th></tr>
+<tr><td class="gd">Good</td><td>2023</td><td>RWD LFP</td><td class="r">111,870</td><td class="r">€26,790</td><td class="r b">€27,050</td><td class="r pos">7% below</td><td>Sabadell</td><td>Flexicar</td><td class="">4.5y/48k</td><td><a href="https://www.coches.net/tesla-model-3-71944382-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-rwd-1328952888">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-rwd-624755694.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2020</td><td>SR+</td><td class="r">58,150</td><td class="r">€26,890</td><td class="r b">€27,150</td><td class="r neg">10% above</td><td>Madrid / Valencia</td><td>Muy Car</td><td class="">1.5y/101k</td><td><a href="https://www.coches.net/tesla-model-3-71998630-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-estandar-plus-rwd-225-kw-306-cv-1308017830">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-estandar-plus-rwd-625844785.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2022</td><td>RWD</td><td class="r">83,320</td><td class="r">€26,990</td><td class="r b">€27,250</td><td class="r ">at market</td><td>Sabadell</td><td>Flexicar</td><td class="">3.5y/76k</td><td><a href="https://www.coches.net/tesla-model-3-71845593-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-rwd-1333769004">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-rwd-621690064.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">65,000</td><td class="r">€25,900</td><td class="r b">€27,400</td><td class="r neg">11% above</td><td>Mallorca</td><td>Private</td><td class="">0.5y/95k</td><td><a href="https://www.coches.net/tesla-model-3-71619584-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-617124648.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2023</td><td>RWD LFP</td><td class="r">105,650</td><td class="r">€25,900</td><td class="r b">€27,400</td><td class="r pos">1% below</td><td>Valls</td><td>Private</td><td class="">4.5y/54k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2023-105-650-km-unico-propietario-1333907894">W</a></td></tr><tr><td class="ck">Check</td><td>2019</td><td>unknown</td><td class="r">65,000</td><td class="r">€26,000</td><td class="r b">€27,500</td><td class="r ">—</td><td>Madrid</td><td>Private</td><td class="">0.5y/95k</td><td><a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-624305413.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2022</td><td>SR+</td><td class="r">70,000</td><td class="r">€26,000</td><td class="r b">€27,500</td><td class="r ">at market</td><td>Torrevieja</td><td>Private</td><td class="">3.5y/90k</td><td><a href="https://www.coches.net/tesla-model-3-71721195-covo.aspx">C</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-619270889.htm">M</a></td></tr><tr><td class="fr">Fair</td><td>2019</td><td>SR+</td><td class="r">77,000</td><td class="r">€25,999</td><td class="r b">€27,500</td><td class="r neg">13% above</td><td>Velilla</td><td>Private</td><td class="">0.5y/83k</td><td><a href="https://es.wallapop.com/item/tesla-model-3-2019-1283985066">W</a></td></tr><tr><td class="fr">Fair</td><td>2023</td><td>RWD LFP</td><td class="r">127,112</td><td class="r">€27,490</td><td class="r b">€27,750</td><td class="r pos">4% below</td><td>Ciudad Real</td><td>Flexicar</td><td class="">4.5y/32k</td><td><a href="https://www.coches.net/tesla-model-3-72016758-covo.aspx">C</a> <a href="https://es.wallapop.com/item/tesla-model-3-rwd-1333464240">W</a> <a href="https://www.milanuncios.com/tesla-de-segunda-mano/tesla-model-3-rwd-626159639.htm">M</a></td></tr>
+</table>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">17 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="over" class="">
+<h2>Above the budget line</h2>
+<p class="sub">Most RWD cars on sale are newer and dearer than €28k all-in.</p>
+<div class="cols3" style="margin-top:28px">
+<div class="stat"><p class="v">97 · 83 · 72</p><p class="k">RWD cars over €28k all-in on coches.net, Wallapop and Milanuncios (the same cars repeat across portals)</p></div>
+<div class="stat"><p class="v">€30–31k</p><p class="k">typical 2023 RWD all-in (median €30,250 on Wallapop, €31,375 on Milanuncios)</p></div>
+<div class="stat"><p class="v">€31,050</p><p class="k">cheapest 2024 Highland at a dealer: Flexicar Tarragona, 109,500 km</p></div>
+</div>
+<ul class="ls" style="margin-top:40px">
+<li>One 2024 Highland breaks the pattern: the private car in Torrelavega at €26,450 all-in.</li>
+<li>Dual-motor Long Range AWD and Performance cost about the same as RWD (median asking €27.5–31.5k) but sit outside your brief.</li>
+<li>Your plan expects ex-renting 2023–24 cars to arrive in volume through 2027: that is the stock now just above the line.</li>
+</ul>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">18 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="watch" class="">
+<h2>Watch-outs before you call</h2>
+<div class="cols" style="margin-top:28px">
+<div>
+<h3>Ads to verify first</h3>
+<ul class="ls sm" style="margin-top:14px">
+<li><b>2023 RWD, 75,000 km, €25,000, Argentona:</b> a coches.net Strong buy, but the Wallapop copy has no car details, a new profile and only phone numbers.</li>
+<li><b>2023 RWD, 258,600 km, Alicante</b> and <b>2021 SR+, 257,000 km, Madrid:</b> 47–75k km a year, likely ex-VTC.</li>
+<li><b>2022 “Gran Autonomía RWD”, 74,149 km, €20,200, Madrid:</b> 23% below market; a near-identical 2022 AWD ad in Pontevedra was flagged as implausibly cheap.</li>
+<li><b>EV Renting (Sant Cugat):</b> sells its own rental fleet, possibly ex-VTC.</li>
+</ul>
+</div>
+<div>
+<h3>Market habits</h3>
+<ul class="ls sm" style="margin-top:14px">
+<li><b>Financed price ≠ cash.</b> Flexicar, Muy Car, OcasionPlus and Autohero show a lower price that needs their finance (€1.8k on average on coches.net, €2.5–4.5k on Wallapop). Cash is used throughout.</li>
+<li><b>Battery warranty:</b> 22 of the 75 cars are past 8 years or 160,000 km, including 6 of the 22 Strong buy / Good.</li>
+<li><b>Islands:</b> Canary Islands cars need customs paperwork to register on the mainland; Balearic cars add a ferry.</li>
+<li><b>Room to negotiate:</b> 63 coches.net ads are over 60 days old.</li>
+</ul>
+</div>
+</div>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">19 / 20</span></div>
+</section>
+</div>
+<div class="page"><section id="method" class="">
+<h2>Method and assumptions</h2>
+<div class="cols" style="margin-top:28px">
+<div>
+<h3>Data and matching</h3>
+<ul class="ls sm" style="margin-top:14px">
+<li>The three 13 Dec 2026 scans: coches.net (308 ads), Wallapop (676), Milanuncios (289). Each was already de-duplicated within its portal.</li>
+<li>In-budget RWD listings (44 + 46 + 30, plus 12 Milanuncios ads with no version) matched across portals when year (±1), km (±2%) and cash price (±€500) agree and the place or seller fits: 75 cars.</li>
+<li>Ads with no version that match an RWD car elsewhere take its version; one matched an AWD ad and was dropped.</li>
+</ul>
+</div>
+<div>
+<h3>Cost and rating</h3>
+<ul class="ls sm" style="margin-top:14px">
+<li>All-in, registered in Madrid: dealer cash + €250; private + 5% ITP + €200; transfer-included prices as stated. Lowest all-in across portals.</li>
+<li>vs market: the average of the discounts the portals gave the car against their own comparables.</li>
+<li>Strong buy: ≤ €20k, or ≥ 12% below market. Good: ≥ 6% below. Out: red flag from any portal or over 45k km a year. No cap for expired battery warranty: your brief says degradation barely matters.</li>
+</ul>
+</div>
+</div>
+<p class="note">All figures are estimates from ad text. Confirm cash price, km, first registration and battery health with the seller before travelling.</p>
+<div class="foot"><span>13 Dec 2026 · Tesla Model 3 RWD · coches.net + Wallapop + Milanuncios</span><span class="pg">20 / 20</span></div>
+</section>
+</div>
+</body></html>
