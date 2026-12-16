@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f1">
   <title>Alex OS</title>
+  <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon">
   <link rel="stylesheet" href="./assets/alex-os.css">
   <script src="./assets/home.js" defer></script>
   <script src="./assets/home-account.mjs" type="module"></script>
@@ -83,10 +84,19 @@
   </main>
   <dialog class="account-dialog" id="workspace-account-dialog" aria-labelledby="workspace-account-title">
     <h2 id="workspace-account-title">Sign in to Alex OS</h2>
-    <form id="workspace-sign-in">
-      <label>Email <input name="email" type="email" autocomplete="email" required></label>
-      <button class="button primary" type="submit">Email sign-in link</button>
-    </form>
+    <div id="workspace-sign-in">
+      <form id="workspace-email-request">
+        <label>Email <input id="workspace-sign-in-email" name="email" type="email" autocomplete="email" required></label>
+        <button class="button primary" type="submit">Send sign-in email</button>
+      </form>
+      <details class="account-code" id="workspace-code-option">
+        <summary>Use a code</summary>
+        <form id="workspace-code-sign-in">
+          <label>One-time code <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required></label>
+          <button class="button" type="submit">Sign in with code</button>
+        </form>
+      </details>
+    </div>
     <p id="workspace-email" hidden></p>
     <p id="workspace-account-status" role="status"></p>
     <form class="account-actions" method="dialog">
