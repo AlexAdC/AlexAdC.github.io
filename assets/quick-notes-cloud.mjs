@@ -6,8 +6,13 @@ const syncNow = document.querySelector("#note-sync-now");
 const message = document.querySelector("#note-sync-status");
 const local = window.alexOsNotes;
 const isEmailCallback = new URLSearchParams(location.search).has("code");
+const callbackResult = new URLSearchParams(location.hash.slice(1));
 
-if (local) {
+if (callbackResult.has("error_code") || callbackResult.has("error")) {
+  const home = new URL("../index.html", location.href);
+  home.searchParams.set("sign-in", callbackResult.get("error_code") === "otp_expired" ? "expired" : "failed");
+  location.replace(home);
+} else if (local) {
   panel.hidden = false;
   start().catch(() => { message.textContent = "Could not connect. Your browser can still save notes."; });
 }
@@ -54,7 +59,7 @@ async function start() {
     const pending = mergeNotes(new Map(), new Map(cached?.notes ?? []), imported).merged;
     local.useCloudNotes(pending);
     cache();
-    message.textContent = "Syncing…";
+    message.textContent = "Syncing.";
     schedule(0);
   }
 
@@ -122,7 +127,7 @@ async function start() {
   local.onChange(() => {
     if (!account) return;
     cache();
-    message.textContent = "Edits waiting to sync…";
+    message.textContent = "Edits waiting to sync.";
     schedule(0);
   });
 

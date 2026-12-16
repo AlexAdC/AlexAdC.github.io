@@ -14,10 +14,41 @@ const emailAddress = document.querySelector("#workspace-email");
 const signOut = document.querySelector("#workspace-sign-out");
 const status = document.querySelector("#workspace-account-status");
 let connection;
+let resendTimer;
 
 function setSignInBusy(busy) {
-  sendLink.disabled = busy;
+  sendLink.disabled = busy || Boolean(resendTimer);
   verifyCode.disabled = busy;
+}
+
+function delayResend(seconds = 60) {
+  clearTimeout(resendTimer);
+  resendTimer = setTimeout(() => {
+    resendTimer = undefined;
+    sendLink.disabled = verifyCode.disabled;
+  }, seconds * 1000);
+}
+
+function showEmailError(error) {
+  if (error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit" || error.status === 429) {
+    const retrySeconds = Number(error.message?.match(/after (\d+) seconds?/i)?.[1]);
+    codeOption.open = true;
+    if (retrySeconds > 0) {
+      delayResend(retrySeconds);
+      status.textContent = "Please wait " + retrySeconds + " seconds before requesting another sign-in email.";
+    } else {
+      delayResend();
+      status.textContent = "Alex OS has reached its email sending limit. Try again later, or enter a one-time code if you already have one.";
+    }
+    return;
+  }
+  if (error.code === "email_address_not_authorized") {
+    status.textContent = "Alex OS email delivery does not allow this address. Contact the workspace owner.";
+  } else if (error.code === "email_address_invalid") {
+    status.textContent = "The sign-in service could not use this email address. Check the address and try again.";
+  } else {
+    status.textContent = "Alex OS could not send the sign-in email. Try again later.";
+  }
 }
 
 function showAccount(user) {
@@ -28,8 +59,8 @@ function showAccount(user) {
   signOut.hidden = !signedIn;
   emailAddress.hidden = !user?.email;
   emailAddress.textContent = user?.email ?? "";
-  status.textContent = "";
   if (signedIn) {
+    status.textContent = "";
     codeForm.reset();
     codeOption.open = false;
   }
@@ -53,6 +84,21 @@ button.addEventListener("click", () => {
 });
 connect().catch(() => {});
 
+const callbackUrl = new URL(location.href);
+const emailLinkResult = callbackUrl.searchParams.get("sign-in");
+const fragment = new URLSearchParams(callbackUrl.hash.slice(1));
+const expired = emailLinkResult === "expired" || fragment.get("error_code") === "otp_expired";
+if (expired || emailLinkResult === "failed" || fragment.has("error") || fragment.has("error_code")) {
+  callbackUrl.searchParams.delete("sign-in");
+  if (fragment.has("error") || fragment.has("error_code")) callbackUrl.hash = "";
+  history.replaceState(history.state, "", callbackUrl);
+  dialog.showModal();
+  codeOption.open = true;
+  status.textContent = expired
+    ? "This sign-in link has expired or was already used. Request a new email and use the latest link or code."
+    : "This email link could not sign you in. Request a new email or enter the one-time code.";
+}
+
 emailForm.addEventListener("submit", async event => {
   event.preventDefault();
   if (sendLink.disabled) return;
@@ -63,12 +109,16 @@ emailForm.addEventListener("submit", async event => {
     // Keep using the existing email callback URL registered with Supabase.
     const emailRedirectTo = new URL("./quick-notes/index.html", location.href).href;
     const { error } = await client.auth.signInWithOtp({ email: address, options: { emailRedirectTo } });
-    if (error) throw error;
+    if (error) {
+      showEmailError(error);
+      return;
+    }
+    delayResend();
     codeForm.reset();
     codeOption.open = true;
-    status.textContent = "Use the link in your email, or paste your one-time code below.";
+    status.textContent = "Open the link in your latest email in this browser, or paste the code if one is included. You can resend in a minute.";
   } catch {
-    status.textContent = "Could not send the email. Check your email address and connection.";
+    status.textContent = "Could not connect to the sign-in service. Check your connection and try again.";
   } finally {
     setSignInBusy(false);
   }
