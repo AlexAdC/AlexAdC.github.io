@@ -29,13 +29,28 @@
   .primary:hover { color: white; background: #163d72; border-color: #163d72; }
   .app {
     --header-height: 44px;
+    --close-size: 36px;
+    --inset-top: max(10px, env(safe-area-inset-top));
+    --inset-right: max(16px, env(safe-area-inset-right));
+    --inset-left: max(16px, env(safe-area-inset-left));
+    position: relative;
     height: 100vh; height: 100dvh; display: flex; flex-direction: column;
     gap: 8px; max-width: 1580px; margin: auto;
-    padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-      max(4px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    padding: var(--inset-top) var(--inset-right) max(4px, env(safe-area-inset-bottom)) var(--inset-left);
   }
   .top { flex: 0 0 var(--header-height); min-width: 0; display: flex;
-    align-items: center; justify-content: space-between; gap: 12px; touch-action: pan-y pinch-zoom; }
+    align-items: center; justify-content: space-between; gap: 12px; touch-action: pan-y pinch-zoom;
+    padding-inline-end: calc(var(--close-size) + 10px); }
+  .close-app {
+    position: absolute; z-index: 1;
+    top: var(--inset-top); right: var(--inset-right);
+    width: var(--close-size); height: var(--close-size); display: grid; place-items: center;
+    border: 1px solid var(--edge); border-radius: 10px; background: var(--paper);
+    color: var(--ink); text-decoration: none; font-size: 1.5rem; line-height: 1;
+  }
+  .close-app:hover { background: #f7faff; border-color: #9cacc1; }
+  .close-space { display: none; flex: 0 0 var(--close-size); }
+  .top[hidden] + .close-space { display: block; }
   .identity { min-width: 0; }
   h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.4rem, 3.2vw, 2rem);
     font-weight: 600; line-height: 1.12; letter-spacing: -.025em; margin: 0;
@@ -69,6 +84,10 @@
   .hand { font-size: .68rem; font-weight: 750; color: #3f536b; letter-spacing: .045em; }
   .row { min-width: 0; display: grid; grid-template-columns: repeat(var(--slots), minmax(0, 1fr)); }
   .counts { height: 26px; background: #f2f6fc; color: #3c516a; font-weight: 670; }
+  .chord-track, .chord-key { height: 22px; background: var(--pale); color: #173c70; }
+  .chord-key { font-size: .6rem; font-weight: 700; }
+  .chord-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; align-self: center;
+    padding-inline: 3px; font-size: clamp(.625rem, 5cqi, .875rem); font-weight: 700; }
   .rh { min-height: var(--rh); }
   .lh { min-height: var(--lh); border-top: 1px solid var(--edge); }
   .cell { position: relative; min-width: 0; display: flex; flex-direction: column;
@@ -137,21 +156,18 @@
   .saved-list button { width: 100%; text-align: left; overflow-wrap: anywhere; }
   .saved-list small { display: block; color: var(--muted); font-weight: 450; }
   .saved-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-  .saved-actions a { color: var(--blue); }
-  .piano-options { display: grid; gap: 10px; }
-  .track-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
-  .track-options label { min-width: 0; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap; border: 0; }
-  @media (max-width: 760px) {
+  @media (max-width: 820px) {
     .app { --header-height: 74px; }
-    .top { display: grid; grid-template: 32px 36px / minmax(0, 1fr); gap: 6px; }
+    .top { display: grid; grid-template: 32px 36px / minmax(0, 1fr); gap: 6px; padding-inline-end: 0; }
+    .identity { padding-inline-end: calc(var(--close-size) + 10px); }
     .toolbar, .actions, .view-tools { gap: 6px; }
     .actions button { min-height: 36px; padding-inline: 8px; }
     .view-toggle button { padding-inline: 8px; }
   }
   @media (max-width: 650px) {
-    .app { --header-height: 114px; padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
+    .app { --header-height: 114px; --inset-left: max(10px, env(safe-area-inset-left)); --inset-right: max(10px, env(safe-area-inset-right)); }
     .top { grid-template-rows: 32px 76px; }
     .toolbar { display: grid; grid-template-rows: 36px 36px; gap: 4px; justify-items: end; }
     .transport { gap: 6px; grid-template-columns: auto minmax(75px, 1fr) minmax(116px, .6fr); }
@@ -170,12 +186,13 @@
     .audio-speed { grid-column: 1 / -1; }
   }
   @media (max-height: 530px) and (orientation: landscape) {
-    .app { gap: 7px; padding-block: max(6px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-bottom)); }
+    .app { gap: 7px; --inset-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(5px, env(safe-area-inset-bottom)); }
   }
 </style>
 </head>
 <body>
 <main class="app" id="app">
+  <a id="close-app" class="close-app" href="../../index.html" aria-label="Close Piano Tab Reader and return to Alex OS" title="Return to Alex OS">×</a>
   <header class="top" id="top">
     <div class="identity"><h1 id="title">Piano Tab Reader</h1></div>
     <div class="toolbar">
@@ -192,12 +209,13 @@
         <input type="file" id="file" accept=".mid,.midi,.txt,.tab,audio/midi,audio/x-midi,application/x-midi,text/plain" hidden>
         <input type="file" id="mp3" accept=".mp3,audio/mpeg" hidden>
         <button id="open" class="primary" type="button" aria-description="Open a MIDI, TXT, or TAB file">Open score</button>
-        <button id="saved-scores" type="button" hidden>Saved</button>
+        <button id="saved-scores" type="button">Saved</button>
         <button id="open-mp3" type="button">Open MP3</button>
-        <button id="settings" type="button">Settings</button>
+        <button id="score-sign-in" type="button" hidden>Sign in</button>
       </div>
     </div>
   </header>
+  <div class="close-space" aria-hidden="true"></div>
   <section id="transport" class="transport" aria-label="MP3 playback" hidden>
     <audio id="audio" preload="metadata"></audio>
     <button id="play" class="primary" type="button">Play</button>
@@ -224,44 +242,23 @@
 </main>
 <dialog id="saved-dialog" aria-labelledby="saved-title">
   <h2 id="saved-title">Saved scores</h2>
-  <p class="dialog-note" id="saved-status" role="status"></p>
+  <p class="dialog-note" id="saved-status" role="status" hidden></p>
   <ul id="saved-list" class="saved-list"></ul>
   <div class="saved-actions">
     <button id="sync-device-scores" type="button" hidden>Sync device scores</button>
-    <a id="score-sign-in" href="../../quick-notes/index.html" hidden>Sign in via Quick Notes</a>
+    <button id="save" type="button">Save HTML</button>
+    <button id="demo" type="button">Load demo</button>
     <form method="dialog"><button type="submit">Close</button></form>
   </div>
 </dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title">
-  <form method="dialog">
-    <h2 id="settings-title">Reader settings</h2>
-    <div class="piano-options" id="piano-options">
-    <label>Bars per row
-      <select id="columns">
-        <option value="0">Automatic</option><option value="1">One</option>
-        <option value="2">Two</option><option value="3">Three</option>
-      </select>
-    </label>
-    <label>Hand assignment
-      <select id="hands">
-        <option value="auto">Automatic</option>
-        <option value="split">Split by pitch</option>
-        <option value="tracks">Choose MIDI parts</option>
-      </select>
-    </label>
-    <label id="split-options" hidden>Notes at or above this key go to the right hand
-      <select id="split"></select>
-    </label>
-    <div id="track-options" class="track-options" hidden>
-      <label>Right hand <select id="right"></select></label>
-      <label>Left hand <select id="left"></select></label>
-    </div>
-    </div>
-    <p class="dialog-note">Tap the left or right half of the page, or swipe, to turn pages.</p>
+<dialog id="score-auth" aria-labelledby="score-auth-title">
+  <h2 id="score-auth-title">Sign in to Alex OS</h2>
+  <form id="score-auth-form">
+    <label>Email <input aria-describedby="score-auth-status" type="email" name="email" autocomplete="email" required></label>
+    <p class="dialog-note" id="score-auth-status" role="status"></p>
     <div class="dialog-actions">
-      <button id="demo" type="button">Load demo</button>
-      <button id="save" type="button">Save HTML</button>
-      <button class="primary" value="close">Done</button>
+      <button type="submit" formmethod="dialog" formnovalidate>Close</button>
+      <button class="primary" id="score-send-link" type="submit">Send sign-in link</button>
     </div>
   </form>
 </dialog>
@@ -398,28 +395,77 @@ const PianoTab = (() => {
     if (!parts.length) throw new Error("This MIDI has no pitched notes. Drum tracks are skipped.");
     return { division, parts, meters: meters.sort(byTime), tempos: tempos.sort(byTime), firstTrackName };
   }
-  function handNotes(score, options) {
+  function handNotes(score) {
     const { parts } = score;
     const piano = parts.filter(part => part.piano);
     const chosen = piano.length ? piano : parts;
     const ordered = [...chosen].sort((a, b) => median(b.notes) - median(a.notes));
     let right, left;
-    if (options.hands === "tracks") {
-      right = parts.find(part => part.id === options.right)?.notes || [];
-      left = options.left === options.right ? [] : parts.find(part => part.id === options.left)?.notes || [];
-    } else if (options.hands === "auto" && ordered.length === 2) {
+    if (ordered.length === 2) {
       [right, left] = ordered.map(part => part.notes);
     } else {
-      const pitch = options.hands === "split" ? options.split : 60;
       const notes = chosen.flatMap(part => part.notes);
-      right = notes.filter(note => note.pitch >= pitch);
-      left = notes.filter(note => note.pitch < pitch);
+      right = notes.filter(note => note.pitch >= 60);
+      left = notes.filter(note => note.pitch < 60);
     }
     return [...right.map(n => ({...n, hand:"rh"})), ...left.map(n => ({...n, hand:"lh"}))].sort(byTime);
   }
-  function makeBars(score, options) {
-    const notes = handNotes(score, options);
-    if (!notes.length) throw new Error("Choose at least one MIDI part with notes.");
+  const chordQualities = [
+    ["", [0, 4, 7]], ["m", [0, 3, 7]], ["dim", [0, 3, 6]], ["aug", [0, 4, 8]],
+    ["sus2", [0, 2, 7]], ["sus4", [0, 5, 7]], ["7", [0, 4, 7, 10]], ["maj7", [0, 4, 7, 11]],
+    ["m7", [0, 3, 7, 10]], ["m7♭5", [0, 3, 6, 10]], ["dim7", [0, 3, 6, 9]],
+    ["9", [0, 4, 7, 10, 2]], ["maj9", [0, 4, 7, 11, 2]], ["m9", [0, 3, 7, 10, 2]],
+  ];
+  function chordName(sounding, start, stop) {
+    const weights = new Float64Array(12);
+    let bass = 128;
+    for (const note of sounding) {
+      const overlap = Math.min(stop, note.end) - Math.max(start, note.tick);
+      const share = overlap / (stop - start);
+      if (share < .12) continue;
+      const pitchClass = note.pitch % 12;
+      weights[pitchClass] = Math.min(1, weights[pitchClass] + share);
+      if (share >= .2) bass = Math.min(bass, note.pitch);
+    }
+    if (weights.filter(weight => weight >= .15).length < 3) return "";
+    const bassClass = bass < 128 ? bass % 12 : -1;
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+    let best = "", bestStrength = 0;
+    for (let root = 0; root < weights.length; root++) {
+      for (const [quality, intervals] of chordQualities) {
+        const tones = intervals.map(interval => (root + interval) % 12);
+        if (tones.some((tone, index) => weights[tone] < (index >= 3 ? .38 : .15))) continue;
+        const fit = tones.reduce((sum, tone) => sum + weights[tone], 0);
+        if (fit < total * .65) continue;
+        const bassTone = tones.includes(bassClass);
+        const strength = fit - (total - fit) * .5 + (root === bassClass ? .4 : bassTone ? .12 : 0);
+        if (strength <= bestStrength) continue;
+        bestStrength = strength;
+        best = pitchName(root, false) + quality + (bassTone && bassClass !== root ? "/" + pitchName(bassClass, false) : "");
+      }
+    }
+    return best;
+  }
+  function mergedPitches(notes) {
+    const intervals = [];
+    const lastByPitch = new Map();
+    for (const { pitch, tick, end } of notes) {
+      const last = lastByPitch.get(pitch);
+      if (last && last.end >= tick) {
+        last.end = Math.max(last.end, end);
+      } else {
+        const interval = { pitch, tick, end };
+        intervals.push(interval);
+        lastByPitch.set(pitch, interval);
+      }
+    }
+    return intervals;
+  }
+  function makeBars(score) {
+    const notes = handNotes(score);
+    if (!notes.length) throw new Error("This MIDI has no piano notes to display.");
+    const harmony = mergedPitches(notes);
+    let harmonyIndex = 0, sounding = [];
     const { division, meters, tempos } = score;
     const end = notes.reduce((last, note) => Math.max(last, note.tick + 1, note.end), 1);
     const bars = [];
@@ -448,24 +494,40 @@ const PianoTab = (() => {
         const slot = Math.min(slots - 1, Math.max(0, Math.round((note.tick - start) * grid / division)));
         (note.hand === "rh" ? rh : lh)[slot].add(note.pitch);
       }
-      const beats = new Map();
+      const beats = new Map(), chordChanges = [];
+      let previousChord = "";
       for (let tick = 0, count = 1; tick < length - 0.001; tick += beatTicks, count++) {
         const at = Math.round(tick * grid / division);
         if (at < slots) beats.set(at, String(count));
         const half = Math.round((tick + beatTicks / 2) * grid / division);
         if (half > at && half < slots && !beats.has(half)) beats.set(half, "&");
+        const from = start + tick, to = Math.min(stop, from + beatTicks);
+        sounding = sounding.filter(note => note.end > from);
+        while (harmony[harmonyIndex]?.tick < to) {
+          const note = harmony[harmonyIndex++];
+          if (note.end > from) sounding.push(note);
+        }
+        if (at >= slots || chordChanges.at(-1)?.slot === at) continue;
+        const chord = chordName(sounding, from, to);
+        if (chord && chord !== previousChord) {
+          chordChanges.push({ slot: at, name: chord });
+          previousChord = chord;
+        }
       }
+      const chords = chordChanges.map((chord, index) => ({
+        ...chord, end: chordChanges[index + 1]?.slot ?? slots,
+      }));
       const orderedRows = hand => hand.map(slot => [...slot].sort((a, b) => a - b));
-      bars.push({ number: bars.length + 1, numerator, denominator, bpm, slots, beats, approximate,
+      bars.push({ number: bars.length + 1, numerator, denominator, bpm, slots, beats, chords, approximate,
         rh: orderedRows(rh), lh: orderedRows(lh),
         rhDepth: Math.max(0, ...rh.map(slot => slot.size)), lhDepth: Math.max(0, ...lh.map(slot => slot.size)) });
       start = stop;
     }
     return bars;
   }
-  function paginate(bars, width, height, maxBars, portrait, continuationHeight = height) {
+  function paginate(bars, width, height, portrait, continuationHeight = height) {
     const auto = width >= (portrait ? 650 : 850) ? (portrait ? 2 : 3) : width >= 580 ? 2 : 1;
-    const columns = Math.min(maxBars || auto, width >= 750 ? 3 : width >= 520 ? 2 : 1);
+    const columns = Math.min(auto, width >= 750 ? 3 : width >= 520 ? 2 : 1);
     const pages = [];
     let systems = [], used = 0;
     for (let index = 0; index < bars.length;) {
@@ -478,7 +540,8 @@ const PianoTab = (() => {
       const row = bars.slice(index, index + count);
       const rh = Math.max(40, 12 + 15 * Math.max(...row.map(bar => bar.rhDepth)));
       const lh = Math.max(28, 12 + 15 * Math.max(...row.map(bar => bar.lhDepth)));
-      const needed = 28 + rh + lh;
+      const showChords = row.some(bar => bar.chords.length);
+      const needed = 28 + rh + lh + (showChords ? 22 : 0);
       const gap = 8;
       const available = pages.length ? continuationHeight : height;
       if (systems.length && used + gap + needed > available - 2) {
@@ -488,7 +551,7 @@ const PianoTab = (() => {
       }
       const slots = Math.max(...row.map(bar => bar.slots));
       const displayColumns = (width / columns - 40) / slots >= 12 ? columns : count;
-      systems.push({ bars: row, columns: displayColumns, rh, lh });
+      systems.push({ bars: row, columns: displayColumns, rh, lh, showChords });
       used += needed + (systems.length > 1 ? gap : 0);
       index += count;
     }
@@ -630,7 +693,7 @@ const ChordSheet = (() => {
   const get = id => document.getElementById(id);
   const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map(node => [node.id, node]));
   const { pitchName } = PianoTab;
-  let score, name, options, bars, pages = [], page = 0, anchor = 1, size = "";
+  let score, name, bars, pages = [], page = 0, anchor = 1, size = "";
   let view = "piano", chordSheet, chordColumns = 3, chordAnchor = 1, chordLayout;
   let audioUrl, playbackPercent = 100;
   let readRequest = 0, pointer = null;
@@ -646,29 +709,19 @@ const ChordSheet = (() => {
       },
     };
   }
-  const defaultOptions = () => ({ columns: 0, hands:"auto", split:60, right:"0", left:"1" });
   const elem = (tag, cls, text) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const addOption = (select, value, label) => select.append(new Option(label, value));
-  for (let pitch = 48; pitch <= 72; pitch++) addOption(ui.split, pitch, pitchName(pitch));
   function setMessage(message = "") {
     ui.message.textContent = message;
     ui.message.hidden = !message;
   }
-  function load(data, displayName, preferred = {}, start = 1) {
-    const nextOptions = { ...defaultOptions(), ...preferred };
-    const nextBars = PianoTab.makeBars(data, nextOptions);
-    score = data; name = displayName; options = nextOptions; bars = nextBars; anchor = start;
-    for (const selector of [ui.right, ui.left]) {
-      selector.replaceChildren();
-      addOption(selector, "none", "None");
-      for (const part of score.parts) addOption(selector, part.id, part.name);
-    }
-    syncControls();
+  function load(data, displayName, start = 1) {
+    const nextBars = PianoTab.makeBars(data);
+    score = data; name = displayName; bars = nextBars; anchor = start;
     setMessage();
     selectView("piano");
   }
@@ -683,7 +736,6 @@ const ChordSheet = (() => {
     ui["chord-view"].setAttribute("aria-pressed", String(chords));
     ui["chord-columns-option"].hidden = !chords;
     ui["chord-columns"].value = String(chordColumns);
-    ui["piano-options"].hidden = chords;
     layout(true);
   }
   function timestamp(value) {
@@ -749,17 +801,23 @@ const ChordSheet = (() => {
   });
   ui.speed.addEventListener("input", () => updateSpeed(ui.speed.value));
   ui["reset-speed"].addEventListener("click", () => updateSpeed(100));
-  function syncControls() {
-    for (const key of ["columns","hands","split","right","left"]) ui[key].value = String(options[key]);
-    ui["split-options"].hidden = options.hands !== "split";
-    ui["track-options"].hidden = options.hands !== "tracks";
-  }
-  function scoreBar(bar) {
+  function scoreBar(bar, showChords) {
     const column = elem("article", "bar");
     const measure = elem("div", "measure");
     const number = elem("div", "side bar-number", String(bar.number));
     column.setAttribute("aria-label", "Bar " + bar.number);
     measure.style.setProperty("--slots", bar.slots);
+    if (showChords) {
+      const chords = elem("div", "row chord-track");
+      chords.setAttribute("aria-label", "Chords inferred from the MIDI notes");
+      for (const chord of bar.chords) {
+        const label = elem("span", "chord-name", chord.name);
+        label.style.gridColumn = (chord.slot + 1) + " / " + (chord.end + 1);
+        label.title = chord.name;
+        chords.append(label);
+      }
+      measure.append(elem("div", "side chord-key", "Chord"), chords);
+    }
     measure.append(number);
     const counts = elem("div", "row counts");
     for (let slot = 0; slot < bar.slots; slot++) {
@@ -837,12 +895,12 @@ const ChordSheet = (() => {
     ui.stage.classList.remove("wide-text");
     const entry = pages[page], listed = pageBars(entry), first = listed[0], last = listed[listed.length - 1];
     const fragment = document.createDocumentFragment();
-    for (const { bars: row, columns, rh, lh } of entry) {
+    for (const { bars: row, columns, rh, lh, showChords } of entry) {
       const system = elem("div", "system");
       system.style.setProperty("--columns", columns);
       system.style.setProperty("--rh", rh + "px");
       system.style.setProperty("--lh", lh + "px");
-      for (const bar of row) system.append(scoreBar(bar));
+      for (const bar of row) system.append(scoreBar(bar, showChords));
       for (let i = row.length; i < columns; i++) {
         const blank = elem("div", "bar rest");
         blank.setAttribute("aria-hidden", "true");
@@ -860,7 +918,8 @@ const ChordSheet = (() => {
   function layout(force = false) {
     const width = ui.stage.clientWidth, height = ui.stage.clientHeight;
     const appStyle = getComputedStyle(ui.app);
-    const headerSpace = parseFloat(appStyle.getPropertyValue("--header-height")) + parseFloat(appStyle.rowGap);
+    const headerSpace = parseFloat(appStyle.getPropertyValue("--header-height")) -
+      parseFloat(appStyle.getPropertyValue("--close-size"));
     const fullHeight = height + (ui.top.hidden ? 0 : headerSpace);
     const portrait = window.matchMedia("(orientation: portrait)").matches;
     const key = [width, fullHeight, portrait, view, chordColumns].join(":");
@@ -871,7 +930,7 @@ const ChordSheet = (() => {
       pages = chordLayout?.pages || [];
       page = Math.max(0, pages.findIndex(entry => pageLines(entry).some(line => line.number === chordAnchor)));
     } else {
-      pages = PianoTab.paginate(bars, width, fullHeight - headerSpace, options.columns, portrait, fullHeight);
+      pages = PianoTab.paginate(bars, width, fullHeight - headerSpace, portrait, fullHeight);
       page = Math.max(0, pages.findIndex(entry => pageBars(entry).some(bar => bar.number === anchor)));
     }
     render();
@@ -906,8 +965,7 @@ const ChordSheet = (() => {
         setMessage();
         selectView("chords");
       } else {
-        load(PianoTab.parseMidi(bytes), file.name.replace(/\.midi?$/i, "").replace(/_/g, " ").trim() || "Untitled MIDI",
-          { columns: options?.columns || 0 });
+        load(PianoTab.parseMidi(bytes), file.name.replace(/\.midi?$/i, "").replace(/_/g, " ").trim() || "Untitled MIDI");
       }
       if (remember && historyEnabled) {
         onScoreImport({ filename: file.name, kind: textFile ? "chords" : "piano", bytes });
@@ -965,31 +1023,11 @@ const ChordSheet = (() => {
       event.preventDefault(); turn(event.key === "ArrowRight" ? 1 : -1);
     }
   });
-  ui.settings.addEventListener("click", () => ui["settings-dialog"].showModal());
-  for (const key of ["columns","hands","split","right","left"]) {
-    ui[key].addEventListener("change", () => {
-      const previous = options;
-      const value = ui[key].value;
-      options = { ...options, [key]: ["columns","split"].includes(key) ? Number(value) : value };
-      if (options.hands === "tracks" && options.right === options.left && options.right !== "none") {
-        options[key === "left" ? "right" : "left"] = "none";
-      }
-      try {
-        bars = PianoTab.makeBars(score, options);
-        anchor = Math.min(anchor, bars.length);
-        setMessage();
-        layout(true);
-      } catch (error) {
-        options = previous;
-        setMessage(error.message);
-      }
-      syncControls();
-    });
-  }
+  ui["saved-scores"].addEventListener("click", () => ui["saved-dialog"].showModal());
   ui.demo.addEventListener("click", () => {
     readRequest++;
-    load(PianoTab.demoScore(), "Piano Tab Demo", { columns: options.columns });
-    ui["settings-dialog"].close();
+    load(PianoTab.demoScore(), "Piano Tab Demo");
+    ui["saved-dialog"].close();
   });
   ui.location.addEventListener("click", () => {
     const chords = view === "chords";
@@ -1010,7 +1048,7 @@ const ChordSheet = (() => {
   });
   ui.save.addEventListener("click", () => {
     const chord = chordSheet ? { source: chordSheet.source, fileName: chordSheet.fileName } : null;
-    const data = JSON.stringify({ score, name, options, anchor, chord, chordColumns, chordAnchor, view, playbackPercent })
+    const data = JSON.stringify({ score, name, anchor, chord, chordColumns, chordAnchor, view, playbackPercent })
       .replace(/</g, "\\u003c");
     const copy = document.documentElement.cloneNode(true);
     for (const id of ["score","announcement","message","location"]) copy.querySelector("#" + id).textContent = "";
@@ -1018,8 +1056,15 @@ const ChordSheet = (() => {
     copy.querySelector("#transport").hidden = true;
     copy.querySelector("#audio-name").textContent = "";
     copy.querySelector("#piano-history-script")?.remove();
-    copy.querySelector("#saved-scores").hidden = true;
-    copy.querySelector("#saved-dialog")?.remove();
+    copy.querySelector("#close-app").href = "https://alexadc.github.io/index.html";
+    copy.querySelector("#saved-scores").textContent = "Score tools";
+    copy.querySelector("#saved-title").textContent = "Score tools";
+    copy.querySelector("#saved-status").hidden = true;
+    copy.querySelector("#saved-status").textContent = "";
+    copy.querySelector("#saved-list").replaceChildren();
+    copy.querySelector("#sync-device-scores").hidden = true;
+    copy.querySelector("#score-sign-in").hidden = true;
+    copy.querySelector("#score-auth")?.remove();
     for (const node of copy.querySelectorAll("dialog")) node.removeAttribute("open");
     copy.querySelector("#embedded-score").textContent = data;
     const file = new Blob(["<!doctype html>\n" + copy.outerHTML], { type: "text/html;charset=utf-8" });
@@ -1038,7 +1083,7 @@ const ChordSheet = (() => {
     chordColumns = embedded.chordColumns === 2 ? 2 : 3;
     chordAnchor = embedded.chordAnchor || 1;
     updateSpeed(embedded.playbackPercent);
-    load(embedded.score, embedded.name, embedded.options, embedded.anchor);
+    load(embedded.score, embedded.name, embedded.anchor);
     if (embedded.view === "chords") selectView("chords");
   } else {
     load(PianoTab.demoScore(), "Piano Tab Demo");

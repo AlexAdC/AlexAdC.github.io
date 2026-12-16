@@ -1,5 +1,5 @@
 import { equalNotes, mergeNotes } from "./notes-merge.mjs";
-import { cloudConfig } from "./quick-notes-cloud-config.mjs";
+import { cloudConfig, pianoSignInReturnKey } from "./quick-notes-cloud-config.mjs";
 
 const panel = document.querySelector("#note-sync");
 const form = document.querySelector("#note-sign-in");
@@ -7,6 +7,17 @@ const signOut = document.querySelector("#note-sign-out");
 const syncNow = document.querySelector("#note-sync-now");
 const message = document.querySelector("#note-sync-status");
 const local = window.alexOsNotes;
+const isEmailCallback = new URLSearchParams(location.search).has("code");
+
+function takePianoReturn() {
+  try {
+    const expires = Number(localStorage.getItem(pianoSignInReturnKey));
+    localStorage.removeItem(pianoSignInReturnKey);
+    return expires > Date.now();
+  } catch {
+    return false;
+  }
+}
 
 if (cloudConfig && local) {
   panel.hidden = false;
@@ -133,6 +144,7 @@ async function start() {
     const submit = form.querySelector("button");
     submit.disabled = true;
     try {
+      takePianoReturn();
       const { error } = await client.auth.signInWithOtp({
         email,
         options: { emailRedirectTo: new URL("./index.html", window.location.href).href },
@@ -174,5 +186,11 @@ async function start() {
     if (account && event.key === "alex-os.quick-notes.auth") schedule(0);
   });
   setInterval(() => { if (!document.hidden) sync(); }, 20000);
-  client.auth.onAuthStateChange((_event, session) => activate(session?.user));
+  client.auth.onAuthStateChange((event, session) => {
+    if (isEmailCallback && event === "SIGNED_IN" && session?.user && takePianoReturn()) {
+      location.replace(new URL("../projects/music/piano-tab-reader.html", location.href));
+      return;
+    }
+    activate(session?.user);
+  });
 }

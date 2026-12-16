@@ -1,4 +1,4 @@
-import { cloudConfig } from "./quick-notes-cloud-config.mjs";
+import { cloudConfig, pianoSignInReturnKey } from "./quick-notes-cloud-config.mjs";
 
 const reader = window.pianoScoreReader;
 const button = document.querySelector("#saved-scores");
@@ -6,6 +6,10 @@ const dialog = document.querySelector("#saved-dialog");
 const list = document.querySelector("#saved-list");
 const status = document.querySelector("#saved-status");
 const signIn = document.querySelector("#score-sign-in");
+const authDialog = document.querySelector("#score-auth");
+const authForm = document.querySelector("#score-auth-form");
+const authStatus = document.querySelector("#score-auth-status");
+const sendLink = document.querySelector("#score-send-link");
 const syncDevice = document.querySelector("#sync-device-scores");
 const table = "alex_os_piano_scores";
 const device = "device";
@@ -13,7 +17,7 @@ const fallback = new Map();
 const database = openDatabase().catch(() => null);
 let client;
 let owner = device;
-let cloudStatus = "Connecting to Alex OS.";
+let cloudStatus = "Connecting to Alex OS…";
 let current = [];
 let refreshNumber = 0;
 let refreshing = Promise.resolve();
@@ -108,7 +112,6 @@ async function upload(record) {
 function render(records, message) {
   current = records.sort((a, b) => b.saved_at.localeCompare(a.saved_at));
   status.textContent = current.length ? message : "No saved scores. " + message;
-  signIn.hidden = owner !== device;
   syncDevice.hidden = owner === device || !current.some(record => record.owner === device);
   if (!dialog.open) return;
   const focus = document.activeElement?.dataset.score;
@@ -139,7 +142,7 @@ function refresh() {
     if (scope !== device && scope === owner) {
       const local = await localScores(scope);
       for (const record of local) records.set(record.score_id, record);
-      if (request === refreshNumber && scope === owner) render([...records.values()], "Checking Alex OS.");
+      if (request === refreshNumber && scope === owner) render([...records.values()], "Checking Alex OS…");
       try {
         for (const record of local.filter(entry => entry.pending)) {
           if (scope !== owner) return;
@@ -196,12 +199,40 @@ async function remember({ filename, kind, bytes }) {
   }
 }
 
-button.hidden = false;
 button.addEventListener("click", () => {
   list.replaceChildren();
-  status.textContent = "Loading saved scores.";
-  dialog.showModal();
+  status.hidden = false;
+  status.textContent = "Loading saved scores…";
   refresh();
+});
+signIn.hidden = false;
+signIn.addEventListener("click", () => authDialog.showModal());
+authForm.addEventListener("submit", async event => {
+  if (event.submitter?.formMethod === "dialog") return;
+  event.preventDefault();
+  if (!client) {
+    authStatus.textContent = "Alex OS sign-in is unavailable. Try again when online.";
+    return;
+  }
+  const email = new FormData(authForm).get("email").trim();
+  sendLink.disabled = true;
+  const expires = String(Date.now() + 60 * 60 * 1000);
+  try {
+    localStorage.setItem(pianoSignInReturnKey, expires);
+    const { error } = await client.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: new URL("../../quick-notes/index.html", location.href).href },
+    });
+    if (error) throw error;
+    authStatus.textContent = "Open the email link in this browser to return to the reader.";
+  } catch {
+    try {
+      if (localStorage.getItem(pianoSignInReturnKey) === expires) localStorage.removeItem(pianoSignInReturnKey);
+    } catch { /* Browser storage is unavailable. */ }
+    authStatus.textContent = "Could not send a sign-in link. Check your email address and connection.";
+  } finally {
+    sendLink.disabled = false;
+  }
 });
 syncDevice.addEventListener("click", async () => {
   const scope = owner;
@@ -237,6 +268,8 @@ async function startCloud() {
       list.replaceChildren();
     }
     owner = next;
+    signIn.hidden = owner !== device;
+    if (owner !== device && authDialog.open) authDialog.close();
     cloudStatus = "Scores are saved on this device.";
     setTimeout(refresh, 0);
   });
