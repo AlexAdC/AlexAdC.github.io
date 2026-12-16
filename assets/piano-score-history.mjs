@@ -191,6 +191,11 @@ function mp3For(song) {
     transaction(["audio"], "readonly", tx => tx.objectStore("audio").get(audioKey(song))).catch(() => undefined);
 }
 
+async function savedAudioKeys() {
+  const keys = await transaction(["audio"], "readonly", tx => tx.objectStore("audio").getAllKeys()).catch(() => []);
+  return new Set(keys.map(key => key.join(":")));
+}
+
 const editFileKey = row => [...entryKey(row), row.score_id];
 const editKey = row => [...editFileKey(row), row.field];
 
@@ -346,7 +351,7 @@ function groupSongs(records) {
     .sort((a, b) => b.saved_at.localeCompare(a.saved_at));
 }
 
-function render(records, message, syncing) {
+function render(records, audioKeys, message, syncing) {
   current = groupSongs(records.filter(record => !isDeleted(record)));
   if (active && isDeleted(active)) clearLoadedSong();
   const saved = current.filter(isSavedSong);
@@ -357,12 +362,30 @@ function render(records, message, syncing) {
   if (chooser.open) populateChooser();
   if (!dialog.open) return;
   const focus = document.activeElement?.dataset.song;
+  const scroll = list.scrollTop;
   list.replaceChildren(...saved.map(song => {
     const item = document.createElement("li");
     const open = document.createElement("button");
     open.type = "button";
+    open.className = "saved-song";
     open.dataset.song = songKey(song);
-    open.textContent = song.title;
+    const title = document.createElement("span");
+    title.className = "saved-song-title";
+    title.textContent = song.title;
+    const tags = document.createElement("span");
+    tags.className = "song-tags";
+    for (const [label, available] of [
+      ["Piano tab", song.files.piano],
+      ["Chord sheet", song.files.chords],
+      ["MP3", audioKeys.has(songKey(song)) || audioFallback.has(songKey(song))],
+    ]) {
+      if (!available) continue;
+      const tag = document.createElement("span");
+      tag.className = "song-tag";
+      tag.textContent = label;
+      tags.append(tag);
+    }
+    open.append(title, tags);
     open.addEventListener("click", () => reopen(song, open));
     const remove = document.createElement("button");
     remove.type = "button";
@@ -373,7 +396,8 @@ function render(records, message, syncing) {
     item.append(open, remove);
     return item;
   }));
-  if (focus) list.querySelector('[data-song="' + CSS.escape(focus) + '"]')?.focus();
+  list.scrollTop = scroll;
+  if (focus) list.querySelector('[data-song="' + CSS.escape(focus) + '"]')?.focus({ preventScroll: true });
 }
 
 function isSavedSong(song) {
@@ -387,9 +411,9 @@ function refresh() {
   const perform = async () => {
     if (request !== refreshNumber) return;
     await Promise.all([loadLocalDeletions(device), scope !== device && loadLocalDeletions(scope)]);
-    const guest = await cachedRecords(device);
+    const [guest, audioKeys] = await Promise.all([cachedRecords(device), savedAudioKeys()]);
     const publish = (records, message, syncing = false) => {
-      if (request === refreshNumber && scope === owner) render([...guest, ...records], message, syncing);
+      if (request === refreshNumber && scope === owner) render([...guest, ...records], audioKeys, message, syncing);
     };
     if (scope === device) {
       publish([], cloudStatus);
