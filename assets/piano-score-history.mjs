@@ -197,12 +197,13 @@ function groupSongs(records) {
 
 function render(records, message, audioKeys) {
   current = groupSongs(records);
-  status.textContent = current.length ? message : "No saved songs. " + message;
-  syncDevice.hidden = owner === device || !current.some(song => song.owner === device);
+  const saved = current.filter(isSavedSong);
+  status.textContent = saved.length ? message : "No saved songs. " + message;
+  syncDevice.hidden = owner === device || !saved.some(song => song.owner === device);
   if (chooser.open) populateChooser();
   if (!dialog.open) return;
   const focus = document.activeElement?.dataset.song;
-  list.replaceChildren(...current.map(song => {
+  list.replaceChildren(...saved.map(song => {
     const item = document.createElement("li");
     const open = document.createElement("button");
     open.type = "button";
@@ -218,6 +219,11 @@ function render(records, message, audioKeys) {
     return item;
   }));
   if (focus) list.querySelector('[data-song="' + CSS.escape(focus) + '"]')?.focus();
+}
+
+function isSavedSong(song) {
+  // Migrated standalone scores reused their file ID as their song ID.
+  return Object.values(song.files).some(record => record.score_id !== song.song_id);
 }
 
 function refresh() {
@@ -403,7 +409,7 @@ get("saved-scores").addEventListener("click", () => {
 
 syncDevice.addEventListener("click", async () => {
   const scope = owner;
-  const songs = current.filter(song => song.owner === device);
+  const songs = current.filter(song => song.owner === device && isSavedSong(song));
   syncDevice.disabled = true;
   try {
     for (const song of songs) {
@@ -435,11 +441,6 @@ reader.connect({
     if (!await saveMp3(song, file) && active === song) {
       reader.setMessage("The MP3 could not be saved on this device. It is still available for this session.");
     }
-  },
-  reset() {
-    openNumber++;
-    active = undefined;
-    unattachedAudio = undefined;
   },
 });
 window.addEventListener("online", refresh);
