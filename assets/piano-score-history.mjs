@@ -13,7 +13,7 @@ const fallback = new Map();
 const database = openDatabase().catch(() => null);
 let client;
 let owner = device;
-let cloudStatus = "Connecting to Alex OS…";
+let cloudStatus = "Connecting to Alex OS.";
 let current = [];
 let refreshNumber = 0;
 let refreshing = Promise.resolve();
@@ -139,7 +139,7 @@ function refresh() {
     if (scope !== device && scope === owner) {
       const local = await localScores(scope);
       for (const record of local) records.set(record.score_id, record);
-      if (request === refreshNumber) render([...records.values()], "Checking Alex OS…");
+      if (request === refreshNumber && scope === owner) render([...records.values()], "Checking Alex OS.");
       try {
         for (const record of local.filter(entry => entry.pending)) {
           if (scope !== owner) return;
@@ -151,7 +151,7 @@ function refresh() {
         message = "Sync is unavailable. Scores on this device are still available.";
       }
     }
-    if (request === refreshNumber) render([...records.values()], message);
+    if (request === refreshNumber && scope === owner) render([...records.values()], message);
   };
   refreshing = refreshing.then(perform, perform);
   return refreshing;
@@ -199,7 +199,7 @@ async function remember({ filename, kind, bytes }) {
 button.hidden = false;
 button.addEventListener("click", () => {
   list.replaceChildren();
-  status.textContent = "Loading saved scores…";
+  status.textContent = "Loading saved scores.";
   dialog.showModal();
   refresh();
 });
