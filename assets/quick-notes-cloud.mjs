@@ -1,34 +1,19 @@
 import { equalNotes, mergeNotes } from "./notes-merge.mjs";
-import { cloudConfig, pianoSignInReturnKey } from "./quick-notes-cloud-config.mjs";
+import { authStorageKey, connectAlexOs } from "./quick-notes-cloud-config.mjs";
 
 const panel = document.querySelector("#note-sync");
-const form = document.querySelector("#note-sign-in");
-const signOut = document.querySelector("#note-sign-out");
 const syncNow = document.querySelector("#note-sync-now");
 const message = document.querySelector("#note-sync-status");
 const local = window.alexOsNotes;
 const isEmailCallback = new URLSearchParams(location.search).has("code");
 
-function takePianoReturn() {
-  try {
-    const expires = Number(localStorage.getItem(pianoSignInReturnKey));
-    localStorage.removeItem(pianoSignInReturnKey);
-    return expires > Date.now();
-  } catch {
-    return false;
-  }
-}
-
-if (cloudConfig && local) {
+if (local) {
   panel.hidden = false;
   start().catch(() => { message.textContent = "Could not connect. Your browser can still save notes."; });
 }
 
 async function start() {
-  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm");
-  const client = createClient(cloudConfig.url, cloudConfig.key, {
-    auth: { flowType: "pkce", storageKey: "alex-os.quick-notes.auth" },
-  });
+  const client = await connectAlexOs();
   let account = null;
   let base = new Map();
   let timer;
@@ -49,15 +34,18 @@ async function start() {
 
   function activate(user) {
     if ((user?.id ?? null) === account) return;
+    if (account) {
+      const notes = local.snapshot();
+      if (equalNotes(base, notes)) local.clearCache(account);
+      else local.writeCache(account, { base: [...base], notes: [...notes] });
+    }
     account = user?.id ?? null;
     imported = new Map();
     conflictCount = 0;
-    form.hidden = Boolean(account);
-    signOut.hidden = !account;
     syncNow.hidden = !account;
     if (!account) {
       local.useBrowserNotes();
-      message.textContent = "Sign in to sync notes with your other devices.";
+      message.textContent = "Sign in from Alex OS home to sync notes across devices.";
       return;
     }
     const cached = local.readCache(account);
@@ -138,57 +126,16 @@ async function start() {
     schedule(0);
   });
 
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    const email = new FormData(form).get("email").trim();
-    const submit = form.querySelector("button");
-    submit.disabled = true;
-    try {
-      takePianoReturn();
-      const { error } = await client.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: new URL("./index.html", window.location.href).href },
-      });
-      message.textContent = error
-        ? "Could not send a sign-in link. Check your email address and try again."
-        : "Open the email link in this browser to sign in.";
-    } catch {
-      message.textContent = "Could not send a sign-in link. Try again when online.";
-    } finally {
-      submit.disabled = false;
-    }
-  });
-
-  signOut.addEventListener("click", async () => {
-    signOut.disabled = true;
-    try {
-      await sync();
-      if (!equalNotes(base, local.snapshot())) {
-        message.textContent = "Some edits are still waiting to sync. Reconnect before signing out.";
-        return;
-      }
-      const owner = account;
-      const { error } = await client.auth.signOut({ scope: "local" });
-      if (error) throw error;
-      if (owner) local.clearCache(owner);
-      activate(null);
-    } catch {
-      message.textContent = "Could not sign out. Try again.";
-    } finally {
-      signOut.disabled = false;
-    }
-  });
-
   syncNow.addEventListener("click", sync);
   window.addEventListener("online", sync);
   window.addEventListener("focus", sync);
   window.addEventListener("storage", event => {
-    if (account && event.key === "alex-os.quick-notes.auth") schedule(0);
+    if (account && event.key === authStorageKey) schedule(0);
   });
   setInterval(() => { if (!document.hidden) sync(); }, 20000);
   client.auth.onAuthStateChange((event, session) => {
-    if (isEmailCallback && event === "SIGNED_IN" && session?.user && takePianoReturn()) {
-      location.replace(new URL("../projects/music/piano-tab-reader.html", location.href));
+    if (isEmailCallback && event === "SIGNED_IN" && session?.user) {
+      location.replace(new URL("../index.html", location.href));
       return;
     }
     activate(session?.user);

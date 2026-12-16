@@ -1,15 +1,10 @@
-import { cloudConfig, pianoSignInReturnKey } from "./quick-notes-cloud-config.mjs";
+import { connectAlexOs } from "./quick-notes-cloud-config.mjs";
 
 const reader = window.pianoScoreReader;
 const button = document.querySelector("#saved-scores");
 const dialog = document.querySelector("#saved-dialog");
 const list = document.querySelector("#saved-list");
 const status = document.querySelector("#saved-status");
-const signIn = document.querySelector("#score-sign-in");
-const authDialog = document.querySelector("#score-auth");
-const authForm = document.querySelector("#score-auth-form");
-const authStatus = document.querySelector("#score-auth-status");
-const sendLink = document.querySelector("#score-send-link");
 const syncDevice = document.querySelector("#sync-device-scores");
 const table = "alex_os_piano_scores";
 const device = "device";
@@ -205,35 +200,6 @@ button.addEventListener("click", () => {
   status.textContent = "Loading saved scores…";
   refresh();
 });
-signIn.hidden = false;
-signIn.addEventListener("click", () => authDialog.showModal());
-authForm.addEventListener("submit", async event => {
-  if (event.submitter?.formMethod === "dialog") return;
-  event.preventDefault();
-  if (!client) {
-    authStatus.textContent = "Alex OS sign-in is unavailable. Try again when online.";
-    return;
-  }
-  const email = new FormData(authForm).get("email").trim();
-  sendLink.disabled = true;
-  const expires = String(Date.now() + 60 * 60 * 1000);
-  try {
-    localStorage.setItem(pianoSignInReturnKey, expires);
-    const { error } = await client.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: new URL("../../quick-notes/index.html", location.href).href },
-    });
-    if (error) throw error;
-    authStatus.textContent = "Open the email link in this browser to return to the reader.";
-  } catch {
-    try {
-      if (localStorage.getItem(pianoSignInReturnKey) === expires) localStorage.removeItem(pianoSignInReturnKey);
-    } catch { /* Browser storage is unavailable. */ }
-    authStatus.textContent = "Could not send a sign-in link. Check your email address and connection.";
-  } finally {
-    sendLink.disabled = false;
-  }
-});
 syncDevice.addEventListener("click", async () => {
   const scope = owner;
   const copies = current.filter(record => record.owner === device);
@@ -257,10 +223,7 @@ window.addEventListener("online", refresh);
 window.addEventListener("focus", () => { if (dialog.open) refresh(); });
 
 async function startCloud() {
-  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm");
-  client = createClient(cloudConfig.url, cloudConfig.key, {
-    auth: { flowType: "pkce", storageKey: "alex-os.quick-notes.auth" },
-  });
+  client = await connectAlexOs();
   client.auth.onAuthStateChange((_event, session) => {
     const next = session?.user?.id ?? device;
     if (next !== owner) {
@@ -268,9 +231,7 @@ async function startCloud() {
       list.replaceChildren();
     }
     owner = next;
-    signIn.hidden = owner !== device;
-    if (owner !== device && authDialog.open) authDialog.close();
-    cloudStatus = "Scores are saved on this device.";
+    cloudStatus = next === device ? "Sign in from Alex OS home to sync scores across devices." : "Connecting to Alex OS…";
     setTimeout(refresh, 0);
   });
 }

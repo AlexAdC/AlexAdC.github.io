@@ -111,6 +111,22 @@ html { scroll-padding-top: 85px; }
 
 .button.primary:hover { background: #3a503f; }
 .button:disabled { opacity: .48; cursor: default; }
+.workspace-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding-block: 6px; }
+.workspace-actions .button { padding-inline: 9px; white-space: nowrap; }
+.account-dialog {
+  width: min(91vw, 400px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 20px;
+}
+.account-dialog::backdrop { background: #23282070; }
+.account-dialog h2 { margin-bottom: 12px; }
+.account-dialog form, .account-dialog label { display: grid; gap: 8px; }
+.account-dialog input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.account-dialog p { margin-block: 8px; overflow-wrap: anywhere; }
+.account-dialog .account-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
 .page { padding-block: 34px 46px; }
 .home-heading {
   display: flex;

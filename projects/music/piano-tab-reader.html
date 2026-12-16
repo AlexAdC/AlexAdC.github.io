@@ -30,7 +30,7 @@
   .app {
     --header-height: 44px;
     --close-size: 36px;
-    --inset-top: max(10px, env(safe-area-inset-top));
+    --inset-top: calc(20px + max(10px, env(safe-area-inset-top)));
     --inset-right: max(16px, env(safe-area-inset-right));
     --inset-left: max(16px, env(safe-area-inset-left));
     position: relative;
@@ -122,18 +122,21 @@
   .empty-view { margin: 0; padding: 20px; color: var(--muted); background: white;
     border: 1px solid var(--edge); border-radius: 12px; }
   .transport { flex: none; display: grid; align-items: center;
-    grid-template-columns: auto minmax(110px, 1fr) minmax(128px, .34fr); gap: 12px;
+    grid-template-columns: auto minmax(90px, 1fr) minmax(200px, .42fr); gap: 12px;
     border: 1px solid var(--edge); border-radius: 12px; background: var(--paper); padding: 4px 8px; }
   .transport audio { display: none; }
   .transport button { min-height: 36px; min-width: 66px; padding: 5px 10px; }
+  .transport button:disabled { opacity: .48; cursor: default; }
+  .audio-buttons { display: flex; gap: 6px; white-space: nowrap; }
   .transport input[type="range"] { width: 100%; min-width: 0; height: 24px; margin: 0; accent-color: var(--blue); cursor: pointer; }
   .audio-position, .audio-speed { min-width: 0; display: grid; grid-template-columns: 1fr auto;
     gap: 0 5px; align-items: center; color: var(--muted); font-size: .75rem; }
-  .audio-speed { grid-template-columns: 1fr auto auto; }
+  .audio-speed { grid-template-columns: 1fr auto auto auto; }
   .audio-speed button { min-height: 26px; min-width: 0; padding: 2px 6px; font-size: inherit; }
   .audio-position input, .audio-speed input { grid-column: 1 / -1; }
   .audio-file-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .audio-time, .speed-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .audio-time, .speed-value, .estimated-bpm { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .estimated-bpm { color: var(--blue); }
   .rest { background: #f7f9fc; min-height: calc(26px + var(--rh) + var(--lh)); }
   .nav { flex: none; display: flex; justify-content: center; }
   .location { border: 0; min-height: 28px; max-width: 100%; background: transparent; padding: 3px 8px;
@@ -167,26 +170,21 @@
     .view-toggle button { padding-inline: 8px; }
   }
   @media (max-width: 650px) {
+    .transport { gap: 6px; grid-template-columns: auto minmax(0, 1fr); }
+    .audio-speed { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
     .app { --header-height: 114px; --inset-left: max(10px, env(safe-area-inset-left)); --inset-right: max(10px, env(safe-area-inset-right)); }
     .top { grid-template-rows: 32px 76px; }
     .toolbar { display: grid; grid-template-rows: 36px 36px; gap: 4px; justify-items: end; }
-    .transport { gap: 6px; grid-template-columns: auto minmax(75px, 1fr) minmax(116px, .6fr); }
   }
   @media (max-width: 355px) {
-    .app { --header-height: 154px; }
-    .top { grid-template-rows: 32px 116px; }
-    .toolbar { grid-template-rows: 36px 76px; }
-    .actions { display: grid; grid-template-columns: repeat(2, max-content); gap: 4px; }
     .view-toggle button { font-size: .75rem; padding-inline: 5px; }
     .columns { font-size: .75rem; gap: 4px; }
     .columns select { padding-inline: 3px; }
   }
-  @media (max-width: 380px) {
-    .transport { grid-template-columns: auto minmax(0, 1fr); }
-    .audio-speed { grid-column: 1 / -1; }
-  }
   @media (max-height: 530px) and (orientation: landscape) {
-    .app { gap: 7px; --inset-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+    .app { gap: 7px; --inset-top: calc(20px + max(6px, env(safe-area-inset-top))); padding-bottom: max(5px, env(safe-area-inset-bottom)); }
   }
 </style>
 </head>
@@ -207,25 +205,27 @@
       </div>
       <div class="actions">
         <input type="file" id="file" accept=".mid,.midi,.txt,.tab,audio/midi,audio/x-midi,application/x-midi,text/plain" hidden>
-        <input type="file" id="mp3" accept=".mp3,audio/mpeg" hidden>
         <button id="open" class="primary" type="button" aria-description="Open a MIDI, TXT, or TAB file">Open score</button>
         <button id="saved-scores" type="button">Saved</button>
-        <button id="open-mp3" type="button">Open MP3</button>
-        <button id="score-sign-in" type="button" hidden>Sign in</button>
       </div>
     </div>
   </header>
   <div class="close-space" aria-hidden="true"></div>
-  <section id="transport" class="transport" aria-label="MP3 playback" hidden>
+  <section id="transport" class="transport" aria-label="MP3 playback">
     <audio id="audio" preload="metadata"></audio>
-    <button id="play" class="primary" type="button">Play</button>
+    <input type="file" id="mp3" accept=".mp3,audio/mpeg" hidden>
+    <div class="audio-buttons">
+      <button id="open-mp3" type="button">Open MP3</button>
+      <button id="play" class="primary" type="button" disabled>Play</button>
+    </div>
     <div class="audio-position">
-      <span class="audio-file-name" id="audio-name"></span>
+      <span class="audio-file-name" id="audio-name">No MP3 loaded</span>
       <span class="audio-time" id="audio-time">0:00 / 0:00</span>
       <input id="seek" type="range" min="0" max="0" value="0" step="0.1" aria-label="Playback position" disabled>
     </div>
     <div class="audio-speed">
       <label for="speed">Speed</label><output id="speed-value" class="speed-value" for="speed">100%</output>
+      <output id="estimated-bpm" class="estimated-bpm" for="speed" aria-label="Estimated BPM" title="Estimated from the loaded MIDI tempo and playback speed">— BPM</output>
       <button id="reset-speed" type="button" aria-label="Reset playback speed to 100%">Reset</button>
       <input id="speed" type="range" min="50" max="200" value="100" step="5" aria-label="Playback speed">
     </div>
@@ -250,17 +250,6 @@
     <button id="demo" type="button">Load demo</button>
     <form method="dialog"><button type="submit">Close</button></form>
   </div>
-</dialog>
-<dialog id="score-auth" aria-labelledby="score-auth-title">
-  <h2 id="score-auth-title">Sign in to Alex OS</h2>
-  <form id="score-auth-form">
-    <label>Email <input aria-describedby="score-auth-status" type="email" name="email" autocomplete="email" required></label>
-    <p class="dialog-note" id="score-auth-status" role="status"></p>
-    <div class="dialog-actions">
-      <button type="submit" formmethod="dialog" formnovalidate>Close</button>
-      <button class="primary" id="score-send-link" type="submit">Send sign-in link</button>
-    </div>
-  </form>
 </dialog>
 <dialog id="jump-dialog" aria-labelledby="jump-title">
   <form id="jump-form">
@@ -352,7 +341,7 @@ const PianoTab = (() => {
           }
           if (meta === 0x51 && data.length === 3) {
             const microseconds = data[0] * 65536 + data[1] * 256 + data[2];
-            if (microseconds) tempos.push({ tick, bpm: Math.round(60000000 / microseconds) });
+            if (microseconds) tempos.push({ tick, bpm: 60000000 / microseconds });
           }
           if (meta === 0x2f) break;
         } else if (status === 240 || status === 247) {
@@ -570,10 +559,22 @@ const PianoTab = (() => {
       }
       for (const offset of [0,720,960,1680]) left.push({ tick: start + offset, end: start + offset + 200, pitch: bass });
     }
-    return { division, parts: [{id:"0",name:"Right-hand piano",piano:true,notes:right},
+    return { division, demo:true, parts: [{id:"0",name:"Right-hand piano",piano:true,notes:right},
       {id:"1",name:"Left-hand piano",piano:true,notes:left}], meters: [], tempos: [{ tick:0,bpm:84 }] };
   }
-  return { parseMidi, makeBars, paginate, pitchName, demoScore };
+  function tempoTimeline({ division, tempos }) {
+    const timeline = [{ time: 0, bpm: 120 }];
+    let tick = 0;
+    for (const tempo of tempos) {
+      const last = timeline.at(-1);
+      const time = last.time + (tempo.tick - tick) / division * 60 / last.bpm;
+      if (time === last.time) last.bpm = tempo.bpm;
+      else timeline.push({ time, bpm: tempo.bpm });
+      tick = tempo.tick;
+    }
+    return timeline;
+  }
+  return { parseMidi, makeBars, paginate, pitchName, demoScore, tempoTimeline };
 })();
 
 const ChordSheet = (() => {
@@ -695,7 +696,7 @@ const ChordSheet = (() => {
   const { pitchName } = PianoTab;
   let score, name, bars, pages = [], page = 0, anchor = 1, size = "";
   let view = "piano", chordSheet, chordColumns = 3, chordAnchor = 1, chordLayout;
-  let audioUrl, playbackPercent = 100;
+  let audioUrl, playbackPercent = 100, tempos = [];
   let readRequest = 0, pointer = null;
   const historyEnabled = Boolean(get("piano-history-script"));
   const queuedImports = [];
@@ -722,6 +723,8 @@ const ChordSheet = (() => {
   function load(data, displayName, start = 1) {
     const nextBars = PianoTab.makeBars(data);
     score = data; name = displayName; bars = nextBars; anchor = start;
+    tempos = data.demo ? [] : PianoTab.tempoTimeline(data);
+    updateEstimatedBpm();
     setMessage();
     selectView("piano");
   }
@@ -751,7 +754,21 @@ const ChordSheet = (() => {
     seek.value = String(time);
     seek.setAttribute("aria-valuetext", timestamp(time) + " of " + timestamp(duration));
     ui["audio-time"].textContent = timestamp(time) + " / " + timestamp(duration);
+    ui.play.disabled = !duration;
     ui.play.textContent = audio.paused ? "Play" : "Pause";
+    updateEstimatedBpm();
+  }
+  function updateEstimatedBpm() {
+    const mediaTime = ui.audio.currentTime;
+    let low = 0, high = tempos.length;
+    while (low + 1 < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (tempos[middle].time <= mediaTime) low = middle;
+      else high = middle;
+    }
+    const tempo = tempos[low];
+    const display = tempo ? "≈" + Math.round(tempo.bpm * playbackPercent / 10) / 10 + " BPM" : "— BPM";
+    if (ui["estimated-bpm"].value !== display) ui["estimated-bpm"].value = display;
   }
   function updateSpeed(percent) {
     playbackPercent = Math.min(200, Math.max(50, Number(percent) || 100));
@@ -760,6 +777,7 @@ const ChordSheet = (() => {
     ui.speed.setAttribute("aria-valuetext", playbackPercent + "%");
     ui.audio.defaultPlaybackRate = playbackPercent / 100;
     ui.audio.playbackRate = playbackPercent / 100;
+    updateEstimatedBpm();
   }
   function openAudio(file) {
     if (!file) return;
@@ -772,7 +790,6 @@ const ChordSheet = (() => {
     else if ("webkitPreservesPitch" in ui.audio) ui.audio.webkitPreservesPitch = true;
     ui["audio-name"].textContent = file.name.replace(/\.mp3$/i, "");
     ui["audio-name"].title = file.name;
-    ui.transport.hidden = false;
     setMessage();
     ui.audio.load();
     updateAudioPosition();
@@ -784,9 +801,10 @@ const ChordSheet = (() => {
     ui.audio.addEventListener(event, updateAudioPosition);
   }
   ui.audio.addEventListener("error", () => {
-    if (audioUrl) setMessage("This MP3 could not be decoded. Open a different MP3 from the first page.");
+    if (audioUrl) setMessage("This MP3 could not be decoded. Open a different MP3.");
   });
   ui.play.addEventListener("click", async () => {
+    if (ui.play.disabled) return;
     if (!ui.audio.paused) { ui.audio.pause(); return; }
     try { await ui.audio.play(); }
     catch (error) {
@@ -912,7 +930,7 @@ const ChordSheet = (() => {
     ui.score.replaceChildren(fragment);
     ui.stage.scrollTop = 0;
     const rangeText = first === last ? "Bar " + first.number : "Bars " + first.number + "–" + last.number;
-    renderLocation(rangeText, first.numerator + "/" + first.denominator + " · " + first.bpm + " BPM",
+    renderLocation(rangeText, first.numerator + "/" + first.denominator + " · " + Math.round(first.bpm) + " BPM",
       listed.some(bar => bar.approximate));
   }
   function layout(force = false) {
@@ -1053,8 +1071,8 @@ const ChordSheet = (() => {
     const copy = document.documentElement.cloneNode(true);
     for (const id of ["score","announcement","message","location"]) copy.querySelector("#" + id).textContent = "";
     copy.querySelector("#audio").removeAttribute("src");
-    copy.querySelector("#transport").hidden = true;
-    copy.querySelector("#audio-name").textContent = "";
+    copy.querySelector("#audio-name").textContent = "No MP3 loaded";
+    copy.querySelector("#audio-name").removeAttribute("title");
     copy.querySelector("#piano-history-script")?.remove();
     copy.querySelector("#close-app").href = "https://alexadc.github.io/index.html";
     copy.querySelector("#saved-scores").textContent = "Score tools";
@@ -1063,8 +1081,6 @@ const ChordSheet = (() => {
     copy.querySelector("#saved-status").textContent = "";
     copy.querySelector("#saved-list").replaceChildren();
     copy.querySelector("#sync-device-scores").hidden = true;
-    copy.querySelector("#score-sign-in").hidden = true;
-    copy.querySelector("#score-auth")?.remove();
     for (const node of copy.querySelectorAll("dialog")) node.removeAttribute("open");
     copy.querySelector("#embedded-score").textContent = data;
     const file = new Blob(["<!doctype html>\n" + copy.outerHTML], { type: "text/html;charset=utf-8" });
@@ -1088,6 +1104,7 @@ const ChordSheet = (() => {
   } else {
     load(PianoTab.demoScore(), "Piano Tab Demo");
   }
+  updateAudioPosition();
   new ResizeObserver(() => layout()).observe(ui.stage);
   window.addEventListener("resize", () => layout());
 })();

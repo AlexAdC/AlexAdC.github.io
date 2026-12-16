@@ -7,13 +7,17 @@
   <title>Alex OS</title>
   <link rel="stylesheet" href="./assets/alex-os.css">
   <script src="./assets/home.js" defer></script>
+  <script src="./assets/home-account.mjs" type="module"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <div class="wrap">
       <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">A</span>Alex OS</a>
-      <a class="button" href="./quick-notes/index.html">Quick Notes</a>
+      <div class="workspace-actions">
+        <a class="button" href="./quick-notes/index.html">Quick Notes</a>
+        <button class="button" id="workspace-account" type="button" hidden>Sign in</button>
+      </div>
     </div>
   </header>
   <main class="wrap page" id="main">
@@ -77,5 +81,18 @@
     <p class="panel empty" id="no-results" hidden>No projects match your search.</p>
     <footer class="footbar"><a href="Archive/index.html">Original archive</a></footer>
   </main>
+  <dialog class="account-dialog" id="workspace-account-dialog" aria-labelledby="workspace-account-title">
+    <h2 id="workspace-account-title">Sign in to Alex OS</h2>
+    <form id="workspace-sign-in">
+      <label>Email <input name="email" type="email" autocomplete="email" required></label>
+      <button class="button primary" type="submit">Email sign-in link</button>
+    </form>
+    <p id="workspace-email" hidden></p>
+    <p id="workspace-account-status" role="status"></p>
+    <form class="account-actions" method="dialog">
+      <button class="button" id="workspace-sign-out" type="button" hidden>Sign out</button>
+      <button class="button" type="submit">Close</button>
+    </form>
+  </dialog>
 </body>
 </html>
