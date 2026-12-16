@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f1f3f5">
 <title>Piano Tab Reader</title>
-<script id="piano-history-script" type="module" src="../../assets/piano-score-history.mjs?v=song-titles"></script>
+<script id="piano-history-script" type="module" src="../../assets/piano-score-history.mjs?v=score-edits"></script>
 <style>
   :root {
     font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -136,7 +136,13 @@
   .audio-time, .speed-value, .estimated-bpm { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .estimated-bpm { color: var(--blue); }
   .rest { background: #f7f9fc; min-height: calc(26px + var(--rh) + var(--lh)); }
-  .nav { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
+  .nav { flex: none; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  #edit-score { min-height: 32px; min-width: 55px; padding: 3px 8px; }
+  #edit-score[aria-pressed="true"] { color: #173c70; background: #e8f0fb; border-color: #9cacc1; }
+  [data-edit-field] { cursor: pointer; touch-action: manipulation; box-shadow: inset 0 0 0 1px #4373aa27; }
+  [data-edit-field]:hover, [data-edit-field]:focus-visible { background: #dceafb; }
+  .chord-track [data-edit-field] { align-self: stretch; display: grid; align-items: center; }
+  #edit-value { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
   .location { border: 0; min-height: 28px; min-width: 0; max-width: 100%; background: transparent; padding: 3px 8px;
     display: flex; align-items: center; justify-content: center;
     text-align: center; line-height: 1.2; gap: 7px; color: var(--muted); white-space: nowrap;
@@ -233,6 +239,7 @@
     </div>
   </section>
   <nav class="nav" aria-label="Score navigation">
+    <button id="edit-score" type="button" aria-pressed="false" hidden>Edit</button>
     <button id="location" class="location" type="button" aria-label="Go to a bar"></button>
     <p id="page-hint" class="page-hint" hidden>Tap either side or use ← →</p>
   </nav>
@@ -243,6 +250,18 @@
   <p id="gesture" class="sr-only">Tap the left half to go back or the right half to go forward. You can also swipe or use the arrow keys.</p>
   <span id="announcement" class="sr-only" aria-live="polite"></span>
 </main>
+<dialog id="edit-field-dialog" aria-labelledby="edit-field-title">
+  <form id="edit-field-form">
+    <h2 id="edit-field-title"></h2>
+    <label for="edit-value">Value</label>
+    <input id="edit-value" type="text" aria-describedby="edit-field-help" autocomplete="off" spellcheck="false">
+    <p id="edit-field-help" class="dialog-note" hidden></p>
+    <div class="dialog-actions">
+      <button id="cancel-edit" type="button">Cancel</button>
+      <button id="apply-edit" class="primary" type="submit">Save change</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="saved-dialog" aria-labelledby="saved-title">
   <div class="saved-heading">
     <h2 id="saved-title">Saved songs</h2>
@@ -540,7 +559,7 @@ const PianoTab = (() => {
     }
     return bars;
   }
-  function paginate(bars, width, height, portrait) {
+  function paginate(bars, width, height, portrait, editing) {
     const auto = width >= (portrait ? 650 : 850) ? (portrait ? 2 : 3) : width >= 580 ? 2 : 1;
     const columns = Math.min(auto, width >= 750 ? 3 : width >= 520 ? 2 : 1);
     const pages = [];
@@ -555,7 +574,7 @@ const PianoTab = (() => {
       const row = bars.slice(index, index + count);
       const rh = Math.max(40, 12 + 15 * Math.max(...row.map(bar => bar.rhDepth)));
       const lh = Math.max(28, 12 + 15 * Math.max(...row.map(bar => bar.lhDepth)));
-      const showChords = row.some(bar => bar.chords.length);
+      const showChords = editing || row.some(bar => bar.chords.length);
       const needed = 28 + rh + lh + (showChords ? 22 : 0);
       const gap = 8;
       if (systems.length && used + gap + needed > height - 2) {
@@ -615,7 +634,7 @@ const ChordSheet = (() => {
     return expanded;
   }
   const normalizeTitle = text => text.toLowerCase().replace(/[\W_]+/g, " ").trim();
-  function parse(source, fileName) {
+  function parse(source, fileName, edits = new Map()) {
     if (source.includes("\0")) throw new Error("Open a plain-text TXT or TAB file.");
     const name = fileName.replace(/\.(?:txt|tab)$/i, "").replace(/_/g, " ").trim() || "Chord sheet";
     const text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
@@ -631,7 +650,7 @@ const ChordSheet = (() => {
     let last;
     let longest = 1;
     for (const [i, line] of input.entries()) {
-      const text = expandTabs(line);
+      const text = expandTabs(edits.get("line:" + (i + 1)) ?? line);
       const kind = lineKind(text);
       const item = { number: i + 1, text, kind };
       longest = Math.max(longest, Array.from(text.trimEnd()).length);
@@ -707,9 +726,11 @@ const ChordSheet = (() => {
   let audioUrl, playbackPercent = 100, tempos = [];
   let readRequest = 0, pointer = null;
   let songHistory, queuedScore;
+  let originalBars = [], originalSheet, edits, editing = false, editedField;
+  const fields = new WeakMap();
   if (get("piano-history-script")) {
     window.pianoScoreReader = {
-      async showSong({ title, piano, chords, audio, preferred, isCurrent, keepAudio }) {
+      async showSong({ title, piano, chords, audio, preferred, isCurrent, keepAudio, savedEdits }) {
         const [pianoData, chordData] = await Promise.all([
           piano instanceof File ? parseFile(piano) : piano,
           chords instanceof File ? parseFile(chords) : chords,
@@ -718,9 +739,8 @@ const ChordSheet = (() => {
         if (!pianoData && !chordData) throw new Error("No score is available for this song.");
         songTitle = title;
         name = pianoData?.name ?? title;
-        bars = pianoData?.bars ?? [];
+        resetEditor(pianoData?.bars, chordData?.data, savedEdits);
         tempos = pianoData ? PianoTab.tempoTimeline(pianoData.data) : [];
-        chordSheet = chordData?.data;
         anchor = 1;
         chordAnchor = 1;
         if (!keepAudio) {
@@ -738,9 +758,8 @@ const ChordSheet = (() => {
         queuedScore = undefined;
         songTitle = undefined;
         name = "Piano Tab Reader";
-        bars = [];
+        resetEditor();
         tempos = [];
-        chordSheet = undefined;
         anchor = 1;
         chordAnchor = 1;
         clearAudio();
@@ -763,6 +782,139 @@ const ChordSheet = (() => {
     if (text !== undefined) node.textContent = text;
     return node;
   };
+  function resetEditor(nextBars = [], nextSheet, savedEdits) {
+    originalBars = bars = nextBars;
+    originalSheet = chordSheet = nextSheet;
+    edits = savedEdits;
+    editing = false;
+    editedField = undefined;
+    ui["edit-field-dialog"].close();
+    if (edits?.piano.size) updatePiano();
+    if (edits?.chords.size && originalSheet) updateChordSheet();
+  }
+  function notePitches(value) {
+    const pitches = new Set();
+    const semitones = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    for (const note of value.trim().split(/[\s,]+/).filter(Boolean)) {
+      const parts = /^([a-g])([#♯b♭]?)(-?\d+)$/i.exec(note);
+      if (!parts) throw new Error("Enter notes with octaves, such as C4 E♭4 G4.");
+      const [, letter, accidental, octave] = parts;
+      const offset = accidental === "#" || accidental === "♯" ? 1 : accidental ? -1 : 0;
+      const pitch = (Number(octave) + 1) * 12 + semitones[letter.toUpperCase()] + offset;
+      if (pitch < 0 || pitch > 127) throw new Error("Enter notes from C-1 to G9.");
+      pitches.add(pitch);
+    }
+    if (pitches.size > 16) throw new Error("Enter at most 16 notes in a cell.");
+    return [...pitches].sort((a, b) => a - b);
+  }
+  function updatePiano() {
+    bars = originalBars.slice();
+    const changed = new Map();
+    for (const [field, value] of edits.piano) {
+      const [type, number, slotText] = field.split(":");
+      const index = Number(number) - 1, slot = Number(slotText);
+      const original = originalBars[index];
+      if (!original || (type !== "bar" && !(slot >= 0 && slot < original.slots))) continue;
+      let bar = changed.get(index);
+      if (!bar) {
+        bar = { ...original, rh: original.rh.slice(), lh: original.lh.slice(),
+          beats: new Map(original.beats), chords: new Map(original.chords.map(chord => [chord.slot, chord.name])) };
+        changed.set(index, bar);
+      }
+      if (type === "bar") bar.caption = value;
+      else if (type === "beat") bar.beats.set(slot, value);
+      else if (type === "chord") bar.chords.set(slot, value);
+      else if (type === "rh" || type === "lh") {
+        try { bar[type][slot] = notePitches(value); } catch { continue; }
+      }
+    }
+    for (const [index, bar] of changed) {
+      const chords = [...bar.chords].filter(([, name]) => name).sort(([a], [b]) => a - b);
+      bar.chords = chords.map(([slot, name], i) => ({ slot, name, end: chords[i + 1]?.[0] ?? bar.slots }));
+      bar.rhDepth = Math.max(...bar.rh.map(notes => notes.length));
+      bar.lhDepth = Math.max(...bar.lh.map(notes => notes.length));
+      bars[index] = bar;
+    }
+  }
+  function updateChordSheet() {
+    chordSheet = ChordSheet.parse(originalSheet.source, originalSheet.fileName, edits.chords);
+  }
+  function editable(node, key, label, value, position) {
+    if (!editing) return node;
+    node.dataset.editField = key;
+    node.tabIndex = 0;
+    node.setAttribute("role", "button");
+    node.setAttribute("aria-label", label + (value ? ", " + value : ", empty"));
+    fields.set(node, { key, label, value, position });
+    return node;
+  }
+  function editField(target) {
+    const field = fields.get(target.closest("[data-edit-field]"));
+    if (!editing || !field || ui["edit-field-dialog"].open || ui["apply-edit"].disabled) return;
+    editedField = { ...field, kind: view };
+    const notes = field.key.startsWith("rh:") || field.key.startsWith("lh:");
+    const help = ui["edit-field-help"];
+    help.textContent = notes ? "Use notes with octaves, such as C4 E♭4 G4. Clear the field for a rest." : "";
+    help.hidden = !notes;
+    ui["edit-field-title"].textContent = field.label;
+    ui["edit-value"].value = field.value;
+    ui["edit-value"].setCustomValidity("");
+    ui["edit-value"].maxLength = view === "chords" ? 4096 : notes ? 128 : 64;
+    ui["edit-field-dialog"].showModal();
+    ui["edit-value"].select();
+  }
+  ui["edit-score"].addEventListener("click", () => {
+    editing = !editing;
+    layout(true);
+  });
+  ui.score.addEventListener("click", event => editField(event.target));
+  ui.score.addEventListener("keydown", event => {
+    if (!event.target.hasAttribute("data-edit-field") || !["Enter", " "].includes(event.key)) return;
+    event.preventDefault();
+    editField(event.target);
+  });
+  ui["cancel-edit"].addEventListener("click", () => ui["edit-field-dialog"].close());
+  ui["edit-field-dialog"].addEventListener("cancel", event => {
+    if (ui["apply-edit"].disabled) event.preventDefault();
+  });
+  ui["edit-value"].addEventListener("input", () => ui["edit-value"].setCustomValidity(""));
+  ui["edit-field-form"].addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!editedField || ui["apply-edit"].disabled) return;
+    const field = editedField;
+    const currentEdits = edits;
+    const input = ui["edit-value"];
+    const value = field.kind === "chords" ? input.value : input.value.trim();
+    try {
+      if (/^(rh|lh):/.test(field.key)) notePitches(value);
+    } catch (error) {
+      input.setCustomValidity(error.message);
+      input.reportValidity();
+      return;
+    }
+    if (value === field.value) { ui["edit-field-dialog"].close(); return; }
+    ui["apply-edit"].disabled = true;
+    ui["cancel-edit"].disabled = true;
+    try {
+      const saved = await songHistory.rememberEdit(field.kind, field.key, value);
+      if (currentEdits !== edits) return;
+      edits[field.kind].set(field.key, value);
+      ui["edit-field-dialog"].close();
+      if (field.kind === "chords") {
+        chordAnchor = field.position;
+        updateChordSheet();
+      } else {
+        anchor = field.position;
+        updatePiano();
+      }
+      if (!saved) setMessage("The change is available for this session. Browser storage could not save it.");
+      layout(true);
+      ui.score.querySelector('[data-edit-field="' + field.key + '"]')?.focus({ preventScroll: true });
+    } finally {
+      ui["apply-edit"].disabled = false;
+      ui["cancel-edit"].disabled = false;
+    }
+  });
   function setMessage(message = "") {
     ui.message.textContent = message;
     ui.message.hidden = !message;
@@ -885,14 +1037,28 @@ const ChordSheet = (() => {
   function scoreBar(bar, showChords) {
     const column = elem("article", "bar");
     const measure = elem("div", "measure");
-    const number = elem("div", "side bar-number", String(bar.number));
+    const barLabel = "Bar " + bar.number;
+    const caption = bar.caption ?? String(bar.number);
+    const number = editable(elem("div", "side bar-number", caption), "bar:" + bar.number,
+      barLabel + " label", caption, bar.number);
     column.setAttribute("aria-label", "Bar " + bar.number);
     measure.style.setProperty("--slots", bar.slots);
     if (showChords) {
       const chords = elem("div", "row chord-track");
-      chords.setAttribute("aria-label", "Chords inferred from the MIDI notes");
-      for (const chord of bar.chords) {
-        const label = elem("span", "chord-name", chord.name);
+      chords.setAttribute("aria-label", "Chord symbols");
+      const symbols = bar.chords;
+      let displayed = symbols;
+      if (editing) {
+        const bySlot = new Map(symbols.map(chord => [chord.slot, chord.name]));
+        for (const [slot, beat] of originalBars[bar.number - 1].beats) {
+          if (beat !== "&" && !bySlot.has(slot)) bySlot.set(slot, "");
+        }
+        displayed = [...bySlot].sort(([a], [b]) => a - b)
+          .map(([slot, name], i, sorted) => ({ slot, name, end: sorted[i + 1]?.[0] ?? bar.slots }));
+      }
+      for (const chord of displayed) {
+        const label = editable(elem("span", "chord-name", chord.name),
+          "chord:" + bar.number + ":" + chord.slot, barLabel + " chord, slot " + (chord.slot + 1), chord.name, bar.number);
         label.style.gridColumn = (chord.slot + 1) + " / " + (chord.end + 1);
         label.title = chord.name;
         chords.append(label);
@@ -903,7 +1069,9 @@ const ChordSheet = (() => {
     const counts = elem("div", "row counts");
     for (let slot = 0; slot < bar.slots; slot++) {
       const label = bar.beats.get(slot) || "";
-      counts.append(elem("div", "cell step " + (label === "&" ? "half" : label ? "beat" : ""), label));
+      const cell = elem("div", "cell step " + (label === "&" ? "half" : label ? "beat" : ""), label);
+      counts.append(editable(cell, "beat:" + bar.number + ":" + slot,
+        barLabel + " count, slot " + (slot + 1), label, bar.number));
     }
     measure.append(counts);
     for (const [hand, label] of [["rh","RH"], ["lh","LH"]]) {
@@ -919,7 +1087,9 @@ const ChordSheet = (() => {
           const octave = index === 0 || pitches[index] - pitches[index - 1] >= 12;
           cell.append(elem("span", "note", pitchName(pitches[index], octave)));
         }
-        row.append(cell);
+        row.append(editable(cell, hand + ":" + bar.number + ":" + slot,
+          barLabel + " " + row.getAttribute("aria-label").toLowerCase() + ", slot " + (slot + 1),
+          editing ? pitches.map(pitch => pitchName(pitch)).join(" ") : "", bar.number));
       }
       measure.append(side, row);
     }
@@ -959,7 +1129,7 @@ const ChordSheet = (() => {
       for (const { number, text, kind } of lines) {
         const row = elem("div", "chord-line " + kind, text);
         row.dataset.line = number;
-        column.append(row);
+        column.append(editable(row, "line:" + number, "Line " + number, text, number));
       }
       fragment.append(column);
     }
@@ -972,6 +1142,9 @@ const ChordSheet = (() => {
     renderLocation(first === last ? "Line " + first : "Lines " + first + "–" + last);
   }
   function render() {
+    ui["edit-score"].hidden = !edits || !pages.length;
+    ui["edit-score"].textContent = editing ? "Done" : "Edit";
+    ui["edit-score"].setAttribute("aria-pressed", String(editing));
     if (view === "chords") { renderChords(); return; }
     ui.score.classList.remove("chord-page");
     ui.stage.classList.remove("wide-text");
@@ -1014,7 +1187,7 @@ const ChordSheet = (() => {
       pages = chordLayout?.pages || [];
       page = Math.max(0, pages.findIndex(entry => pageLines(entry).some(line => line.number === chordAnchor)));
     } else {
-      pages = PianoTab.paginate(bars, width, height, portrait);
+      pages = PianoTab.paginate(bars, width, height, portrait, editing);
       page = Math.max(0, pages.findIndex(entry => pageBars(entry).some(bar => bar.number === anchor)));
     }
     render();
@@ -1095,7 +1268,7 @@ const ChordSheet = (() => {
     else importFile(file);
   });
   const isControl = target => target instanceof Element &&
-    target.closest("button, input, select, textarea, a, label, dialog, #transport");
+    target.closest("button, input, select, textarea, a, label, dialog, #transport, [data-edit-field]");
   document.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0 || isControl(event.target) || document.querySelector("dialog[open]")) {
       pointer = null;

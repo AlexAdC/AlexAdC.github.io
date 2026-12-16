@@ -20,10 +20,12 @@ const confirmDelete = get("confirm-delete-song");
 const cancelDelete = get("cancel-delete-song");
 const table = "alex_os_song_files";
 const deletedTable = "alex_os_deleted_songs";
+const editTable = "alex_os_song_file_edits";
 const device = "device";
 
 const fallback = new Map();
 const audioFallback = new Map();
+const editFallback = new Map();
 const deleted = new Map();
 const database = openDatabase().catch(() => null);
 let client, owner = device, active, unattachedAudio, pendingImport;
@@ -35,10 +37,16 @@ let refreshing = Promise.resolve();
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("alex-os.piano-scores", 3);
+    const request = indexedDB.open("alex-os.piano-scores", 4);
     request.onupgradeneeded = ({ oldVersion }) => {
       const db = request.result;
-      db.createObjectStore("deletedSongs", { keyPath: ["owner", "song_id"] }).createIndex("owner", "owner");
+      const fileKey = ["owner", "song_id", "kind", "score_id"];
+      const edits = db.createObjectStore("scoreEdits", { keyPath: [...fileKey, "field"] });
+      edits.createIndex("file", fileKey);
+      edits.createIndex("pendingOwner", "pendingOwner");
+      if (oldVersion < 3) {
+        db.createObjectStore("deletedSongs", { keyPath: ["owner", "song_id"] }).createIndex("owner", "owner");
+      }
       if (oldVersion >= 2) return;
       const records = db.createObjectStore("songFiles", { keyPath: ["owner", "song_id", "kind"] });
       records.createIndex("owner", "owner");
@@ -183,6 +191,93 @@ function mp3For(song) {
     transaction(["audio"], "readonly", tx => tx.objectStore("audio").get(audioKey(song))).catch(() => undefined);
 }
 
+const editFileKey = row => [...entryKey(row), row.score_id];
+const editKey = row => [...editFileKey(row), row.field];
+
+async function localEdits(index, key) {
+  const rows = await transaction(["scoreEdits"], "readonly",
+    tx => tx.objectStore("scoreEdits").index(index).getAll(key)).catch(() => []);
+  const combined = new Map(rows.map(row => [editKey(row).join(":"), row]));
+  for (const [id, row] of editFallback) {
+    if (index === "file" ? editFileKey(row).join(":") === key.join(":") : row.pendingOwner === key) {
+      combined.set(id, row);
+    }
+  }
+  return [...combined.values()];
+}
+
+async function saveEdit(row) {
+  const key = editKey(row).join(":");
+  editFallback.set(key, row);
+  try {
+    await transaction(["scoreEdits"], "readwrite", tx => tx.objectStore("scoreEdits").put(row));
+    if (editFallback.get(key) === row) editFallback.delete(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function cacheEdits(rows, sent = false) {
+  await transaction(["scoreEdits"], "readwrite", tx => {
+    const store = tx.objectStore("scoreEdits");
+    for (const row of rows) {
+      const request = store.get(editKey(row));
+      request.onsuccess = () => {
+        const current = request.result;
+        if (sent ? current?.updated_at === row.updated_at && current?.value === row.value : !current?.pendingOwner) {
+          store.put({ ...row, pendingOwner: undefined });
+        }
+      };
+    }
+  }).catch(() => {});
+}
+
+async function syncEdits(scope, records) {
+  const available = new Map(records.map(row => [recordKey(row), row.score_id]));
+  const pending = (await localEdits("pendingOwner", scope)).filter(row =>
+    available.get(recordKey(row)) === row.score_id && !isDeleted(row));
+  for (let offset = 0; offset < pending.length && scope === owner; offset += 200) {
+    const batch = pending.slice(offset, offset + 200);
+    const payload = batch.map(({ owner: owner_id, pendingOwner, ...row }) => ({ ...row, owner_id }));
+    const { error } = await client.from(editTable).upsert(payload,
+      { onConflict: "owner_id,song_id,kind,score_id,field" });
+    if (error) throw error;
+    for (const row of batch) {
+      const key = editKey(row).join(":");
+      if (editFallback.get(key) === row) editFallback.set(key, { ...row, pendingOwner: undefined });
+    }
+    await cacheEdits(batch, true);
+  }
+}
+
+async function editsFor(record) {
+  if (!record) return new Map();
+  const merged = new Map();
+  if (record.owner !== device && record.owner === owner && !record.pending) {
+    try {
+      const rows = [];
+      for (let offset = 0; record.owner === owner; offset += 500) {
+        const { data, error } = await client.from(editTable).select("field,value,updated_at")
+          .eq("owner_id", record.owner).eq("song_id", record.song_id).eq("kind", record.kind)
+          .eq("score_id", record.score_id).order("field").range(offset, offset + 499);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < 500) break;
+      }
+      if (record.owner === owner) {
+        const { owner, song_id, kind, score_id } = record;
+        await cacheEdits(rows.map(row => ({ owner, song_id, kind, score_id, ...row })));
+        for (const row of rows) merged.set(row.field, row.value);
+      }
+    } catch { /* Cached edits are available offline. */ }
+  }
+  for (const row of await localEdits("file", editFileKey(record))) {
+    if (row.pendingOwner || !merged.has(row.field)) merged.set(row.field, row.value);
+  }
+  return merged;
+}
+
 function encode(bytes) {
   const raw = new Uint8Array(bytes);
   const chunks = [];
@@ -311,6 +406,7 @@ function refresh() {
       const remote = await remoteRecords(scope);
       if (scope !== owner) return;
       await cacheMetadata(remote);
+      await syncEdits(scope, remote);
       const combined = new Map(remote.map(record => [recordKey(record), record]));
       for (const record of await cachedRecords(scope)) {
         if (record.pending || !combined.has(recordKey(record))) combined.set(recordKey(record), record);
@@ -351,15 +447,18 @@ async function show(song, imported) {
   const request = ++openNumber;
   const scope = owner;
   const keepAudio = Boolean(imported && active && songKey(active) === songKey(song));
-  const [piano, chords, audio] = await Promise.allSettled([
+  const [piano, chords, audio, pianoEdits, chordEdits] = await Promise.allSettled([
     imported?.kind === "piano" ? imported : scoreFile(song.files.piano),
     imported?.kind === "chords" ? imported : scoreFile(song.files.chords),
     keepAudio ? undefined : mp3For(song),
+    editsFor(song.files.piano),
+    editsFor(song.files.chords),
   ]);
   if (request !== openNumber || scope !== owner) return false;
   const isCurrent = () => request === openNumber && scope === owner && !isDeleted(song);
   if (!await reader.showSong({ title: song.title, piano: piano.value, chords: chords.value,
-    audio: audio.value, preferred: imported?.kind, isCurrent, keepAudio })) return false;
+    audio: audio.value, preferred: imported?.kind, isCurrent, keepAudio,
+    savedEdits: { piano: pianoEdits.value ?? new Map(), chords: chordEdits.value ?? new Map() } })) return false;
   active = song;
   unattachedAudio = undefined;
   if (piano.status === "rejected" || chords.status === "rejected") {
@@ -525,14 +624,21 @@ syncDevice.addEventListener("click", async () => {
   syncDevice.disabled = true;
   try {
     for (const song of songs) {
-      const copy = { ...song, owner: scope };
+      const copy = { ...song, owner: scope, files: {} };
       const audio = await mp3For(song);
       if (scope !== owner) return;
       if (audio) await saveMp3(copy, audio);
       for (const record of Object.values(song.files)) {
         const bytes = await localBytes(record);
         if (scope !== owner) return;
-        if (bytes) await persist({ ...record, owner: scope, pending: true }, bytes);
+        if (!bytes) continue;
+        const copied = { ...record, owner: scope, pending: true };
+        copy.files[record.kind] = copied;
+        await persist(copied, bytes);
+        for (const row of await localEdits("file", editFileKey(record))) {
+          if (scope !== owner) return;
+          await saveEdit({ ...row, owner: scope, pendingOwner: scope });
+        }
       }
       if (active && songKey(active) === songKey(song)) active = copy;
     }
@@ -544,6 +650,16 @@ syncDevice.addEventListener("click", async () => {
 
 reader.connect({
   chooseSong,
+  async rememberEdit(kind, field, value) {
+    const record = active?.files[kind];
+    if (!record || isDeleted(record) || (record.owner !== device && record.owner !== owner)) return false;
+    const { owner: scope, song_id, score_id } = record;
+    const pendingOwner = scope === device ? undefined : scope;
+    const saved = await saveEdit({ owner: scope, song_id, kind, score_id, field, value,
+      updated_at: new Date().toISOString(), pendingOwner });
+    if (pendingOwner) refresh();
+    return saved;
+  },
   async rememberAudio(file) {
     if (!active) {
       unattachedAudio = file;
@@ -564,7 +680,7 @@ async function startCloud() {
     const next = session?.user?.id ?? device;
     if (next !== owner) {
       openNumber++;
-      active = undefined;
+      if (active && active.owner !== device) clearLoadedSong();
       current = [];
       list.replaceChildren();
       if (chooser.open) chooser.close();
