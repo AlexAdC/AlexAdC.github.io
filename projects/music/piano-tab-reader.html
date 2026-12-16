@@ -49,8 +49,6 @@
     color: var(--ink); text-decoration: none; font-size: 1.5rem; line-height: 1;
   }
   .close-app:hover { background: #f7faff; border-color: #9cacc1; }
-  .close-space { display: none; flex: 0 0 var(--close-size); }
-  .top[hidden] + .close-space { display: block; }
   .identity { min-width: 0; }
   h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.4rem, 3.2vw, 2rem);
     font-weight: 600; line-height: 1.12; letter-spacing: -.025em; margin: 0;
@@ -210,7 +208,6 @@
       </div>
     </div>
   </header>
-  <div class="close-space" aria-hidden="true"></div>
   <section id="transport" class="transport" aria-label="MP3 playback">
     <audio id="audio" preload="metadata"></audio>
     <input type="file" id="mp3" accept=".mp3,audio/mpeg" hidden>
@@ -230,13 +227,13 @@
       <input id="speed" type="range" min="50" max="200" value="100" step="5" aria-label="Playback speed">
     </div>
   </section>
+  <nav class="nav" aria-label="Score navigation">
+    <button id="location" class="location" type="button" aria-label="Go to a bar"></button>
+  </nav>
   <p id="message" class="message" role="alert" hidden></p>
   <section class="stage" id="stage" aria-label="Piano tab" aria-describedby="gesture">
     <div id="score" class="score"></div>
   </section>
-  <footer class="nav" aria-label="Score navigation">
-    <button id="location" class="location" type="button" aria-label="Go to a bar"></button>
-  </footer>
   <p id="gesture" class="sr-only">Tap the left half to go back or the right half to go forward. You can also swipe or use the arrow keys.</p>
   <span id="announcement" class="sr-only" aria-live="polite"></span>
 </main>
@@ -514,7 +511,7 @@ const PianoTab = (() => {
     }
     return bars;
   }
-  function paginate(bars, width, height, portrait, continuationHeight = height) {
+  function paginate(bars, width, height, portrait) {
     const auto = width >= (portrait ? 650 : 850) ? (portrait ? 2 : 3) : width >= 580 ? 2 : 1;
     const columns = Math.min(auto, width >= 750 ? 3 : width >= 520 ? 2 : 1);
     const pages = [];
@@ -532,8 +529,7 @@ const PianoTab = (() => {
       const showChords = row.some(bar => bar.chords.length);
       const needed = 28 + rh + lh + (showChords ? 22 : 0);
       const gap = 8;
-      const available = pages.length ? continuationHeight : height;
-      if (systems.length && used + gap + needed > available - 2) {
+      if (systems.length && used + gap + needed > height - 2) {
         pages.push(systems);
         systems = [];
         used = 0;
@@ -655,20 +651,18 @@ const ChordSheet = (() => {
     }
     return distribute(groups, low);
   }
-  function paginate(sheet, columnCount, width, firstHeight, laterHeight) {
+  function paginate(sheet, columnCount, width, height) {
     const innerWidth = (width - (columnCount - 1) * 8) / columnCount - 20;
     const font = Math.max(8, Math.min(18, Math.floor(innerWidth / (sheet.longest * .65) * 2) / 2));
     const line = Math.max(12, Math.ceil(font * 1.36));
-    const capacity = height => Math.max(1, Math.floor((height - 24) / line));
-    const minCapacity = Math.min(capacity(firstHeight), capacity(laterHeight));
+    const limit = Math.max(1, Math.floor((height - 24) / line));
     const groups = sheet.groups.flatMap(group => {
       const result = [];
-      for (let i = 0; i < group.length; i += minCapacity) result.push(group.slice(i, i + minCapacity));
+      for (let i = 0; i < group.length; i += limit) result.push(group.slice(i, i + limit));
       return result;
     });
     const pages = [];
     for (let start = 0; start < groups.length;) {
-      const limit = capacity(pages.length ? laterHeight : firstHeight);
       let end = start, columns = 1, filled = 0;
       while (end < groups.length) {
         const length = groups[end].length;
@@ -875,7 +869,6 @@ const ChordSheet = (() => {
     ui.announcement.textContent = pageText + ", " + rangeText;
   }
   function renderChords() {
-    ui.top.hidden = page !== 0;
     ui.stage.classList.remove("wide-text");
     ui.score.classList.add("chord-page");
     ui.score.style.setProperty("--chord-columns", chordColumns);
@@ -926,7 +919,6 @@ const ChordSheet = (() => {
       }
       fragment.append(system);
     }
-    ui.top.hidden = page !== 0;
     ui.score.replaceChildren(fragment);
     ui.stage.scrollTop = 0;
     const rangeText = first === last ? "Bar " + first.number : "Bars " + first.number + "–" + last.number;
@@ -935,20 +927,16 @@ const ChordSheet = (() => {
   }
   function layout(force = false) {
     const width = ui.stage.clientWidth, height = ui.stage.clientHeight;
-    const appStyle = getComputedStyle(ui.app);
-    const headerSpace = parseFloat(appStyle.getPropertyValue("--header-height")) -
-      parseFloat(appStyle.getPropertyValue("--close-size"));
-    const fullHeight = height + (ui.top.hidden ? 0 : headerSpace);
     const portrait = window.matchMedia("(orientation: portrait)").matches;
-    const key = [width, fullHeight, portrait, view, chordColumns].join(":");
+    const key = [width, height, portrait, view, chordColumns].join(":");
     if (!width || !height || (!force && size === key)) return;
     size = key;
     if (view === "chords") {
-      chordLayout = chordSheet ? ChordSheet.paginate(chordSheet, chordColumns, width, fullHeight - headerSpace, fullHeight) : null;
+      chordLayout = chordSheet ? ChordSheet.paginate(chordSheet, chordColumns, width, height) : null;
       pages = chordLayout?.pages || [];
       page = Math.max(0, pages.findIndex(entry => pageLines(entry).some(line => line.number === chordAnchor)));
     } else {
-      pages = PianoTab.paginate(bars, width, fullHeight - headerSpace, portrait, fullHeight);
+      pages = PianoTab.paginate(bars, width, height, portrait);
       page = Math.max(0, pages.findIndex(entry => pageBars(entry).some(bar => bar.number === anchor)));
     }
     render();
