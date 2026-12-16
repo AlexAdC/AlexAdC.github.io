@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f1f3f5">
 <title>Piano Tab Reader</title>
-<script id="piano-history-script" type="module" src="../../assets/piano-score-history.mjs?v=song-library"></script>
+<script id="piano-history-script" type="module" src="../../assets/piano-score-history.mjs?v=song-titles"></script>
 <style>
   :root {
     font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -161,7 +161,6 @@
   .saved-list li { display: flex; align-items: stretch; gap: 6px; }
   .saved-list li > :first-child { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
   .delete-song { color: #872c25; }
-  .saved-list small { display: block; color: var(--muted); font-weight: 450; }
   .saved-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -209,7 +208,7 @@
       </div>
       <div class="actions">
         <input type="file" id="file" accept=".mid,.midi,.txt,.tab,audio/midi,audio/x-midi,application/x-midi,text/plain" hidden>
-        <button id="open" class="primary" type="button" aria-description="Open a MIDI, TXT, or TAB file">Open score</button>
+        <button id="open" class="primary" type="button" aria-description="Load a MIDI, TXT, or TAB file">Load File</button>
         <button id="saved-scores" type="button">Saved</button>
       </div>
     </div>
@@ -252,7 +251,7 @@
   <p class="dialog-note" id="saved-status" role="status" hidden></p>
   <ul id="saved-list" class="saved-list"></ul>
   <div class="saved-actions">
-    <button id="library-open" class="primary" type="button">Open score</button>
+    <button id="library-open" class="primary" type="button">Load File</button>
     <button id="sync-device-scores" type="button" hidden>Sync device songs</button>
     <button id="delete-all-songs" class="delete-song" type="button" hidden>Delete all songs</button>
   </div>

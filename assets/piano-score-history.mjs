@@ -9,6 +9,7 @@ const syncDevice = get("sync-device-scores");
 const chooser = get("song-dialog");
 const form = get("song-form");
 const destination = get("song-destination");
+const songNameField = get("song-name-field");
 const songName = get("song-name");
 const songStatus = get("song-status");
 const submit = get("save-song");
@@ -250,7 +251,7 @@ function groupSongs(records) {
     .sort((a, b) => b.saved_at.localeCompare(a.saved_at));
 }
 
-function render(records, message, audioKeys, syncing) {
+function render(records, message, syncing) {
   current = groupSongs(records.filter(record => !isDeleted(record)));
   if (active && isDeleted(active)) clearLoadedSong();
   const saved = current.filter(isSavedSong);
@@ -267,11 +268,6 @@ function render(records, message, audioKeys, syncing) {
     open.type = "button";
     open.dataset.song = songKey(song);
     open.textContent = song.title;
-    const details = document.createElement("small");
-    const hasAudio = audioKeys.has(songKey(song)) || audioFallback.has(songKey(song));
-    details.textContent = [song.files.piano && "Piano tabs", song.files.chords && "Chord sheet",
-      hasAudio && "MP3 on this device"].filter(Boolean).join(" · ");
-    open.append(details);
     open.addEventListener("click", () => reopen(song, open));
     const remove = document.createElement("button");
     remove.type = "button";
@@ -296,11 +292,9 @@ function refresh() {
   const perform = async () => {
     if (request !== refreshNumber) return;
     await Promise.all([loadLocalDeletions(device), scope !== device && loadLocalDeletions(scope)]);
-    const [guest, keys] = await Promise.all([cachedRecords(device), transaction(["audio"], "readonly",
-      tx => tx.objectStore("audio").getAllKeys()).catch(() => [])]);
-    const audioKeys = new Set(keys.map(key => key.join(":")));
+    const guest = await cachedRecords(device);
     const publish = (records, message, syncing = false) => {
-      if (request === refreshNumber && scope === owner) render([...guest, ...records], message, audioKeys, syncing);
+      if (request === refreshNumber && scope === owner) render([...guest, ...records], message, syncing);
     };
     if (scope === device) {
       publish([], cloudStatus);
@@ -391,21 +385,17 @@ function availableSongs() {
 
 function populateChooser(preferred = destination.value) {
   const songs = availableSongs();
-  destination.replaceChildren(new Option("New song", ""), ...songs.map(song => {
-    const types = [song.files.piano && "Piano tabs", song.files.chords && "Chord sheet"].filter(Boolean).join(" · ");
-    return new Option(song.title + " (" + types + ")", songKey(song));
-  }));
+  destination.replaceChildren(new Option("New song", ""), ...songs.map(song => new Option(song.title, songKey(song))));
   destination.value = songs.some(song => songKey(song) === preferred) ? preferred : "";
   updateChooser();
 }
 
 function updateChooser() {
   const song = availableSongs().find(candidate => songKey(candidate) === destination.value);
-  songName.readOnly = Boolean(song);
+  songNameField.hidden = Boolean(song);
+  songName.disabled = Boolean(song);
   songName.required = !song;
-  if (song) songName.value = song.title;
-  const kind = pendingImport?.kind === "piano" ? "piano tabs" : "chord sheet";
-  submit.textContent = song?.files[pendingImport?.kind] ? "Replace " + kind : "Add " + kind;
+  submit.textContent = song?.files[pendingImport?.kind] ? "Replace file" : "Add to song";
   songStatus.textContent = "";
 }
 
@@ -470,10 +460,7 @@ form.addEventListener("submit", async event => {
   }
 });
 
-destination.addEventListener("change", () => {
-  if (!destination.value && pendingImport) songName.value = pendingImport.name.slice(0, 160);
-  updateChooser();
-});
+destination.addEventListener("change", updateChooser);
 cancel.addEventListener("click", () => chooser.close());
 chooser.addEventListener("cancel", event => { if (submit.disabled) event.preventDefault(); });
 chooser.addEventListener("close", () => { pendingImport = undefined; });
