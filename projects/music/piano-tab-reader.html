@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f1f3f5">
 <title>Piano Tab Reader</title>
-<script id="piano-history-script" type="module" src="../../assets/piano-score-history.mjs?v=saved-menu"></script>
+<script id="piano-history-script" type="module" src="../../assets/piano-score-history.mjs?v=song-library"></script>
 <style>
   :root {
     font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -158,7 +158,9 @@
   .saved-heading h2 { margin: 0; }
   .close-saved { flex: 0 0 36px; min-height: 36px; padding: 0; font-size: 1.5rem; font-weight: 450; line-height: 1; }
   .saved-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
-  .saved-list button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+  .saved-list li { display: flex; align-items: stretch; gap: 6px; }
+  .saved-list li > :first-child { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+  .delete-song { color: #872c25; }
   .saved-list small { display: block; color: var(--muted); font-weight: 450; }
   .saved-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
@@ -250,7 +252,17 @@
   <p class="dialog-note" id="saved-status" role="status" hidden></p>
   <ul id="saved-list" class="saved-list"></ul>
   <div class="saved-actions">
+    <button id="library-open" class="primary" type="button">Open score</button>
     <button id="sync-device-scores" type="button" hidden>Sync device songs</button>
+    <button id="delete-all-songs" class="delete-song" type="button" hidden>Delete all songs</button>
+  </div>
+</dialog>
+<dialog id="delete-song-dialog" aria-labelledby="delete-song-title">
+  <h2 id="delete-song-title">Delete song?</h2>
+  <p id="delete-song-description" class="dialog-note"></p>
+  <div class="dialog-actions">
+    <button id="cancel-delete-song" type="button" autofocus>Cancel</button>
+    <button id="confirm-delete-song" class="delete-song" type="button">Delete</button>
   </div>
 </dialog>
 <dialog id="song-dialog" aria-labelledby="song-dialog-title">
@@ -561,21 +573,6 @@ const PianoTab = (() => {
     if (systems.length) pages.push(systems);
     return pages;
   }
-  function demoScore() {
-    const patterns = [[60,64,67,48],[62,65,69,50],[59,62,67,43],[60,64,69,45],
-      [60,65,69,41],[62,65,71,43],[60,64,67,48],[60,64,67,48]];
-    const right = [], left = [], division = 480;
-    for (let bar = 0; bar < 24; bar++) {
-      const [a,b,c,bass] = patterns[bar % patterns.length];
-      const start = bar * 1920;
-      for (const [offset, chord] of [[0,[a,b,c]],[480,[b]],[960,[a,c]],[1440,[b]],[1680,[c]]]) {
-        for (const pitch of chord) right.push({ tick: start + offset, end: start + offset + 210, pitch });
-      }
-      for (const offset of [0,720,960,1680]) left.push({ tick: start + offset, end: start + offset + 200, pitch: bass });
-    }
-    return { division, demo:true, parts: [{id:"0",name:"Right-hand piano",piano:true,notes:right},
-      {id:"1",name:"Left-hand piano",piano:true,notes:left}], meters: [], tempos: [{ tick:0,bpm:84 }] };
-  }
   function tempoTimeline({ division, tempos }) {
     const timeline = [{ time: 0, bpm: 120 }];
     let tick = 0;
@@ -588,7 +585,7 @@ const PianoTab = (() => {
     }
     return timeline;
   }
-  return { parseMidi, makeBars, paginate, pitchName, demoScore, tempoTimeline };
+  return { parseMidi, makeBars, paginate, pitchName, tempoTimeline };
 })();
 
 const ChordSheet = (() => {
@@ -706,7 +703,7 @@ const ChordSheet = (() => {
   const get = id => document.getElementById(id);
   const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map(node => [node.id, node]));
   const { pitchName } = PianoTab;
-  let name, bars, pages = [], page = 0, anchor = 1, size = "";
+  let name = "Piano Tab Reader", bars = [], pages = [], page = 0, anchor = 1, size = "";
   let view = "piano", songTitle, chordSheet, chordColumns = 3, chordAnchor = 1, chordLayout;
   let audioUrl, playbackPercent = 100, tempos = [];
   let readRequest = 0, pointer = null;
@@ -737,6 +734,20 @@ const ChordSheet = (() => {
         return true;
       },
       setMessage,
+      clearSong() {
+        readRequest++;
+        queuedScore = undefined;
+        songTitle = undefined;
+        name = "Piano Tab Reader";
+        bars = [];
+        tempos = [];
+        chordSheet = undefined;
+        anchor = 1;
+        chordAnchor = 1;
+        clearAudio();
+        setMessage();
+        selectView("piano");
+      },
       connect(callbacks) {
         songHistory = callbacks;
         if (queuedScore) {
@@ -1058,11 +1069,18 @@ const ChordSheet = (() => {
       }
       return true;
     } catch (error) {
-      if (request === readRequest) setMessage(error.message || "This MIDI could not be opened.");
+      if (request === readRequest) {
+        const message = error.message || "This score could not be opened.";
+        if (ui["saved-dialog"].open) {
+          ui["saved-status"].hidden = false;
+          ui["saved-status"].textContent = message;
+        } else setMessage(message);
+      }
       return false;
     }
   }
   ui.open.addEventListener("click", () => ui.file.click());
+  ui["library-open"].addEventListener("click", () => ui.file.click());
   ui.file.addEventListener("change", () => { importFile(ui.file.files[0]); ui.file.value = ""; });
   ui["piano-view"].addEventListener("click", () => selectView("piano"));
   ui["chord-view"].addEventListener("click", () => selectView("chords"));
@@ -1138,7 +1156,7 @@ const ChordSheet = (() => {
     if (embedded.score) load(embedded.score, embedded.name, embedded.anchor);
     if (embedded.view === "chords" || !embedded.score) selectView("chords");
   } else {
-    load(PianoTab.demoScore(), "Piano Tab Demo");
+    selectView("piano");
   }
   updateAudioPosition();
   new ResizeObserver(() => layout()).observe(ui.stage);

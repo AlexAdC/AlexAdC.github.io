@@ -13,23 +13,32 @@ const songName = get("song-name");
 const songStatus = get("song-status");
 const submit = get("save-song");
 const cancel = get("cancel-song");
+const deleteAll = get("delete-all-songs");
+const deleteDialog = get("delete-song-dialog");
+const confirmDelete = get("confirm-delete-song");
+const cancelDelete = get("cancel-delete-song");
 const table = "alex_os_song_files";
+const deletedTable = "alex_os_deleted_songs";
 const device = "device";
 
 const fallback = new Map();
 const audioFallback = new Map();
+const deleted = new Map();
 const database = openDatabase().catch(() => null);
 let client, owner = device, active, unattachedAudio, pendingImport;
 let cloudStatus = "Connecting to Alex OS…";
 let current = [];
+let removal;
 let refreshNumber = 0;
 let refreshing = Promise.resolve();
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("alex-os.piano-scores", 2);
+    const request = indexedDB.open("alex-os.piano-scores", 3);
     request.onupgradeneeded = ({ oldVersion }) => {
       const db = request.result;
+      db.createObjectStore("deletedSongs", { keyPath: ["owner", "song_id"] }).createIndex("owner", "owner");
+      if (oldVersion >= 2) return;
       const records = db.createObjectStore("songFiles", { keyPath: ["owner", "song_id", "kind"] });
       records.createIndex("owner", "owner");
       db.createObjectStore("audio");
@@ -72,6 +81,52 @@ const songKey = song => song.owner + ":" + song.song_id;
 const recordKey = record => [...entryKey(record)].join(":");
 const entryKey = record => [record.owner, record.song_id, record.kind];
 const audioKey = song => [song.owner, song.song_id];
+
+function isDeleted(song) {
+  return deleted.has(songKey(song)) ||
+    (song.owner === device && owner !== device && deleted.has(songKey({ owner, song_id: song.song_id })));
+}
+
+async function loadLocalDeletions(scope) {
+  const rows = await transaction(["deletedSongs"], "readonly",
+    tx => tx.objectStore("deletedSongs").index("owner").getAll(scope)).catch(() => []);
+  for (const row of rows) {
+    if (!deleted.has(songKey(row))) deleted.set(songKey(row), row);
+  }
+}
+
+async function saveDeletions(rows) {
+  for (const row of rows) deleted.set(songKey(row), row);
+  try {
+    await transaction(["deletedSongs"], "readwrite", tx => {
+      for (const row of rows) tx.objectStore("deletedSongs").put(row);
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function syncDeletions(scope) {
+  const pending = [...deleted.values()].filter(row => row.owner === scope && row.pending);
+  for (let offset = 0; offset < pending.length && scope === owner; offset += 200) {
+    const batch = pending.slice(offset, offset + 200);
+    const payload = batch.map(row => ({ owner_id: scope, song_id: row.song_id }));
+    const { error } = await client.from(deletedTable).upsert(payload,
+      { onConflict: "owner_id,song_id", ignoreDuplicates: true });
+    if (error) throw error;
+    await saveDeletions(batch.map(row => ({ ...row, pending: false })));
+  }
+  for (let offset = 0; scope === owner; offset += 500) {
+    const { data, error } = await client.from(deletedTable).select("song_id").eq("owner_id", scope)
+      .order("song_id").range(offset, offset + 499);
+    if (error) throw error;
+    const fresh = data.map(row => ({ ...row, owner: scope, pending: false }))
+      .filter(row => !deleted.has(songKey(row)) || deleted.get(songKey(row)).pending);
+    if (fresh.length) await saveDeletions(fresh);
+    if (data.length < 500) break;
+  }
+}
 
 async function persist(record, bytes) {
   const key = recordKey(record);
@@ -195,11 +250,14 @@ function groupSongs(records) {
     .sort((a, b) => b.saved_at.localeCompare(a.saved_at));
 }
 
-function render(records, message, audioKeys) {
-  current = groupSongs(records);
+function render(records, message, audioKeys, syncing) {
+  current = groupSongs(records.filter(record => !isDeleted(record)));
+  if (active && isDeleted(active)) clearLoadedSong();
   const saved = current.filter(isSavedSong);
   status.textContent = saved.length ? message : "No saved songs. " + message;
   syncDevice.hidden = owner === device || !saved.some(song => song.owner === device);
+  deleteAll.hidden = current.length === 0;
+  deleteAll.disabled = syncing;
   if (chooser.open) populateChooser();
   if (!dialog.open) return;
   const focus = document.activeElement?.dataset.song;
@@ -215,7 +273,13 @@ function render(records, message, audioKeys) {
       hasAudio && "MP3 on this device"].filter(Boolean).join(" · ");
     open.append(details);
     open.addEventListener("click", () => reopen(song, open));
-    item.append(open);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "delete-song";
+    remove.textContent = "Delete";
+    remove.setAttribute("aria-label", "Delete " + song.title);
+    remove.addEventListener("click", () => askToDelete([song], false));
+    item.append(open, remove);
     return item;
   }));
   if (focus) list.querySelector('[data-song="' + CSS.escape(focus) + '"]')?.focus();
@@ -231,20 +295,22 @@ function refresh() {
   const scope = owner;
   const perform = async () => {
     if (request !== refreshNumber) return;
+    await Promise.all([loadLocalDeletions(device), scope !== device && loadLocalDeletions(scope)]);
     const [guest, keys] = await Promise.all([cachedRecords(device), transaction(["audio"], "readonly",
       tx => tx.objectStore("audio").getAllKeys()).catch(() => [])]);
     const audioKeys = new Set(keys.map(key => key.join(":")));
-    const publish = (records, message) => {
-      if (request === refreshNumber && scope === owner) render([...guest, ...records], message, audioKeys);
+    const publish = (records, message, syncing = false) => {
+      if (request === refreshNumber && scope === owner) render([...guest, ...records], message, audioKeys, syncing);
     };
     if (scope === device) {
       publish([], cloudStatus);
       return;
     }
     const local = await cachedRecords(scope);
-    publish(local, "Checking Alex OS…");
+    publish(local, "Checking Alex OS…", true);
     try {
-      for (const record of local.filter(entry => entry.pending)) {
+      await syncDeletions(scope);
+      for (const record of local.filter(entry => entry.pending && !isDeleted(entry))) {
         if (scope !== owner) return;
         await upload(record);
       }
@@ -297,7 +363,7 @@ async function show(song, imported) {
     keepAudio ? undefined : mp3For(song),
   ]);
   if (request !== openNumber || scope !== owner) return false;
-  const isCurrent = () => request === openNumber && scope === owner;
+  const isCurrent = () => request === openNumber && scope === owner && !isDeleted(song);
   if (!await reader.showSong({ title: song.title, piano: piano.value, chords: chords.value,
     audio: audio.value, preferred: imported?.kind, isCurrent, keepAudio })) return false;
   active = song;
@@ -320,7 +386,7 @@ async function reopen(song, open) {
 }
 
 function availableSongs() {
-  return active && !current.some(song => songKey(song) === songKey(active)) ? [active, ...current] : current;
+  return active && !isDeleted(active) && !current.some(song => songKey(song) === songKey(active)) ? [active, ...current] : current;
 }
 
 function populateChooser(preferred = destination.value) {
@@ -335,8 +401,9 @@ function populateChooser(preferred = destination.value) {
 
 function updateChooser() {
   const song = availableSongs().find(candidate => songKey(candidate) === destination.value);
-  get("song-name-field").hidden = Boolean(song);
+  songName.readOnly = Boolean(song);
   songName.required = !song;
+  if (song) songName.value = song.title;
   const kind = pendingImport?.kind === "piano" ? "piano tabs" : "chord sheet";
   submit.textContent = song?.files[pendingImport?.kind] ? "Replace " + kind : "Add " + kind;
   songStatus.textContent = "";
@@ -363,13 +430,18 @@ form.addEventListener("submit", async event => {
     songStatus.textContent = "Enter a song name.";
     return;
   }
+  const normalizedTitle = value => value.normalize("NFKC").trim().toLowerCase();
+  if (!target && current.some(song => isSavedSong(song) && normalizedTitle(song.title) === normalizedTitle(title))) {
+    songStatus.textContent = "That song is already saved. Select it from the list to add this file.";
+    return;
+  }
   submit.disabled = true;
   cancel.disabled = true;
   try {
     const digest = await crypto.subtle.digest("SHA-256", await new Blob([
       imported.kind, "\0", imported.filename, "\0", imported.bytes,
     ]).arrayBuffer());
-    if (scope !== owner || pendingImport !== imported) return;
+    if (scope !== owner || pendingImport !== imported || (target && isDeleted(target))) return;
     const score_id = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
     const song_id = target?.song_id ?? crypto.randomUUID().replaceAll("-", "");
     const songOwner = target?.owner ?? scope;
@@ -382,9 +454,12 @@ form.addEventListener("submit", async event => {
     if (scope !== owner || pendingImport !== imported) return;
     pendingImport = undefined;
     chooser.close();
-    if (await show(song, imported) && (!saved || !audioSaved)) {
-      reader.setMessage(!audioSaved ? "The MP3 could not be saved on this device. It is still available for this session."
-        : "Browser storage is unavailable. The score is available for this session.");
+    if (await show(song, imported)) {
+      dialog.close();
+      if (!saved || !audioSaved) {
+        reader.setMessage(!audioSaved ? "The MP3 could not be saved on this device. It is still available for this session."
+          : "Browser storage is unavailable. The score is available for this session.");
+      }
     }
     refresh();
   } catch {
@@ -395,7 +470,10 @@ form.addEventListener("submit", async event => {
   }
 });
 
-destination.addEventListener("change", updateChooser);
+destination.addEventListener("change", () => {
+  if (!destination.value && pendingImport) songName.value = pendingImport.name.slice(0, 160);
+  updateChooser();
+});
 cancel.addEventListener("click", () => chooser.close());
 chooser.addEventListener("cancel", event => { if (submit.disabled) event.preventDefault(); });
 chooser.addEventListener("close", () => { pendingImport = undefined; });
@@ -404,7 +482,54 @@ get("saved-scores").addEventListener("click", () => {
   list.replaceChildren();
   status.hidden = false;
   status.textContent = "Loading saved songs…";
+  deleteAll.hidden = true;
   refresh();
+});
+
+function clearLoadedSong() {
+  openNumber++;
+  active = undefined;
+  unattachedAudio = undefined;
+  reader.clearSong();
+}
+
+function askToDelete(songs, all) {
+  if (!songs.length) return;
+  removal = { songs, all, scope: owner };
+  get("delete-song-title").textContent = all ? "Delete all songs?" : "Delete song?";
+  get("delete-song-description").textContent = all
+    ? "Remove all available songs and their associated files from Saved?"
+    : "Remove " + songs[0].title + " and its associated files from Saved?";
+  confirmDelete.textContent = all ? "Delete all" : "Delete song";
+  deleteDialog.showModal();
+}
+
+deleteAll.addEventListener("click", () => askToDelete(current, true));
+cancelDelete.addEventListener("click", () => deleteDialog.close());
+deleteDialog.addEventListener("cancel", event => { if (confirmDelete.disabled) event.preventDefault(); });
+confirmDelete.addEventListener("click", async () => {
+  if (!removal || removal.scope !== owner || confirmDelete.disabled) return;
+  const { songs, all } = removal;
+  const ids = new Map();
+  for (const song of songs) {
+    ids.set(songKey(song), { owner: song.owner, song_id: song.song_id, pending: song.owner !== device });
+    if (song.owner !== device) {
+      ids.set(songKey({ owner: device, song_id: song.song_id }), { owner: device, song_id: song.song_id, pending: false });
+    }
+  }
+  confirmDelete.disabled = true;
+  cancelDelete.disabled = true;
+  try {
+    openNumber++;
+    const persisted = await saveDeletions([...ids.values()]);
+    if (all || (active && isDeleted(active))) clearLoadedSong();
+    deleteDialog.close();
+    await refresh();
+    if (!persisted) status.textContent = "Browser storage is unavailable. The removal is visible for this session.";
+  } finally {
+    confirmDelete.disabled = false;
+    cancelDelete.disabled = false;
+  }
 });
 
 syncDevice.addEventListener("click", async () => {
@@ -456,6 +581,7 @@ async function startCloud() {
       current = [];
       list.replaceChildren();
       if (chooser.open) chooser.close();
+      if (deleteDialog.open) deleteDialog.close();
     }
     owner = next;
     cloudStatus = next === device ? "Sign in from Alex OS home to sync songs across devices." : "Connecting to Alex OS…";
@@ -467,3 +593,4 @@ startCloud().catch(() => {
   cloudStatus = "Alex OS is unavailable. Songs are saved on this device.";
   refresh();
 });
+get("saved-scores").click();
