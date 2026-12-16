@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f1f3f5">
 <title>Piano Tab Reader</title>
-<script id="piano-history-script" type="module" src="../../assets/piano-score-history.mjs"></script>
+<script id="piano-history-script" type="module" src="../../assets/piano-score-history.mjs?v=songs"></script>
 <style>
   :root {
     font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -238,15 +238,28 @@
   <span id="announcement" class="sr-only" aria-live="polite"></span>
 </main>
 <dialog id="saved-dialog" aria-labelledby="saved-title">
-  <h2 id="saved-title">Saved scores</h2>
+  <h2 id="saved-title">Saved songs</h2>
   <p class="dialog-note" id="saved-status" role="status" hidden></p>
   <ul id="saved-list" class="saved-list"></ul>
   <div class="saved-actions">
-    <button id="sync-device-scores" type="button" hidden>Sync device scores</button>
+    <button id="sync-device-scores" type="button" hidden>Sync device songs</button>
     <button id="save" type="button">Save HTML</button>
     <button id="demo" type="button">Load demo</button>
     <form method="dialog"><button type="submit">Close</button></form>
   </div>
+</dialog>
+<dialog id="song-dialog" aria-labelledby="song-dialog-title">
+  <form id="song-form">
+    <h2 id="song-dialog-title">Add to a song</h2>
+    <p class="dialog-note" id="song-file-name"></p>
+    <label>Song <select id="song-destination"></select></label>
+    <label id="song-name-field">Song name <input id="song-name" type="text" maxlength="160" required></label>
+    <p id="song-status" class="dialog-note" role="status"></p>
+    <div class="dialog-actions">
+      <button id="cancel-song" type="button">Cancel</button>
+      <button id="save-song" class="primary" type="submit">Add to song</button>
+    </div>
+  </form>
 </dialog>
 <dialog id="jump-dialog" aria-labelledby="jump-title">
   <form id="jump-form">
@@ -689,18 +702,44 @@ const ChordSheet = (() => {
   const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map(node => [node.id, node]));
   const { pitchName } = PianoTab;
   let score, name, bars, pages = [], page = 0, anchor = 1, size = "";
-  let view = "piano", chordSheet, chordColumns = 3, chordAnchor = 1, chordLayout;
+  let view = "piano", songTitle, chordSheet, chordColumns = 3, chordAnchor = 1, chordLayout;
   let audioUrl, playbackPercent = 100, tempos = [];
   let readRequest = 0, pointer = null;
-  const historyEnabled = Boolean(get("piano-history-script"));
-  const queuedImports = [];
-  let onScoreImport = record => queuedImports.push(record);
-  if (historyEnabled) {
+  let songHistory, queuedScore;
+  if (get("piano-history-script")) {
     window.pianoScoreReader = {
-      reopen: file => importFile(file, false),
-      onImport(callback) {
-        onScoreImport = callback;
-        queuedImports.splice(0).forEach(callback);
+      async showSong({ title, piano, chords, audio, preferred, isCurrent, keepAudio }) {
+        const [pianoData, chordData] = await Promise.all([
+          piano instanceof File ? parseFile(piano) : piano,
+          chords instanceof File ? parseFile(chords) : chords,
+        ]);
+        if (!isCurrent()) return false;
+        if (!pianoData && !chordData) throw new Error("No score is available for this song.");
+        songTitle = title;
+        score = pianoData?.data ?? null;
+        name = pianoData?.name ?? title;
+        bars = pianoData?.bars ?? [];
+        tempos = score ? PianoTab.tempoTimeline(score) : [];
+        chordSheet = chordData?.data;
+        anchor = 1;
+        chordAnchor = 1;
+        if (!keepAudio) {
+          clearAudio();
+          if (audio) openAudio(audio, false);
+        }
+        setMessage();
+        updateEstimatedBpm();
+        selectView(preferred ?? (pianoData ? "piano" : "chords"));
+        return true;
+      },
+      setMessage,
+      connect(callbacks) {
+        songHistory = callbacks;
+        if (queuedScore) {
+          setMessage();
+          songHistory.chooseSong(queuedScore);
+          queuedScore = undefined;
+        }
       },
     };
   }
@@ -725,7 +764,7 @@ const ChordSheet = (() => {
   function selectView(next) {
     view = next;
     const chords = view === "chords";
-    const title = chords ? (chordSheet?.name || "Chord sheet") : name;
+    const title = songTitle || (chords ? (chordSheet?.name || "Chord sheet") : name);
     ui.title.textContent = title;
     document.title = title + " · Piano Tab Reader";
     ui.stage.setAttribute("aria-label", chords ? "Chord sheet" : "Piano tab");
@@ -773,7 +812,17 @@ const ChordSheet = (() => {
     ui.audio.playbackRate = playbackPercent / 100;
     updateEstimatedBpm();
   }
-  function openAudio(file) {
+  function clearAudio() {
+    ui.audio.pause();
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    audioUrl = undefined;
+    ui.audio.removeAttribute("src");
+    ui.audio.load();
+    ui["audio-name"].textContent = "No MP3 loaded";
+    ui["audio-name"].removeAttribute("title");
+    updateAudioPosition();
+  }
+  function openAudio(file, remember = true) {
     if (!file) return;
     if (!/\.mp3$/i.test(file.name) || !file.size) { setMessage("Choose a non-empty MP3 file."); return; }
     ui.audio.pause();
@@ -787,6 +836,7 @@ const ChordSheet = (() => {
     setMessage();
     ui.audio.load();
     updateAudioPosition();
+    if (remember) songHistory?.rememberAudio(file);
   }
   ui["open-mp3"].addEventListener("click", () => ui.mp3.click());
   ui.mp3.addEventListener("change", () => { openAudio(ui.mp3.files[0]); ui.mp3.value = ""; });
@@ -904,7 +954,13 @@ const ChordSheet = (() => {
     if (view === "chords") { renderChords(); return; }
     ui.score.classList.remove("chord-page");
     ui.stage.classList.remove("wide-text");
-    const entry = pages[page], listed = pageBars(entry), first = listed[0], last = listed[listed.length - 1];
+    const entry = pages[page];
+    if (!entry) {
+      ui.score.replaceChildren(elem("p", "empty-view", "Open a MIDI file to add piano tabs to this song."));
+      ui.location.hidden = true;
+      return;
+    }
+    const listed = pageBars(entry), first = listed[0], last = listed[listed.length - 1];
     const fragment = document.createDocumentFragment();
     for (const { bars: row, columns, rh, lh, showChords } of entry) {
       const system = elem("div", "system");
@@ -949,32 +1005,44 @@ const ChordSheet = (() => {
     else anchor = pages[page][0].bars[0].number;
     render();
   }
-  async function importFile(file, remember = true) {
+  async function parseFile(file) {
+    const textFile = /\.(?:txt|tab)$/i.test(file.name);
+    if (!textFile && !/\.midi?$/i.test(file.name)) throw new Error("Choose a MIDI, TXT, or TAB file.");
+    if (file.size > (textFile ? 1 : 20) * 1024 * 1024) {
+      throw new Error(textFile ? "Choose a TXT or TAB file smaller than 1 MB." : "Choose a MIDI file smaller than 20 MB.");
+    }
+    const bytes = await file.arrayBuffer();
+    if (textFile) {
+      const signature = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+      const charset = signature[0] === 255 && signature[1] === 254 ? "utf-16le"
+        : signature[0] === 254 && signature[1] === 255 ? "utf-16be" : "utf-8";
+      let text = new TextDecoder(charset).decode(bytes);
+      if (charset === "utf-8" && text.includes("\uFFFD")) text = new TextDecoder("windows-1252").decode(bytes);
+      const data = ChordSheet.parse(text, file.name);
+      return { kind: "chords", name: data.name, filename: file.name, data, bytes };
+    }
+    const name = file.name.replace(/\.midi?$/i, "").replace(/_/g, " ").trim() || "Untitled MIDI";
+    const data = PianoTab.parseMidi(bytes);
+    return { kind: "piano", name, filename: file.name, data, bars: PianoTab.makeBars(data), bytes };
+  }
+  async function importFile(file) {
     if (!file) return false;
     const request = ++readRequest;
     try {
-      const textFile = /\.(?:txt|tab)$/i.test(file.name);
-      if (!textFile && !/\.midi?$/i.test(file.name)) throw new Error("Choose a MIDI, TXT, or TAB file.");
-      if (file.size > (textFile ? 1 : 20) * 1024 * 1024) {
-        throw new Error(textFile ? "Choose a TXT or TAB file smaller than 1 MB." : "Choose a MIDI file smaller than 20 MB.");
-      }
-      const bytes = await file.arrayBuffer();
+      const parsed = await parseFile(file);
       if (request !== readRequest) return false;
-      if (textFile) {
-        const signature = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
-        const charset = signature[0] === 255 && signature[1] === 254 ? "utf-16le"
-          : signature[0] === 254 && signature[1] === 255 ? "utf-16be" : "utf-8";
-        let text = new TextDecoder(charset).decode(bytes);
-        if (charset === "utf-8" && text.includes("\uFFFD")) text = new TextDecoder("windows-1252").decode(bytes);
-        chordSheet = ChordSheet.parse(text, file.name);
+      if (songHistory) {
+        songHistory.chooseSong(parsed);
+      } else if (get("piano-history-script")) {
+        queuedScore = parsed;
+        setMessage("Loading saved songs…");
+      } else if (parsed.kind === "chords") {
+        chordSheet = parsed.data;
         chordAnchor = 1;
         setMessage();
         selectView("chords");
       } else {
-        load(PianoTab.parseMidi(bytes), file.name.replace(/\.midi?$/i, "").replace(/_/g, " ").trim() || "Untitled MIDI");
-      }
-      if (remember && historyEnabled) {
-        onScoreImport({ filename: file.name, kind: textFile ? "chords" : "piano", bytes });
+        load(parsed.data, parsed.name);
       }
       return true;
     } catch (error) {
@@ -1032,6 +1100,10 @@ const ChordSheet = (() => {
   ui["saved-scores"].addEventListener("click", () => ui["saved-dialog"].showModal());
   ui.demo.addEventListener("click", () => {
     readRequest++;
+    songHistory?.reset();
+    songTitle = undefined;
+    chordSheet = undefined;
+    clearAudio();
     load(PianoTab.demoScore(), "Piano Tab Demo");
     ui["saved-dialog"].close();
   });
@@ -1054,7 +1126,7 @@ const ChordSheet = (() => {
   });
   ui.save.addEventListener("click", () => {
     const chord = chordSheet ? { source: chordSheet.source, fileName: chordSheet.fileName } : null;
-    const data = JSON.stringify({ score, name, anchor, chord, chordColumns, chordAnchor, view, playbackPercent })
+    const data = JSON.stringify({ score, name, songTitle, anchor, chord, chordColumns, chordAnchor, view, playbackPercent })
       .replace(/</g, "\\u003c");
     const copy = document.documentElement.cloneNode(true);
     for (const id of ["score","announcement","message","location"]) copy.querySelector("#" + id).textContent = "";
@@ -1069,6 +1141,7 @@ const ChordSheet = (() => {
     copy.querySelector("#saved-status").textContent = "";
     copy.querySelector("#saved-list").replaceChildren();
     copy.querySelector("#sync-device-scores").hidden = true;
+    copy.querySelector("#song-dialog")?.remove();
     for (const node of copy.querySelectorAll("dialog")) node.removeAttribute("open");
     copy.querySelector("#embedded-score").textContent = data;
     const file = new Blob(["<!doctype html>\n" + copy.outerHTML], { type: "text/html;charset=utf-8" });
@@ -1083,12 +1156,13 @@ const ChordSheet = (() => {
   });
   const embedded = JSON.parse(get("embedded-score").textContent);
   if (embedded) {
+    songTitle = embedded.songTitle;
     if (embedded.chord) chordSheet = ChordSheet.parse(embedded.chord.source, embedded.chord.fileName);
     chordColumns = embedded.chordColumns === 2 ? 2 : 3;
     chordAnchor = embedded.chordAnchor || 1;
     updateSpeed(embedded.playbackPercent);
-    load(embedded.score, embedded.name, embedded.anchor);
-    if (embedded.view === "chords") selectView("chords");
+    if (embedded.score) load(embedded.score, embedded.name, embedded.anchor);
+    if (embedded.view === "chords" || !embedded.score) selectView("chords");
   } else {
     load(PianoTab.demoScore(), "Piano Tab Demo");
   }

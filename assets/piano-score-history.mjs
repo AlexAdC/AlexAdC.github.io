@@ -1,17 +1,25 @@
 import { connectAlexOs } from "./quick-notes-cloud-config.mjs";
 
 const reader = window.pianoScoreReader;
-const button = document.querySelector("#saved-scores");
-const dialog = document.querySelector("#saved-dialog");
-const list = document.querySelector("#saved-list");
-const status = document.querySelector("#saved-status");
-const syncDevice = document.querySelector("#sync-device-scores");
-const table = "alex_os_piano_scores";
+const get = id => document.getElementById(id);
+const dialog = get("saved-dialog");
+const list = get("saved-list");
+const status = get("saved-status");
+const syncDevice = get("sync-device-scores");
+const chooser = get("song-dialog");
+const form = get("song-form");
+const destination = get("song-destination");
+const songName = get("song-name");
+const songStatus = get("song-status");
+const submit = get("save-song");
+const cancel = get("cancel-song");
+const table = "alex_os_song_files";
 const device = "device";
+
 const fallback = new Map();
+const audioFallback = new Map();
 const database = openDatabase().catch(() => null);
-let client;
-let owner = device;
+let client, owner = device, active, unattachedAudio, pendingImport;
 let cloudStatus = "Connecting to Alex OS…";
 let current = [];
 let refreshNumber = 0;
@@ -19,58 +27,104 @@ let refreshing = Promise.resolve();
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("alex-os.piano-scores", 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore("scores", { keyPath: ["owner", "score_id"] }).createIndex("owner", "owner");
-      request.result.createObjectStore("files");
+    const request = indexedDB.open("alex-os.piano-scores", 2);
+    request.onupgradeneeded = ({ oldVersion }) => {
+      const db = request.result;
+      const records = db.createObjectStore("songFiles", { keyPath: ["owner", "song_id", "kind"] });
+      records.createIndex("owner", "owner");
+      db.createObjectStore("audio");
+      if (!oldVersion) {
+        db.createObjectStore("files");
+      } else {
+        const cursor = request.transaction.objectStore("scores").openCursor();
+        cursor.onsuccess = () => {
+          const item = cursor.result;
+          if (!item) return;
+          const record = item.value;
+          const title = record.filename.replace(/\.[^.]+$/, "").replace(/_/g, " ").trim().slice(0, 160) || "Untitled song";
+          records.add({ ...record, song_id: record.score_id, title });
+          item.continue();
+        };
+      }
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
     request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error("Close other Piano Tab Reader tabs to upgrade saved songs."));
   });
 }
 
-async function localTransaction(stores, mode, action) {
+async function transaction(stores, mode, action) {
   const db = await database;
   if (!db) throw new Error("Browser storage is unavailable.");
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction(stores, mode);
-    const request = action(transaction);
-    transaction.oncomplete = () => resolve(request?.result);
-    transaction.onabort = () => reject(transaction.error);
+    const tx = db.transaction(stores, mode);
+    const request = action(tx);
+    tx.oncomplete = () => resolve(request?.result);
+    tx.onabort = () => reject(tx.error);
   });
 }
 
-const localKey = (scope, id) => scope + ":" + id;
+const songKey = song => song.owner + ":" + song.song_id;
+const recordKey = record => [...entryKey(record)].join(":");
+const entryKey = record => [record.owner, record.song_id, record.kind];
+const audioKey = song => [song.owner, song.song_id];
 
-async function saveLocal(record, bytes) {
-  const key = localKey(record.owner, record.score_id);
-  fallback.set(key, { record, bytes });
+async function persist(record, bytes) {
+  const key = recordKey(record);
+  const local = { record, bytes };
+  fallback.set(key, local);
   try {
-    await localTransaction(["scores", "files"], "readwrite", transaction => {
-      transaction.objectStore("scores").put(record);
-      transaction.objectStore("files").put(bytes, [record.owner, record.score_id]);
+    await transaction(["songFiles", "files"], "readwrite", tx => {
+      tx.objectStore("songFiles").put(record);
+      tx.objectStore("files").put({ score_id: record.score_id, bytes }, entryKey(record));
     });
-    fallback.delete(key);
+    if (fallback.get(key) === local) fallback.delete(key);
     return true;
   } catch {
     return false;
   }
 }
 
-async function localScores(scope) {
-  const records = await localTransaction(["scores"], "readonly",
-    transaction => transaction.objectStore("scores").index("owner").getAll(scope)).catch(() => []);
-  const combined = new Map(records.map(record => [record.score_id, record]));
+async function cachedRecords(scope) {
+  const records = await transaction(["songFiles"], "readonly",
+    tx => tx.objectStore("songFiles").index("owner").getAll(scope)).catch(() => []);
+  const combined = new Map(records.map(record => [recordKey(record), record]));
   for (const { record } of fallback.values()) {
-    if (record.owner === scope) combined.set(record.score_id, record);
+    if (record.owner === scope) combined.set(recordKey(record), record);
   }
   return [...combined.values()];
 }
 
-function localFile(scope, id) {
-  return fallback.get(localKey(scope, id))?.bytes ??
-    localTransaction(["files"], "readonly",
-      transaction => transaction.objectStore("files").get([scope, id])).catch(() => undefined);
+async function localBytes(record) {
+  const inMemory = fallback.get(recordKey(record));
+  if (inMemory?.record.score_id === record.score_id) return inMemory.bytes;
+  return transaction(["files"], "readonly",
+    tx => tx.objectStore("files").get(entryKey(record))).then(stored => {
+    if (stored?.score_id === record.score_id) return stored.bytes;
+    if (record.song_id === record.score_id) {
+      return transaction(["files"], "readonly", tx => tx.objectStore("files").get([record.owner, record.score_id]));
+    }
+  }).catch(() => undefined);
+}
+
+async function saveMp3(song, file) {
+  audioFallback.set(songKey(song), file);
+  try {
+    await transaction(["audio"], "readwrite", tx => tx.objectStore("audio").put(file, audioKey(song)));
+    if (audioFallback.get(songKey(song)) === file) audioFallback.delete(songKey(song));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function mp3For(song) {
+  return audioFallback.get(songKey(song)) ??
+    transaction(["audio"], "readonly", tx => tx.objectStore("audio").get(audioKey(song))).catch(() => undefined);
 }
 
 function encode(bytes) {
@@ -82,48 +136,88 @@ function encode(bytes) {
   return chunks.join("");
 }
 
-async function cloudScores(scope) {
+async function remoteRecords(scope) {
   const rows = [];
   for (let offset = 0; ; offset += 500) {
     const { data, error } = await client.from(table)
-      .select("score_id,filename,kind,saved_at").eq("owner_id", scope)
-      .order("saved_at", { ascending: false }).order("score_id").range(offset, offset + 499);
+      .select("song_id,title,kind,score_id,filename,saved_at").eq("owner_id", scope)
+      .order("song_id").order("kind").range(offset, offset + 499);
     if (error) throw error;
-    rows.push(...data.map(row => ({ ...row, owner: scope })));
+    rows.push(...data.map(row => ({ ...row, owner: scope, pending: false })));
     if (data.length < 500) return rows;
   }
 }
 
+function sameRevision(first, second) {
+  return first?.score_id === second.score_id && first?.saved_at === second.saved_at;
+}
+
+async function cacheMetadata(records, sent = false) {
+  await transaction(["songFiles"], "readwrite", tx => {
+    const store = tx.objectStore("songFiles");
+    for (const record of records) {
+      const request = store.get(entryKey(record));
+      request.onsuccess = () => {
+        if (sent ? sameRevision(request.result, record) : !request.result?.pending) {
+          store.put({ ...record, pending: false });
+        }
+      };
+    }
+  }).catch(() => {});
+}
+
 async function upload(record) {
-  const bytes = await localFile(record.owner, record.score_id);
+  const bytes = await localBytes(record);
   if (!bytes) throw new Error("The score file is missing from this device.");
   const { owner: owner_id, pending, ...metadata } = record;
   const { error } = await client.from(table).upsert({ ...metadata, owner_id, file_base64: encode(bytes) },
-    { onConflict: "owner_id,score_id", ignoreDuplicates: true });
+    { onConflict: "owner_id,song_id,kind" });
   if (error) throw error;
-  await saveLocal({ ...record, pending: false }, bytes);
+  const pendingLocal = fallback.get(recordKey(record));
+  if (sameRevision(pendingLocal?.record, record)) pendingLocal.record.pending = false;
+  await cacheMetadata([record], true);
 }
 
-function render(records, message) {
-  current = records.sort((a, b) => b.saved_at.localeCompare(a.saved_at));
-  status.textContent = current.length ? message : "No saved scores. " + message;
-  syncDevice.hidden = owner === device || !current.some(record => record.owner === device);
+function groupSongs(records) {
+  const songs = new Map();
+  for (const record of records) {
+    const key = songKey(record);
+    let song = songs.get(key);
+    if (!song) {
+      song = { owner: record.owner, song_id: record.song_id, title: record.title, saved_at: record.saved_at, files: {} };
+      songs.set(key, song);
+    }
+    song.files[record.kind] = record;
+    if (record.saved_at > song.saved_at) song.saved_at = record.saved_at;
+  }
+  const accountIds = new Set([...songs.values()].filter(song => song.owner !== device).map(song => song.song_id));
+  return [...songs.values()].filter(song => song.owner !== device || !accountIds.has(song.song_id))
+    .sort((a, b) => b.saved_at.localeCompare(a.saved_at));
+}
+
+function render(records, message, audioKeys) {
+  current = groupSongs(records);
+  status.textContent = current.length ? message : "No saved songs. " + message;
+  syncDevice.hidden = owner === device || !current.some(song => song.owner === device);
+  if (chooser.open) populateChooser();
   if (!dialog.open) return;
-  const focus = document.activeElement?.dataset.score;
-  list.replaceChildren(...current.map(record => {
+  const focus = document.activeElement?.dataset.song;
+  list.replaceChildren(...current.map(song => {
     const item = document.createElement("li");
     const open = document.createElement("button");
     open.type = "button";
-    open.dataset.score = record.score_id;
-    open.textContent = record.filename;
-    const type = document.createElement("small");
-    type.textContent = record.kind === "piano" ? "Piano tabs" : "Chord sheet";
-    open.append(type);
-    open.addEventListener("click", () => reopen(record, open));
+    open.dataset.song = songKey(song);
+    open.textContent = song.title;
+    const details = document.createElement("small");
+    const hasAudio = audioKeys.has(songKey(song)) || audioFallback.has(songKey(song));
+    details.textContent = [song.files.piano && "Piano tabs", song.files.chords && "Chord sheet",
+      hasAudio && "MP3 on this device"].filter(Boolean).join(" · ");
+    open.append(details);
+    open.addEventListener("click", () => reopen(song, open));
     item.append(open);
     return item;
   }));
-  if (focus) list.querySelector('[data-score="' + CSS.escape(focus) + '"]')?.focus();
+  if (focus) list.querySelector('[data-song="' + CSS.escape(focus) + '"]')?.focus();
 }
 
 function refresh() {
@@ -131,112 +225,244 @@ function refresh() {
   const scope = owner;
   const perform = async () => {
     if (request !== refreshNumber) return;
-    const guest = await localScores(device);
-    const records = new Map(guest.map(record => [record.score_id, record]));
-    let message = cloudStatus;
-    if (scope !== device && scope === owner) {
-      const local = await localScores(scope);
-      for (const record of local) records.set(record.score_id, record);
-      if (request === refreshNumber && scope === owner) render([...records.values()], "Checking Alex OS…");
-      try {
-        for (const record of local.filter(entry => entry.pending)) {
-          if (scope !== owner) return;
-          await upload(record);
-        }
-        for (const record of await cloudScores(scope)) records.set(record.score_id, record);
-        message = "Synced with Alex OS.";
-      } catch {
-        message = "Sync is unavailable. Scores on this device are still available.";
-      }
+    const [guest, keys] = await Promise.all([cachedRecords(device), transaction(["audio"], "readonly",
+      tx => tx.objectStore("audio").getAllKeys()).catch(() => [])]);
+    const audioKeys = new Set(keys.map(key => key.join(":")));
+    const publish = (records, message) => {
+      if (request === refreshNumber && scope === owner) render([...guest, ...records], message, audioKeys);
+    };
+    if (scope === device) {
+      publish([], cloudStatus);
+      return;
     }
-    if (request === refreshNumber && scope === owner) render([...records.values()], message);
+    const local = await cachedRecords(scope);
+    publish(local, "Checking Alex OS…");
+    try {
+      for (const record of local.filter(entry => entry.pending)) {
+        if (scope !== owner) return;
+        await upload(record);
+      }
+      const remote = await remoteRecords(scope);
+      if (scope !== owner) return;
+      await cacheMetadata(remote);
+      const combined = new Map(remote.map(record => [recordKey(record), record]));
+      for (const record of await cachedRecords(scope)) {
+        if (record.pending || !combined.has(recordKey(record))) combined.set(recordKey(record), record);
+      }
+      publish([...combined.values()], "Synced with Alex OS.");
+    } catch {
+      publish(await cachedRecords(scope), "Sync is unavailable. Songs saved on this device are still available.");
+    }
   };
   refreshing = refreshing.then(perform, perform);
   return refreshing;
 }
 
-async function reopen(record, open) {
+async function scoreFile(record) {
+  if (!record) return;
+  let bytes = await localBytes(record);
+  if (!bytes && owner === record.owner && owner !== device) {
+    const { data, error } = await client.from(table).select("file_base64")
+      .eq("owner_id", record.owner).eq("song_id", record.song_id).eq("kind", record.kind)
+      .eq("score_id", record.score_id).single();
+    if (error) throw error;
+    const binary = atob(data.file_base64);
+    const decoded = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index++) decoded[index] = binary.charCodeAt(index);
+    bytes = decoded.buffer;
+    if (owner === record.owner) {
+      await transaction(["files"], "readwrite",
+        tx => tx.objectStore("files").put({ score_id: record.score_id, bytes }, entryKey(record))).catch(() => {});
+    }
+  }
+  if (!bytes) throw new Error("Missing file.");
+  return new File([bytes], record.filename);
+}
+
+let openNumber = 0;
+
+async function show(song, imported) {
+  const request = ++openNumber;
   const scope = owner;
+  const keepAudio = Boolean(imported && active && songKey(active) === songKey(song));
+  const [piano, chords, audio] = await Promise.allSettled([
+    imported?.kind === "piano" ? imported : scoreFile(song.files.piano),
+    imported?.kind === "chords" ? imported : scoreFile(song.files.chords),
+    keepAudio ? undefined : mp3For(song),
+  ]);
+  if (request !== openNumber || scope !== owner) return false;
+  const isCurrent = () => request === openNumber && scope === owner;
+  if (!await reader.showSong({ title: song.title, piano: piano.value, chords: chords.value,
+    audio: audio.value, preferred: imported?.kind, isCurrent, keepAudio })) return false;
+  active = song;
+  unattachedAudio = undefined;
+  if (piano.status === "rejected" || chords.status === "rejected") {
+    reader.setMessage("One score file could not be reopened. Reconnect to Alex OS and try again.");
+  }
+  return true;
+}
+
+async function reopen(song, open) {
   open.disabled = true;
   try {
-    let bytes = await localFile(record.owner, record.score_id);
-    if (!bytes && scope === record.owner && scope !== device) {
-      const { data, error } = await client.from(table).select("file_base64")
-        .eq("owner_id", scope).eq("score_id", record.score_id).single();
-      if (error) throw error;
-      const binary = atob(data.file_base64);
-      const decoded = new Uint8Array(binary.length);
-      for (let index = 0; index < binary.length; index++) decoded[index] = binary.charCodeAt(index);
-      bytes = decoded.buffer;
-      if (scope === owner) await saveLocal(record, bytes);
-    }
-    if (scope !== owner || !dialog.open) return;
-    if (!bytes) throw new Error("Missing file.");
-    if (!await reader.reopen(new File([bytes], record.filename))) throw new Error("Unreadable file.");
-    dialog.close();
+    if (await show(song)) dialog.close();
   } catch {
-    status.textContent = "Could not reopen this score. If it is on another device, reconnect and try again.";
+    status.textContent = "Could not reopen this song. If it is on another device, reconnect and try again.";
   } finally {
     open.disabled = false;
   }
 }
 
-async function remember({ filename, kind, bytes }) {
-  const scope = owner;
-  const digest = await crypto.subtle.digest("SHA-256", await new Blob([kind, "\0", filename, "\0", bytes]).arrayBuffer());
-  const score_id = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-  const record = { owner: scope, score_id, filename, kind, saved_at: new Date().toISOString(), pending: scope !== device };
-  const saved = await saveLocal(record, bytes);
-  await refresh();
-  if (!saved && scope === device && scope === owner) {
-    cloudStatus = "Browser storage is unavailable. Scores are available until this page is closed.";
-    await refresh();
-  }
+function availableSongs() {
+  return active && !current.some(song => songKey(song) === songKey(active)) ? [active, ...current] : current;
 }
 
-button.addEventListener("click", () => {
+function populateChooser(preferred = destination.value) {
+  const songs = availableSongs();
+  destination.replaceChildren(new Option("New song", ""), ...songs.map(song => {
+    const types = [song.files.piano && "Piano tabs", song.files.chords && "Chord sheet"].filter(Boolean).join(" · ");
+    return new Option(song.title + " (" + types + ")", songKey(song));
+  }));
+  destination.value = songs.some(song => songKey(song) === preferred) ? preferred : "";
+  updateChooser();
+}
+
+function updateChooser() {
+  const song = availableSongs().find(candidate => songKey(candidate) === destination.value);
+  get("song-name-field").hidden = Boolean(song);
+  songName.required = !song;
+  const kind = pendingImport?.kind === "piano" ? "piano tabs" : "chord sheet";
+  submit.textContent = song?.files[pendingImport?.kind] ? "Replace " + kind : "Add " + kind;
+  songStatus.textContent = "";
+}
+
+function chooseSong(parsed) {
+  if (submit.disabled) return;
+  pendingImport = parsed;
+  get("song-file-name").textContent = parsed.filename;
+  songName.value = parsed.name.slice(0, 160);
+  populateChooser(active ? songKey(active) : "");
+  if (!chooser.open) chooser.showModal();
+  refresh();
+}
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!pendingImport || submit.disabled) return;
+  const scope = owner;
+  const imported = pendingImport;
+  const target = availableSongs().find(song => songKey(song) === destination.value);
+  const title = target?.title ?? songName.value.trim();
+  if (!title) {
+    songStatus.textContent = "Enter a song name.";
+    return;
+  }
+  submit.disabled = true;
+  cancel.disabled = true;
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", await new Blob([
+      imported.kind, "\0", imported.filename, "\0", imported.bytes,
+    ]).arrayBuffer());
+    if (scope !== owner || pendingImport !== imported) return;
+    const score_id = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    const song_id = target?.song_id ?? crypto.randomUUID().replaceAll("-", "");
+    const songOwner = target?.owner ?? scope;
+    const record = { owner: songOwner, song_id, title, kind: imported.kind, score_id,
+      filename: imported.filename, pending: songOwner !== device, saved_at: new Date().toISOString() };
+    const song = { owner: songOwner, song_id, title, saved_at: record.saved_at,
+      files: { ...target?.files, [record.kind]: record } };
+    const saved = await persist(record, imported.bytes);
+    const audioSaved = !unattachedAudio || await saveMp3(song, unattachedAudio);
+    if (scope !== owner || pendingImport !== imported) return;
+    pendingImport = undefined;
+    chooser.close();
+    if (await show(song, imported) && (!saved || !audioSaved)) {
+      reader.setMessage(!audioSaved ? "The MP3 could not be saved on this device. It is still available for this session."
+        : "Browser storage is unavailable. The score is available for this session.");
+    }
+    refresh();
+  } catch {
+    songStatus.textContent = "Could not save this song. Try again.";
+  } finally {
+    submit.disabled = false;
+    cancel.disabled = false;
+  }
+});
+
+destination.addEventListener("change", updateChooser);
+cancel.addEventListener("click", () => chooser.close());
+chooser.addEventListener("cancel", event => { if (submit.disabled) event.preventDefault(); });
+chooser.addEventListener("close", () => { pendingImport = undefined; });
+
+get("saved-scores").addEventListener("click", () => {
   list.replaceChildren();
   status.hidden = false;
-  status.textContent = "Loading saved scores…";
+  status.textContent = "Loading saved songs…";
   refresh();
 });
+
 syncDevice.addEventListener("click", async () => {
   const scope = owner;
-  const copies = current.filter(record => record.owner === device);
+  const songs = current.filter(song => song.owner === device);
   syncDevice.disabled = true;
   try {
-    for (const record of copies) {
-      const bytes = await localFile(device, record.score_id);
+    for (const song of songs) {
+      const copy = { ...song, owner: scope };
+      const audio = await mp3For(song);
       if (scope !== owner) return;
-      if (bytes) await saveLocal({ ...record, owner: scope, pending: true }, bytes);
+      if (audio) await saveMp3(copy, audio);
+      for (const record of Object.values(song.files)) {
+        const bytes = await localBytes(record);
+        if (scope !== owner) return;
+        if (bytes) await persist({ ...record, owner: scope, pending: true }, bytes);
+      }
+      if (active && songKey(active) === songKey(song)) active = copy;
     }
     await refresh();
   } finally {
     syncDevice.disabled = false;
   }
 });
-reader.onImport(record => remember(record).catch(() => {
-  cloudStatus = "Could not save this score.";
-  refresh();
-}));
+
+reader.connect({
+  chooseSong,
+  async rememberAudio(file) {
+    if (!active) {
+      unattachedAudio = file;
+      return;
+    }
+    const song = active;
+    if (!await saveMp3(song, file) && active === song) {
+      reader.setMessage("The MP3 could not be saved on this device. It is still available for this session.");
+    }
+  },
+  reset() {
+    openNumber++;
+    active = undefined;
+    unattachedAudio = undefined;
+  },
+});
 window.addEventListener("online", refresh);
-window.addEventListener("focus", () => { if (dialog.open) refresh(); });
+window.addEventListener("focus", () => { if (dialog.open || chooser.open) refresh(); });
 
 async function startCloud() {
   client = await connectAlexOs();
   client.auth.onAuthStateChange((_event, session) => {
     const next = session?.user?.id ?? device;
     if (next !== owner) {
+      openNumber++;
+      active = undefined;
       current = [];
       list.replaceChildren();
+      if (chooser.open) chooser.close();
     }
     owner = next;
-    cloudStatus = next === device ? "Sign in from Alex OS home to sync scores across devices." : "Connecting to Alex OS…";
+    cloudStatus = next === device ? "Sign in from Alex OS home to sync songs across devices." : "Connecting to Alex OS…";
     setTimeout(refresh, 0);
   });
 }
 
 startCloud().catch(() => {
-  cloudStatus = "Alex OS is unavailable. Scores are saved on this device.";
+  cloudStatus = "Alex OS is unavailable. Songs are saved on this device.";
   refresh();
 });
