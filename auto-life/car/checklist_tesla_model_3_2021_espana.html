@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checklist Tesla Model 3 RWD 2021 (130.000 km - España)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #18202c;
+      --muted: #5a6678;
+      --border: #e2e8f0;
+      --accent: #c81e1e;
+      --accent-soft: #fde8e8;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 64px;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    header {
+      background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+      color: #fff;
+      padding: 24px 24px 20px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      line-height: 1.25;
+    }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: #f1f5f9;
+    }
+    .progress-wrap {
+      margin-top: 8px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 10px;
+      background: rgba(255,255,255,0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #22c55e;
+      transition: width 0.25s ease;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn.active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    .btn-danger {
+      color: var(--accent);
+      border-color: #fecaca;
+    }
+    .btn-danger:hover { background: var(--accent-soft); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    details.card summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.05rem;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.card summary::-webkit-details-marker { display: none; }
+    details.card summary::after {
+      content: "▾";
+      font-size: 1rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    details.card[open] summary::after {
+      transform: rotate(180deg);
+    }
+    .cheatsheet-list {
+      margin: 14px 0 0;
+      padding-left: 18px;
+    }
+    .cheatsheet-list li {
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+    code {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.85em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #0f172a;
+    }
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .category-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+    .cat-count {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .item:hover {
+      background: #f8fafc;
+      border-color: var(--border);
+    }
+    .item.checked {
+      background: #f8fafc;
+      opacity: 0.65;
+    }
+    .item.checked .item-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .item.hidden {
+      display: none;
+    }
+    .item-cb {
+      margin-top: 3px;
+      width: 19px;
+      height: 19px;
+      accent-color: #16a34a;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      margin-bottom: 3px;
+    }
+    .item-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .item-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .badge-dealer { background: var(--amber-soft); color: var(--amber); }
+    .badge-screen { background: var(--blue-soft); color: var(--blue); }
+    .badge-dgt { background: var(--purple-soft); color: var(--purple); }
+    .badge-inspect { background: var(--green-soft); color: var(--green); }
+    .notes-area {
+      width: 100%;
+      min-height: 90px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      resize: vertical;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 14px 0 0;
+    }
+    .glossary-item {
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .glossary-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .glossary-item dt {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+    .glossary-item dd {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .footer-note { display: none !important; }
+      header { background: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .card { box-shadow: none; break-inside: avoid; }
+      .item { opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Checklist de Inspección: Tesla Model 3 RWD 2021</h1>
+      <div class="meta-pills">
+        <span class="pill">130.000 km</span>
+        <span class="pill">Precio: 21.500 €</span>
+        <span class="pill">España</span>
+        <span class="pill">Garantía batería: hasta 160.000 km o 2029</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span id="progress-text">0 de 28 revisados</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="filters">
+        <button class="btn active" data-filter="all">Todos</button>
+        <button class="btn" data-filter="dealer">Preguntar al concesionario</button>
+        <button class="btn" data-filter="screen">Pantalla Tesla</button>
+        <button class="btn" data-filter="dgt">DGT</button>
+        <button class="btn" data-filter="physical">Inspección y prueba</button>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="window.print()">Imprimir / PDF</button>
+        <button class="btn btn-danger" id="reset-btn">Reiniciar</button>
+      </div>
+    </div>
+
+    <details class="card" open>
+      <summary>Chuleta rápida: Menús que debes mirar en la pantalla del Tesla</summary>
+      <ul class="cheatsheet-list">
+        <li><strong>Tipo de batería:</strong> <code>Controles → Software → Información adicional del vehículo</code> (si es LFP, pondrá explícitamente <em>Litio-ferrofosfato</em>).</li>
+        <li><strong>Piloto automático y mejoras:</strong> <code>Controles → Software</code> (baja para ver si tiene Piloto Automático Básico, Mejorado/EAP o FSD).</li>
+        <li><strong>Salud de la batería:</strong> <code>Controles → Servicio → Estado de la batería</code> (muestra el estado actual y pruebas previas; una prueba nueva tarda 18–24 h enchufado).</li>
+        <li><strong>Mantenimientos pendientes:</strong> <code>Controles → Servicio → Mantenimiento</code> (líquido de frenos, filtros de habitáculo, rotación de neumáticos).</li>
+        <li><strong>Fallos ocultos (Modo de Servicio):</strong> Ve a <code>Controles → Software</code>, <strong>mantén pulsada la palabra "MODEL"</strong> 2 segundos, escribe <code>service</code> y pulsa <strong>OK</strong>. Entra en <strong>Alertas de servicio</strong> (fíjate en códigos <code>BMS</code> o <code>VCFRONT</code>). Sal al terminar.</li>
+      </ul>
+    </details>
+
+    
+    <section class="card category-section" data-category="Concesionario, Contrato y Garantía">
+      <div class="category-header">
+        <h2>Concesionario, Contrato y Garantía</h2>
+        <span class="cat-count">0/5</span>
+      </div>
+      <div class="items-list">
+        
+        <label class="item" data-id="24" data-groups="all dealer">
+          <input type="checkbox" class="item-cb" data-id="24">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar al concesionario</span>
+              <span class="item-title">¿Es venta directa (IVA incluido) o gestión de venta?</span>
+            </div>
+            <div class="item-sub">Confirma que pagas 0 € de ITP; una gestión de venta entre particulares añade un 4%–8% de ITP (860 €–1.720 €).</div>
+          </div>
+        </label>
+        <label class="item" data-id="25" data-groups="all dealer">
+          <input type="checkbox" class="item-cb" data-id="25">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar al concesionario</span>
+              <span class="item-title">Pedir pruebas por escrito de los 'mantenimientos hechos'</span>
+            </div>
+            <div class="item-sub">Pide facturas del cambio de líquido de frenos (a los 4 años), filtros de habitáculo, batería de 12V o suspensión.</div>
+          </div>
+        </label>
+        <label class="item" data-id="26" data-groups="all dealer">
+          <input type="checkbox" class="item-cb" data-id="26">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar al concesionario</span>
+              <span class="item-title">Leer la letra pequeña de la garantía externa de 12 meses</span>
+            </div>
+            <div class="item-sub">Revisa límites de dinero por avería y exclusiones (bomba de calor, pantalla/MCU, puerto de carga, silentblocks).</div>
+          </div>
+        </label>
+        <label class="item" data-id="27" data-groups="all dealer">
+          <input type="checkbox" class="item-cb" data-id="27">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar al concesionario</span>
+              <span class="item-title">Pedir un certificado con el % real de salud de la batería</span>
+            </div>
+            <div class="item-sub">'En buen estado' es demasiado vago; pide el test de Tesla o un informe Aviloo (busca entre 88% y 93%).</div>
+          </div>
+        </label>
+        <label class="item" data-id="28" data-groups="all dealer dgt">
+          <input type="checkbox" class="item-cb" data-id="28">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar + DGT</span>
+              <span class="item-title">Confirmar que no fue VTC/Uber ni importado del norte de Europa</span>
+            </div>
+            <div class="item-sub">Compruébalo en el Informe Completo de la DGT; los coches de países con mucha sal en carreteras suelen tener óxido en los bajos.</div>
+          </div>
+        </label>
+      </div>
+    </section>
+    <section class="card category-section" data-category="Papeles y Trámites en España">
+      <div class="category-header">
+        <h2>Papeles y Trámites en España</h2>
+        <span class="cat-count">0/4</span>
+      </div>
+      <div class="items-list">
+        
+        <label class="item" data-id="1" data-groups="all dgt">
+          <input type="checkbox" class="item-cb" data-id="1">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dgt">DGT</span>
+              <span class="item-title">Sacar un Informe Completo de la DGT</span>
+            </div>
+            <div class="item-sub">Verifica que no tenga embargos, reserva de dominio (financiación sin pagar) ni kilómetros afeitados.</div>
+          </div>
+        </label>
+        <label class="item" data-id="2" data-groups="all dealer">
+          <input type="checkbox" class="item-cb" data-id="2">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar al concesionario</span>
+              <span class="item-title">Revisar ITV en vigor y Ficha Técnica</span>
+            </div>
+            <div class="item-sub">Un coche de 2021 debió pasar su primera ITV en 2025; mira si anotaron defectos leves.</div>
+          </div>
+        </label>
+        <label class="item" data-id="3" data-groups="all screen">
+          <input type="checkbox" class="item-cb" data-id="3">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-screen">Pantalla Tesla + Papeles</span>
+              <span class="item-title">Comprobar que el número de bastidor (VIN) coincide</span>
+            </div>
+            <div class="item-sub">Menú: Controles > Software. Debe coincidir con el parabrisas, marco de la puerta y Permiso de Circulación (LRW = fabricado en Shanghái).</div>
+          </div>
+        </label>
+        <label class="item" data-id="4" data-groups="all dealer">
+          <input type="checkbox" class="item-cb" data-id="4">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar al concesionario</span>
+              <span class="item-title">Confirmar IVTM (impuesto de circulación) y Etiqueta CERO</span>
+            </div>
+            <div class="item-sub">Pide el último recibo pagado del IVTM y comprueba que lleva la pegatina azul CERO de la DGT.</div>
+          </div>
+        </label>
+      </div>
+    </section>
+    <section class="card category-section" data-category="Batería, Software y Cuenta Tesla">
+      <div class="category-header">
+        <h2>Batería, Software y Cuenta Tesla</h2>
+        <span class="cat-count">0/5</span>
+      </div>
+      <div class="items-list">
+        
+        <label class="item" data-id="5" data-groups="all dealer">
+          <input type="checkbox" class="item-cb" data-id="5">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar al concesionario</span>
+              <span class="item-title">Tener en cuenta que solo quedan 30.000 km de garantía de batería</span>
+            </div>
+            <div class="item-sub">La garantía oficial acaba a los 160.000 km o en 2029 (lo que ocurra antes); confirma que no ha sido siniestro total.</div>
+          </div>
+        </label>
+        <label class="item" data-id="6" data-groups="all screen">
+          <input type="checkbox" class="item-cb" data-id="6">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-screen">Pantalla Tesla</span>
+              <span class="item-title">Comprobar tipo de batería y menú de Estado de la batería</span>
+            </div>
+            <div class="item-sub">Tipo: Controles > Software > Información adicional del vehículo | Salud: Controles > Servicio > Estado de la batería.</div>
+          </div>
+        </label>
+        <label class="item" data-id="7" data-groups="all screen">
+          <input type="checkbox" class="item-cb" data-id="7">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-screen">Pantalla Tesla</span>
+              <span class="item-title">Revisar Mantenimiento y alertas ocultas en Modo de Servicio</span>
+            </div>
+            <div class="item-sub">Mantenimiento: Controles > Servicio > Mantenimiento | Modo Servicio: Controles > Software > pulsar 'MODEL' 2s > escribir 'service' > Alertas.</div>
+          </div>
+        </label>
+        <label class="item" data-id="8" data-groups="all screen">
+          <input type="checkbox" class="item-cb" data-id="8">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-screen">Pantalla Tesla</span>
+              <span class="item-title">Confirmar mejoras de software incluidas</span>
+            </div>
+            <div class="item-sub">Menú: Controles > Software (baja para ver si tiene Piloto Automático Básico, EAP, FSD o Acceleration Boost).</div>
+          </div>
+        </label>
+        <label class="item" data-id="9" data-groups="all dealer">
+          <input type="checkbox" class="item-cb" data-id="9">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar al concesionario</span>
+              <span class="item-title">Confirmar transferencia de propiedad en la App de Tesla</span>
+            </div>
+            <div class="item-sub">El dueño anterior/concesionario debe borrar el coche de su cuenta Tesla en la entrega para que tú puedas añadirlo al momento.</div>
+          </div>
+        </label>
+      </div>
+    </section>
+    <section class="card category-section" data-category="Exterior y Bajos">
+      <div class="category-header">
+        <h2>Exterior y Bajos</h2>
+        <span class="cat-count">0/4</span>
+      </div>
+      <div class="items-list">
+        
+        <label class="item" data-id="10" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="10">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Inspección visual</span>
+              <span class="item-title">Revisar pintura, holguras entre paneles y cierre de maleteros</span>
+            </div>
+            <div class="item-sub">Míralo a plena luz del día para detectar repintados (golpes), chinazos en el paragolpes/taloneras y que las puertas cierren suaves.</div>
+          </div>
+        </label>
+        <label class="item" data-id="11" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="11">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Inspección visual</span>
+              <span class="item-title">Revisar techo de cristal y parabrisas por si tienen grietas</span>
+            </div>
+            <div class="item-sub">Cambiar el techo panorámico es muy caro; inspecciona bien los bordes y las gomas.</div>
+          </div>
+        </label>
+        <label class="item" data-id="12" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="12">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Inspección visual</span>
+              <span class="item-title">Comprobar faros, pilotos traseros y lentes de las cámaras</span>
+            </div>
+            <div class="item-sub">Busca condensación o agua dentro de los pilotos traseros (fallo típico del Model 3) y que las 8 cámaras estén limpias.</div>
+          </div>
+        </label>
+        <label class="item" data-id="13" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="13">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Inspección visual</span>
+              <span class="item-title">Revisar neumáticos, llantas y protector inferior de la batería</span>
+            </div>
+            <div class="item-sub">Mira el dibujo, la fecha de fabricación (código DOT), desgaste irregular (mal alineado) y roces o golpes debajo del coche.</div>
+          </div>
+        </label>
+      </div>
+    </section>
+    <section class="card category-section" data-category="Interior y Electrónica">
+      <div class="category-header">
+        <h2>Interior y Electrónica</h2>
+        <span class="cat-count">0/4</span>
+      </div>
+      <div class="items-list">
+        
+        <label class="item" data-id="14" data-groups="all screen">
+          <input type="checkbox" class="item-cb" data-id="14">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-screen">Pantalla Tesla</span>
+              <span class="item-title">Probar pantalla táctil, cámaras y sonido</span>
+            </div>
+            <div class="item-sub">Comprueba que responde en toda la superficie y sin bordes amarillentos; abre la app de Cámaras para ver que se ven todas y prueba los altavoces.</div>
+          </div>
+        </label>
+        <label class="item" data-id="15" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="15">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Inspección interior</span>
+              <span class="item-title">Probar bomba de calor (aire acondicionado y calefacción) y radiador</span>
+            </div>
+            <div class="item-sub">Pon frío al máximo y luego calor al máximo unos minutos; escucha si hace ruidos metálicos fuertes (radiadores sucios son comunes con 130.000 km).</div>
+          </div>
+        </label>
+        <label class="item" data-id="16" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="16">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Inspección interior</span>
+              <span class="item-title">Probar ventanillas, asientos, volante y maletero eléctrico</span>
+            </div>
+            <div class="item-sub">Las ventanillas sin marco deben bajar un poco al abrir la puerta; comprueba que funcionan los asientos y volante calefactables.</div>
+          </div>
+        </label>
+        <label class="item" data-id="17" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="17">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Inspección interior</span>
+              <span class="item-title">Revisar desgaste de asientos (cuero vegano) y volante</span>
+            </div>
+            <div class="item-sub">Busca burbujas en el volante o reposacabezas (ocurre por algunos productos capilares/cremas) y desgaste fuerte en el asiento del conductor.</div>
+          </div>
+        </label>
+      </div>
+    </section>
+    <section class="card category-section" data-category="Prueba de Conducción y Mecánica">
+      <div class="category-header">
+        <h2>Prueba de Conducción y Mecánica</h2>
+        <span class="cat-count">0/3</span>
+      </div>
+      <div class="items-list">
+        
+        <label class="item" data-id="18" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="18">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Prueba de conducción</span>
+              <span class="item-title">Escuchar la suspensión delantera y trasera por si chirría o golpea</span>
+            </div>
+            <div class="item-sub">Muy importante con 130.000 km: gira el volante a tope y pasa por badenes; pregunta si ya cambiaron brazos de suspensión o silentblocks.</div>
+          </div>
+        </label>
+        <label class="item" data-id="19" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="19">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Prueba de conducción</span>
+              <span class="item-title">Probar estabilidad en autovía, Autopilot y frenada regenerativa</span>
+            </div>
+            <div class="item-sub">Comprueba que no vibre ni zumbe a 120 km/h, activa el Autosteer y verifica que frena suave al soltar el acelerador.</div>
+          </div>
+        </label>
+        <label class="item" data-id="20" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="20">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Prueba de conducción</span>
+              <span class="item-title">Revisar historial de líquido de frenos, discos y batería de 12V</span>
+            </div>
+            <div class="item-sub">El líquido de frenos toca cada 4 años; frena fuerte una vez en un sitio seguro para probar los discos; pregunta si ya cambiaron la batería de 12V.</div>
+          </div>
+        </label>
+      </div>
+    </section>
+    <section class="card category-section" data-category="Accesorios y Carga">
+      <div class="category-header">
+        <h2>Accesorios y Carga</h2>
+        <span class="cat-count">0/3</span>
+      </div>
+      <div class="items-list">
+        
+        <label class="item" data-id="21" data-groups="all physical">
+          <input type="checkbox" class="item-cb" data-id="21">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-inspect">Prueba de carga</span>
+              <span class="item-title">Probar carga lenta (CA) y carga rápida (Supercargador/CC)</span>
+            </div>
+            <div class="item-sub">Confirma que la tapa del puerto de carga abre bien, bloquea el cable y carga sin dar errores.</div>
+          </div>
+        </label>
+        <label class="item" data-id="22" data-groups="all dealer">
+          <input type="checkbox" class="item-cb" data-id="22">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar al concesionario</span>
+              <span class="item-title">Verificar que entregan 2 tarjetas llave físicas</span>
+            </div>
+            <div class="item-sub">Prueba ambas tarjetas en el pilar B (entre las puertas) y en la consola central para confirmar que abren y arrancan el coche.</div>
+          </div>
+        </label>
+        <label class="item" data-id="23" data-groups="all dealer">
+          <input type="checkbox" class="item-cb" data-id="23">
+          <div class="item-body">
+            <div class="item-top">
+              <span class="badge badge-dealer">Preguntar al concesionario</span>
+              <span class="item-title">Revisar cables de carga y kit obligatorio</span>
+            </div>
+            <div class="item-sub">Cable Tipo 2 (Mennekes), cargador móvil de enchufe normal (Schuko), chaleco reflectante y baliza V16 conectada.</div>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="category-header">
+        <h2>Notas de la visita</h2>
+        <span class="cat-count">Guardado automático</span>
+      </div>
+      <textarea id="visit-notes" class="notes-area" placeholder="Apunta aquí el VIN, fecha de los neumáticos (DOT), impresiones de la prueba de conducción, o acuerdos con el concesionario..."></textarea>
+    </section>
+
+    <details class="card">
+      <summary>Glosario para principiantes (términos clave explicados)</summary>
+      <dl class="glossary-grid">
+        
+      <div class="glossary-item">
+        <dt>Siniestro total (Salvage title)</dt>
+        <dd>Es un coche que sufrió un accidente grave o inundación y cuya reparación costaba más que el valor del coche, por lo que la aseguradora lo dio por perdido. Algunos talleres los reparan y los revenden, pero Tesla anula automáticamente la garantía oficial de la batería (y a veces bloquea la carga rápida) en coches con historial de siniestro total.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>Informe Completo de la DGT</dt>
+        <dd>Es el «historial médico y legal» oficial del coche en España (cuesta unos 8,67 € en la web o app de la DGT). Te dice cuántos dueños ha tenido, si ha pasado las ITV, qué kilómetros tenía en cada ITV y si tiene deudas.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>Reserva de dominio y embargos</dt>
+        <dd>Si el dueño anterior compró el coche a plazos con una financiera y aún no ha terminado de pagarlo, el coche tiene una reserva de dominio (no se puede poner a tu nombre hasta que se cancele). Un embargo significa que el dueño tiene deudas con Hacienda o un juzgado y podrían quitarte el coche.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>Venta directa (IVA incluido) vs. Gestión de venta (ITP)</dt>
+        <dd>Si compras el coche a un concesionario que es el dueño del coche, la operación lleva IVA (ya incluido en el precio) y no pagas más impuestos. Si el concesionario solo hace de intermediario de un particular (gestión de venta), Hacienda te cobrará el ITP (Impuesto de Transmisiones Patrimoniales), que es entre un 4% y un 8% extra según tu comunidad autónoma.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>VTC</dt>
+        <dd>Vehículo de Transporte con Conductor (Uber, Cabify, Bolt). Suelen acumular muchos kilómetros de ciudad, mucha carga rápida y desgaste interior acelerado.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>Batería LFP (Litio-ferrofosfato)</dt>
+        <dd>Es un tipo de batería que Tesla empezó a montar en los Model 3 de 2021 fabricados en Shanghái. Es muy buscada porque dura más ciclos de carga que las baterías tradicionales y se puede cargar al 100% todos los días sin dañarla.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>MCU (Media Control Unit)</dt>
+        <dd>Es el ordenador principal que controla la pantalla táctil, los mapas y el entretenimiento. Si falla fuera de garantía, repararlo o cambiarlo es caro (más de 1.500 €).</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>Bomba de calor (Heat pump)</dt>
+        <dd>Es el sistema de climatización (aire acondicionado y calefacción) que llevan los Model 3 desde 2021. Es muy eficiente para no gastar batería en invierno, pero si falla, la reparación es costosa.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>Brazos de suspensión y silentblocks</dt>
+        <dd>Son las piezas metálicas y de goma que unen las ruedas al chasis y absorben los baches. Como los coches eléctricos pesan mucho, en los Model 3 suelen desgastarse alrededor de los 80.000–130.000 km y empiezan a hacer un chirrido (como un colchón viejo) al girar o pasar badenes.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>Código DOT (en los neumáticos)</dt>
+        <dd>Son 4 números grabados en el lateral de la rueda dentro de un óvalo (por ejemplo, 2423 significa fabricado en la semana 24 del año 2023). Sirve para saber si las ruedas son nuevas o llevan años caducadas aunque tengan dibujo.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>Batería de 12V</dt>
+        <dd>Igual que un coche de gasolina, el Tesla lleva una batería pequeña de 12V aparte de la batería grande que mueve el coche. Sirve para encender las pantallas, abrir las puertas y alimentar los ordenadores. Suele durar entre 3 y 5 años; si muere de repente, el coche no arranca.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt>Baliza V16 conectada</dt>
+        <dd>Es la luz de emergencia amarilla con geolocalización que sustituye a los triángulos de emergencia en España (obligatoria desde enero de 2026).</dd>
+      </div>
+      </dl>
+    </details>
+
+    <p class="footer-note">Tu progreso y tus notas se guardan automáticamente en este navegador.</p>
+  </div>
+
+  <script>
+    (function() {
+      const STORAGE_KEY = 'tesla_m3_2021_checklist_v1';
+      const NOTES_KEY = 'tesla_m3_2021_notes_v1';
+      const checkboxes = Array.from(document.querySelectorAll('.item-cb'));
+      const progressText = document.getElementById('progress-text');
+      const progressPct = document.getElementById('progress-pct');
+      const progressFill = document.getElementById('progress-fill');
+      const notesEl = document.getElementById('visit-notes');
+
+      function loadState() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function updateUI() {
+        const total = checkboxes.length;
+        let done = 0;
+        checkboxes.forEach(cb => {
+          const row = cb.closest('.item');
+          if (cb.checked) {
+            done++;
+            row.classList.add('checked');
+          } else {
+            row.classList.remove('checked');
+          }
+        });
+
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        progressText.textContent = `${done} de ${total} revisados`;
+        progressPct.textContent = `${pct}%`;
+        progressFill.style.width = `${pct}%`;
+
+        document.querySelectorAll('.category-section').forEach(sec => {
+          const secCbs = Array.from(sec.querySelectorAll('.item-cb'));
+          const secDone = secCbs.filter(c => c.checked).length;
+          sec.querySelector('.cat-count').textContent = `${secDone}/${secCbs.length}`;
+        });
+      }
+
+      const saved = loadState();
+      checkboxes.forEach(cb => {
+        cb.checked = Boolean(saved[cb.dataset.id]);
+        cb.addEventListener('change', () => {
+          const state = loadState();
+          state[cb.dataset.id] = cb.checked;
+          saveState(state);
+          updateUI();
+        });
+      });
+
+      try {
+        notesEl.value = localStorage.getItem(NOTES_KEY) || '';
+      } catch (e) {}
+      notesEl.addEventListener('input', () => {
+        try {
+          localStorage.setItem(NOTES_KEY, notesEl.value);
+        } catch (e) {}
+      });
+
+      document.querySelectorAll('.filters .btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const filter = btn.dataset.filter;
+          document.querySelectorAll('.item').forEach(item => {
+            const groups = item.dataset.groups.split(' ');
+            if (filter === 'all' || groups.includes(filter)) {
+              item.classList.remove('hidden');
+            } else {
+              item.classList.add('hidden');
+            }
+          });
+          document.querySelectorAll('.category-section').forEach(sec => {
+            const visibleItems = sec.querySelectorAll('.item:not(.hidden)').length;
+            sec.style.display = visibleItems > 0 ? '' : 'none';
+          });
+        });
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        if (!confirm('¿Reiniciar todas las casillas marcadas?')) return;
+        checkboxes.forEach(cb => cb.checked = false);
+        saveState({});
+        updateUI();
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
