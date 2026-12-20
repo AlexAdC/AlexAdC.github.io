@@ -4,6 +4,9 @@ const button = document.querySelector("#workspace-account");
 const dialog = document.querySelector("#workspace-account-dialog");
 const title = document.querySelector("#workspace-account-title");
 const signIn = document.querySelector("#workspace-sign-in");
+const passwordForm = document.querySelector("#workspace-password-sign-in");
+const signInWithPassword = passwordForm.querySelector("button");
+const emailOption = document.querySelector("#workspace-email-option");
 const emailForm = document.querySelector("#workspace-email-request");
 const email = document.querySelector("#workspace-sign-in-email");
 const sendLink = emailForm.querySelector("button");
@@ -11,12 +14,17 @@ const codeOption = document.querySelector("#workspace-code-option");
 const codeForm = document.querySelector("#workspace-code-sign-in");
 const verifyCode = codeForm.querySelector("button");
 const emailAddress = document.querySelector("#workspace-email");
+const passwordSettings = document.querySelector("#workspace-password-settings");
+const passwordUpdateForm = document.querySelector("#workspace-password-update");
+const savePassword = passwordUpdateForm.querySelector("button");
 const signOut = document.querySelector("#workspace-sign-out");
 const status = document.querySelector("#workspace-account-status");
 let connection;
 let resendTimer;
+let accountId;
 
 function setSignInBusy(busy) {
+  signInWithPassword.disabled = busy;
   sendLink.disabled = busy || Boolean(resendTimer);
   verifyCode.disabled = busy;
 }
@@ -51,6 +59,12 @@ function showEmailError(error) {
   }
 }
 
+function clearPasswords() {
+  passwordForm.elements.password.value = "";
+  passwordUpdateForm.elements.password.value = "";
+  passwordUpdateForm.elements.confirmation.value = "";
+}
+
 function showAccount(user) {
   const signedIn = Boolean(user);
   button.textContent = signedIn ? "Account" : "Sign in";
@@ -59,11 +73,17 @@ function showAccount(user) {
   signOut.hidden = !signedIn;
   emailAddress.hidden = !user?.email;
   emailAddress.textContent = user?.email ?? "";
-  if (signedIn) {
-    status.textContent = "";
-    codeForm.reset();
-    codeOption.open = false;
-  }
+  passwordSettings.hidden = !user?.email;
+  passwordUpdateForm.elements.email.value = user?.email ?? "";
+  if (accountId === user?.id) return;
+
+  accountId = user?.id;
+  status.textContent = "";
+  clearPasswords();
+  codeForm.reset();
+  emailOption.open = false;
+  codeOption.open = false;
+  passwordSettings.open = false;
 }
 
 function connect() {
@@ -84,6 +104,11 @@ button.addEventListener("click", () => {
 });
 connect().catch(() => {});
 
+dialog.addEventListener("close", clearPasswords);
+emailOption.addEventListener("toggle", () => {
+  if (emailOption.open && !email.value) email.value = passwordForm.elements.email.value;
+});
+
 const callbackUrl = new URL(location.href);
 const emailLinkResult = callbackUrl.searchParams.get("sign-in");
 const fragment = new URLSearchParams(callbackUrl.hash.slice(1));
@@ -93,11 +118,38 @@ if (expired || emailLinkResult === "failed" || fragment.has("error") || fragment
   if (fragment.has("error") || fragment.has("error_code")) callbackUrl.hash = "";
   history.replaceState(history.state, "", callbackUrl);
   dialog.showModal();
+  emailOption.open = true;
   codeOption.open = true;
   status.textContent = expired
     ? "This sign-in link has expired or was already used. Request a new email and use the latest link or code."
     : "This email link could not sign you in. Request a new email or enter the one-time code.";
 }
+
+passwordForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (signInWithPassword.disabled || accountId) return;
+  const credentials = {
+    email: passwordForm.elements.email.value.trim(),
+    password: passwordForm.elements.password.value
+  };
+  setSignInBusy(true);
+  status.textContent = "";
+  try {
+    const client = await connect();
+    const { error } = await client.auth.signInWithPassword(credentials);
+    if (error) {
+      status.textContent = error.status === 429 || error.code === "over_request_rate_limit"
+        ? "Too many sign-in attempts. Try again in a few minutes."
+        : "Check your email and password, or sign in with an email link.";
+      return;
+    }
+    dialog.close();
+  } catch {
+    status.textContent = "Could not connect to the sign-in service. Check your connection and try again.";
+  } finally {
+    setSignInBusy(false);
+  }
+});
 
 emailForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -150,7 +202,49 @@ codeForm.addEventListener("submit", async event => {
   }
 });
 
+passwordUpdateForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!accountId || passwordSettings.hidden || savePassword.disabled || signOut.disabled) return;
+  const { password, confirmation } = passwordUpdateForm.elements;
+  if (password.value !== confirmation.value) {
+    status.textContent = "The passwords do not match.";
+    confirmation.focus();
+    return;
+  }
+
+  const owner = accountId;
+  const newPassword = password.value;
+  savePassword.disabled = true;
+  signOut.disabled = true;
+  status.textContent = "";
+  try {
+    const client = await connect();
+    if (accountId !== owner) return;
+    const { error } = await client.auth.updateUser({ password: newPassword });
+    if (accountId !== owner) return;
+    if (error) {
+      if (["reauthentication_needed", "session_expired", "session_not_found"].includes(error.code)) {
+        status.textContent = "Sign in again before setting a password.";
+      } else if (error.code === "weak_password" || error.code === "same_password") {
+        status.textContent = error.message;
+      } else {
+        status.textContent = "Could not save your password. Try again.";
+      }
+      return;
+    }
+    clearPasswords();
+    passwordSettings.open = false;
+    status.textContent = "Password saved. You can now sign in with it on another device.";
+  } catch {
+    if (accountId === owner) status.textContent = "Could not connect to save your password. Try again.";
+  } finally {
+    savePassword.disabled = false;
+    signOut.disabled = false;
+  }
+});
+
 signOut.addEventListener("click", async () => {
+  if (signOut.disabled) return;
   signOut.disabled = true;
   try {
     const client = await connect();

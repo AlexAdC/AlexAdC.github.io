@@ -85,19 +85,36 @@
   <dialog class="account-dialog" id="workspace-account-dialog" aria-labelledby="workspace-account-title">
     <h2 id="workspace-account-title">Sign in to Alex OS</h2>
     <div id="workspace-sign-in">
-      <form id="workspace-email-request">
-        <label>Email <input id="workspace-sign-in-email" name="email" type="email" autocomplete="email" required></label>
-        <button class="button primary" type="submit">Send sign-in email</button>
+      <form id="workspace-password-sign-in" method="dialog">
+        <label>Email <input name="email" type="email" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button primary" type="submit">Sign in</button>
       </form>
-      <details class="account-code" id="workspace-code-option">
-        <summary>Use a code</summary>
-        <form id="workspace-code-sign-in">
-          <label>One-time code <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required></label>
-          <button class="button" type="submit">Sign in with code</button>
+      <details class="account-option" id="workspace-email-option">
+        <summary>Use an email link or code</summary>
+        <form id="workspace-email-request">
+          <label>Email <input id="workspace-sign-in-email" name="email" type="email" autocomplete="email" required></label>
+          <button class="button" type="submit">Send sign-in email</button>
         </form>
+        <details class="account-option" id="workspace-code-option">
+          <summary>Use a code</summary>
+          <form id="workspace-code-sign-in">
+            <label>One-time code <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required></label>
+            <button class="button" type="submit">Sign in with code</button>
+          </form>
+        </details>
       </details>
     </div>
     <p id="workspace-email" hidden></p>
+    <details class="account-option" id="workspace-password-settings" hidden>
+      <summary>Set or change password</summary>
+      <form id="workspace-password-update" method="dialog">
+        <input type="email" name="email" autocomplete="username" readonly hidden>
+        <label>New password <input name="password" type="password" autocomplete="new-password" required></label>
+        <label>Confirm password <input name="confirmation" type="password" autocomplete="new-password" required></label>
+        <button class="button" type="submit">Save password</button>
+      </form>
+    </details>
     <p id="workspace-account-status" role="status"></p>
     <form class="account-actions" method="dialog">
       <button class="button" id="workspace-sign-out" type="button" hidden>Sign out</button>

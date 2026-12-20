@@ -126,8 +126,8 @@ html { scroll-padding-top: 85px; }
 .account-dialog form, .account-dialog label { display: grid; gap: 8px; }
 .account-dialog input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
 .account-dialog p { margin-block: 8px; overflow-wrap: anywhere; }
-.account-dialog .account-code { margin-top: 12px; }
-.account-dialog .account-code form { margin-top: 8px; }
+.account-dialog .account-option { margin-top: 12px; }
+.account-dialog .account-option form { margin-top: 8px; }
 .account-dialog .account-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
 .page { padding-block: 34px 46px; }
 .home-heading {
