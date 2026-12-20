@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koala Sampler course</title>
+<meta name="claude:search" content="A self-paced course for learning the Koala Sampler app on iPhone and iPad, split into twenty short lessons of five to ten minutes plus five example song projects with pad plans and arrangements. Each lesson has a tickable checklist of moves to practise and a test exercise, and progress lights up a board of colourful sampler pads. Laid out for reading on a landscape iPad with a lesson sidebar, like a workbook or tutorial guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1eb,#2a2b30);--side:light-dark(#e8e3da,#222327);--card:light-dark(#fffdf9,#33343a);--ink:light-dark(#25262b,#f1eee8);--mute:light-dark(#65646a,#b3b1ad);--line:light-dark(#d9d3c8,#45464d);--acc:#ff6f5e;--accink:light-dark(#c8402f,#ff8f80);--m1:#ff8a7a;--m2:#ffc857;--m3:#6fd3b8;--m4:#79b8f2;--m5:#b99cff;--m6:#f59ad1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,"Nunito Sans",sans-serif;font-weight:600;line-height:1.08;margin:0}
+a{color:var(--accink)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.k{font-weight:800;font-size:.86em;letter-spacing:.01em;background:color-mix(in srgb,var(--ink) 9%,transparent);padding:1px 6px;border-radius:6px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);height:100%}
+nav{background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:22px 14px 40px}
+nav .brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px;font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;text-decoration:none;color:var(--ink)}
+nav .brand svg{flex:none}
+.tot{margin:0 8px 18px}
+.tot .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.tot .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.tot small{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.mh{font-size:14px;font-weight:800;color:var(--mute);margin:16px 8px 4px;display:flex;align-items:center;gap:8px}
+.mh b{width:10px;height:10px;border-radius:3px;flex:none}
+nav a.l{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:15.5px;line-height:1.25}
+nav a.l:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+nav a.l[aria-current]{background:var(--card);box-shadow:0 1px 0 var(--line)}
+nav a.l .n{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+nav a.l.done .n{background:var(--c);color:#26272b}
+nav a.l .f{margin-left:auto;font-size:13px;color:var(--mute);flex:none}
+nav .extra{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+main{overflow-y:auto;padding:36px max(4vw,20px) 80px}
+.view{display:none;max-width:1040px;margin:0 auto}
+.view.on{display:block}
+@media (max-width:820px){.app{grid-template-columns:1fr;height:auto}nav{border-right:0;border-bottom:1px solid var(--line);padding:14px 10px;display:flex;gap:6px;overflow-x:auto;align-items:center}nav .brand{padding:0 8px;flex:none}nav .tot,nav .mh,nav .extra{display:none}nav a.l{flex:none}nav a.l .t,nav a.l .f{display:none}main{overflow:visible}}
+</style>
+<div class="app">
+<nav id="nav" aria-label="Lessons">
+ <a class="brand" href="#home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="15" height="15" rx="4" fill="var(--m1)"/><rect x="18" y="1" width="15" height="15" rx="4" fill="var(--m2)"/><rect x="1" y="18" width="15" height="15" rx="4" fill="var(--m3)"/><rect x="18" y="18" width="15" height="15" rx="4" fill="var(--m4)"/></svg>Koala course</a>
+ <div class="tot"><div class="bar"><i id="totbar"></i></div><small id="tottxt">0 of 0 steps done</small></div>
+ <div id="navlist"></div>
+ <div class="extra"><a class="l" href="#reference"><span class="n">?</span><span class="t">Quick reference</span></a></div>
+</nav>
+<main id="main">
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;margin-bottom:44px}
+.hero h1{font-size:clamp(34px,4.4vw,50px);margin-bottom:16px}
+.hero p{margin:0 0 14px;max-width:62ch}
+.hero .go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--acc);color:#26272b;font-weight:800;text-decoration:none;margin-top:6px}
+.board{background:light-dark(#3a3b41,#1d1e22);border-radius:26px;padding:18px;box-shadow:0 18px 40px -18px rgba(20,20,30,.5)}
+.board .top{display:flex;justify-content:space-between;color:#d9d6cf;font-size:13px;padding:0 4px 12px}
+.pads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pad{aspect-ratio:1;border:0;border-radius:14px;background:#4a4b52;color:#e9e6df;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:9px;text-align:left;text-decoration:none;font-size:12.5px;line-height:1.15;position:relative;overflow:hidden;transition:transform .12s}
+.pad:active{transform:scale(.96)}
+.pad b{font-size:15px;font-family:Fredoka,sans-serif}
+.pad i{position:absolute;left:0;bottom:0;height:5px;background:var(--c);width:0}
+.pad.done{background:var(--c);color:#26272b}
+.pad.done i{display:none}
+.cap{grid-column:1/-1;aspect-ratio:auto;min-height:56px;flex-direction:row;align-items:center}
+.board .legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:#d9d6cf;font-size:13px;padding:14px 4px 0}
+.board .legend span{display:flex;align-items:center;gap:6px}
+.board .legend b{width:10px;height:10px;border-radius:3px}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.info h2{font-size:26px;margin-bottom:12px}
+.info ul{padding-left:20px;margin:0}
+.info li{margin-bottom:6px}
+.tw{overflow-x:auto;grid-column:1/-1}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+@media (max-width:1000px){.hero,.info{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
+</style>
+<section class="view" id="v-home">
+ <div class="hero">
+  <div>
+   <h1>Learn Koala Sampler in 20 short lessons</h1>
+   <p>Each lesson takes 5 to 10 minutes, about 2.6 hours in all, and ends with a capstone track. Work through the checklist with Koala open beside you, and tick a step only once you can do it without reading the notes.</p>
+   <p>Then build five example songs, from kitchen-sound boom bap to resampled jungle, each with a pad plan, an arrangement and a step-by-step checklist.</p>
+   <p>Every pad on the board is a lesson or song. It fills with colour as you tick its steps; tap one to jump in.</p>
+   <a class="go" id="resume" href="#lesson-1">Start lesson 1</a>
+  </div>
+  <div class="board" aria-label="Lesson progress board">
+   <div class="top"><span>BANK A · course</span><span id="boardpct">0%</span></div>
+   <div class="pads" id="pads"></div>
+   <div class="legend" id="legend"></div>
+  </div>
+ </div>
+ <div class="info">
+  <div>
+   <h2>What you need</h2>
+   <ul>
+    <li>Koala Sampler on an iPhone or iPad. Button names here follow the official phone manual; the iPad shows more at once but uses the same names.</li>
+    <li>Headphones, because monitoring the mic through the speaker causes feedback.</li>
+    <li>A song file in the Files app and a short video in Photos, for the import lessons.</li>
+   </ul>
+  </div>
+  <div>
+   <h2>A habit that helps</h2>
+   <p style="margin:0">Start each module with <span class="k">MENU</span> › <span class="k">NEW</span>, then <span class="k">SAVE AS</span> a name like “Module 3”. Koala autosaves every change on iOS, so one song per module keeps your experiments apart.</p>
+  </div>
+  <div class="tw">
+   <h2>Free app vs add-ons</h2>
+   <table class="stack">
+    <thead><tr><th>Version</th><th>What it adds</th><th>Lessons that need it</th></tr></thead>
+    <tbody>
+     <tr><td>Base app</td><td>64 pads, mic, import and resampling, sample editor, split stems, sequencer, 16 Perform effects, song recording, export</td><td>All others</td></tr>
+     <tr><td>SAMURAI</td><td>Time stretch (5 modes), piano roll and pitch bend, auto-chop and Chopper, 3-band EQ, Quokka synth, MIDI Out pads, automation, Pocket Operator sync</td><td>7, 8 (stretch), 9 (EQ), 12 (piano roll), 13 (automation), 19, 20 (MIDI Out)</td></tr>
+     <tr><td>MIXER</td><td>4 buses plus a main channel, 5 effect slots each, 30+ mixer effects, AUv3 plugins on pads and in slots</td><td>15, 16 (bus resampling), 20 (plugins)</td></tr>
+    </tbody>
+   </table>
+   <p style="color:var(--mute);font-size:14px">Add-on contents from the manual’s <a href="https://metawork-studio.github.io/koala-documentation/mobile/10-in-app-purchases/">in-app purchases page</a>. Every add-on lesson includes a free workaround or can be skipped.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-size:15px;margin-bottom:10px}
+.lhead .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.lhead .chip b{width:10px;height:10px;border-radius:3px}
+.lhead .tag{background:var(--acc);color:#26272b;border-color:transparent;font-weight:800}
+.lesson h1{font-size:clamp(32px,4vw,46px);margin-bottom:14px}
+.lesson .intro{max-width:70ch;margin:0 0 22px;font-size:18px}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.steps li{border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps label{display:flex;gap:14px;align-items:flex-start;padding:13px 16px;min-height:52px;cursor:pointer}
+.steps input{appearance:none;flex:none;width:26px;height:26px;margin:1px 0 0;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+.steps input:checked{background:var(--c);border-color:var(--c)}
+.steps input:checked::after{content:"";width:11px;height:6px;border-left:3px solid #26272b;border-bottom:3px solid #26272b;transform:rotate(-45deg) translate(1px,-1px)}
+.steps input:checked+span{color:var(--mute)}
+.lprog{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:15px;color:var(--mute)}
+.lprog .bar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.lprog .bar i{display:block;height:100%;background:var(--c);width:0;transition:width .3s}
+.lprog button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 12px;font-size:14px}
+aside.side{display:grid;gap:16px}
+.box{border-radius:18px;padding:18px 20px;background:var(--card);border:1px solid var(--line)}
+.box h3{font-size:20px;margin-bottom:6px}
+.box p{margin:0}
+.box.test{background:color-mix(in srgb,var(--c) 26%,var(--card));border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+.box.src{font-size:14.5px;color:var(--mute)}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:30px}
+.pn a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);max-width:48%}
+.pn a small{color:var(--mute);font-size:13px}
+.pn a.next{margin-left:auto;text-align:right}
+@media (max-width:1000px){.lgrid{grid-template-columns:1fr}}
+.pp{list-style:none;margin:6px 0 0;padding:0;font-size:15px}
+.pp li{padding:7px 0;border-top:1px solid var(--line);line-height:1.4}
+.pp li:first-child{border-top:0}
+.arr{display:grid;gap:10px;margin-top:8px}
+.arr div{font-size:14.5px;line-height:1.35}
+.arr .bh{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.arr .bh span{color:var(--mute);font-weight:600}
+.arr i{display:block;height:12px;border-radius:5px;background:var(--c);margin:4px 0}
+.arr small{color:var(--mute);font-size:13.5px}
+.uses{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.uses a{display:inline-grid;place-items:center;min-width:44px;min-height:40px;padding:0 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);text-decoration:none;font-weight:800;font-size:14px}
+</style>
+<div id="lessons"></div>
+
+<style>
+.ref h1{font-size:clamp(32px,4vw,46px);margin-bottom:12px}
+.ref .tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 10px;margin:18px 0}
+.ref .reset{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ref .reset button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.ref .reset button.danger{background:var(--acc);color:#26272b;border-color:transparent;font-weight:800}
+</style>
+<section class="view ref" id="v-reference">
+ <h1>Quick reference</h1>
+ <p style="max-width:68ch;margin:0">The gestures Koala relies on, in one place. Most of the app is touch-and-hold, swipe or drag rather than menus.</p>
+ <div class="tw"><table class="stack"><thead><tr><th>Where</th><th>Gesture</th><th>What it does</th></tr></thead><tbody id="reftable"></tbody></table></div>
+ <p style="color:var(--mute);font-size:14px">Sources: the official <a href="https://metawork-studio.github.io/koala-documentation/mobile">Koala Sampler manual (mobile)</a>, chapters 3 to 10. Checked 20 December 2026.</p>
+ <div class="reset"><button id="rs1" type="button">Reset all progress</button><span id="rsq" hidden>Clear every tick? <button class="danger" id="rsy" type="button">Yes, clear</button> <button id="rsn" type="button">Cancel</button></span></div>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const MODS=[
+{t:"Orientation and capturing sound",c:"var(--m1)",src:[["General overview","https://metawork-studio.github.io/koala-documentation/mobile/2-general-overview/"],["Quick guide","https://metawork-studio.github.io/koala-documentation/mobile/3-quick-guide/"],["Sample chapter","https://metawork-studio.github.io/koala-documentation/mobile/4-sample/"]],L:[
+{t:"Tour of the app",m:5,i:"Koala has three working screens and a menu. SAMPLE holds 64 pads in four banks (A–D) where you record and edit sounds. SEQUENCE is where you record and play patterns. PERFORM is for playing the song live with effects. The burger icon opens MENU for saving, loading, import, export and settings.",s:["Open the SAMPLE, SEQUENCE and PERFORM screens in turn","Switch between banks A, B, C and D on the SAMPLE screen","Open MENU and read the song name, song size, free storage and RAM","Tap NEW to start a blank song, then SAVE AS “Module 1”","Open SETTINGS and find the GENERAL, AUDIO, MIDI and EXTRAS pages","In GENERAL, note whether “Hold to record” is on, because it changes how Lesson 2 works","Turn on “Show EQ” and the MUTE/SOLO buttons now, so they are there in later lessons","Find UNDO and REDO; they step through every edit, including samples, mixer and effects"],x:"Close the app, reopen it and confirm “Module 1” loads automatically. Then say out loud what each of the three screens is for."},
+{t:"Record from the mic",m:8,i:"Touch and hold an empty pad to record; let go to stop. Koala trims silence at the start and boosts quiet takes automatically.",s:["Hold an empty pad, make a sound, release; tap the pad to hear it","Record hands-free: swipe up from the pad to the HOLD marker, then tap the pad again to stop","Chain pads: while recording, tap another empty pad to jump there with no gap (needs a locked recording, or “Hold to record” off)","Tap FX and try each of the 8 input effects while recording: More Bass, More Treble, Fuzz, Robot, Reverb, 8ve Up, 8ve Down, Bass Synth","In AUDIO settings, find the auto-trim and auto-normalize switches (leave them on for now)","Record the same sound twice, once close to the mic and once far away, and compare"],x:"Build a “kitchen kit” on A1–A4: a knock on the table (kick), a clap (snare), keys or a shaker (hat), and one sound through Robot or 8ve Down."},
+{t:"Loop recording, monitoring and resampling",m:7,i:"Koala can record in time with the beat, and it can record its own output onto a new pad. Resampling is how you layer sounds and print effects.",s:["Put on headphones and tap the Monitor button to hear the input live","Loop-record: swipe down from an empty pad to the LOOP marker; Koala counts in, starts on the next bar line and stops on a bar line","Change the input source to RESAMPLE FROM APP","Tap an empty pad to start, play two or three pads, then tap the target pad again to stop","Resample while holding a Perform effect, so the effect is printed into the new sample","If your iOS version shows a SYSTEM source, record audio playing from another app","Switch the input source back to the mic when done"],x:"Resample your four kitchen sounds, played as a quick fill, into one new pad: A5."},
+{t:"Import audio, video and the samples browser",m:8,i:"Any audio format iOS plays can be imported; files with more than two channels become stereo. Audio can also be pulled out of videos.",s:["MENU › IMPORT AUDIO: preview a file, tap LOAD to put it on the next free pad","Import again, but drag the file onto a specific pad","Set the input source to IMPORT FILE, then tap an empty pad to open the picker directly","Open the SAMPLES browser (bottom right) and use ADD LOCATION to pin a favourite folder; EDIT removes it","Use multi-select in the browser to load several samples at once","Browse a saved Koala song in SAMPLES and load just one bank or one sample from it","MENU › IMPORT VIDEO: preview a video, tap USE to extract its audio to the next free pad","Drag a full pad onto an empty pad to copy it","Drag a full pad onto another full pad and try MERGE, SWAP and add-to-end (settings get baked in)"],x:"Fill bank B with one imported loop, one sound from a video, and a merged pad made from two kitchen sounds."}]},
+{t:"Shaping samples",c:"var(--m2)",src:[["Sample chapter","https://metawork-studio.github.io/koala-documentation/mobile/4-sample/"]],L:[
+{t:"Pad controls: volume, pitch, pan",m:6,i:"The quick controls on the SAMPLE screen act on the selected pad without opening an editor.",s:["Select a pad, hold VOL and slide to change its level","Hold PITCH and slide; hold PAN and slide","Double-tap any control to reset it","Tap a value readout and type an exact number","In GENERAL settings, switch pitch between fine tuning and whole semitones; keep the one you prefer","Hold EDIT and tap several pads, then change VOL once to adjust them all","Delete a pad with DELETE › OK; then hold DELETE and tap pads to delete several without confirming","Use UNDO to bring a deleted pad back"],x:"Tune your kitchen kick down and snare up until they sound like a kit, and pan the hat slightly right."},
+{t:"The sample editor",m:10,i:"Tap EDIT to open the editor. On a phone its controls span three pages, so swipe to find them all.",s:["Drag the corners of the highlighted selection to set start and end; pinch to zoom","Toggle ONE SHOT: on plays the whole sample from a tap, off plays only while you hold","Turn on REVERSE and listen","Open the LOOP menu and try LOOP, PING PONG, LOOP POINT and CROSSFADE (with a loop on, ONE SHOT becomes HOLD: tap to start, tap to stop)","Use ATTACK to soften the start and RELEASE to add a fade-out","Slide TONE left for a low-pass, right for a high-pass","Put two pads in the same CHOKE group (1–6) so one cuts the other off; try SELF on a long sample","Switch QUALITY between HI-QUALITY, CLASSIC and RETRO and lower the sample rate for a lo-fi sound","Open the TOOLS menu (arrow, top right) and try LABEL, COLOR, CROP and NORMALIZE","Use MAKE MONO on a stereo sample (keep L, keep R, or mix)"],x:"Make an open and a closed hi-hat from one recording, put both in choke group 1, and check the closed hat cuts off the open one."},
+{t:"Chopping a sample",m:10,tag:"SAMURAI",i:"Auto-chop slices one sample across free pads. Apply volume, pitch, tone, stretch and reverse first, because they are baked into the slices.",s:["Import a drum break, then TOOLS › AUTO-CHOP","TRANSIENTS mode: swipe the chops bar to set the number of slices (it turns red if there aren’t enough free pads)","EQUAL mode: split into equal parts, good for loops in strict time","LAZY mode: tap the waveform to preview, tap the blue stripe below it to drop markers, drag markers to move them","Try the options KEEP ORIGINAL, CHOKE GROUP, ONESHOT and PLAYTHRU before confirming","Convert a pad with TOOLS › CONVERT TO CHOPPER and drag the CHOPS bar","In the Chopper, switch TRIGGER MODE between NOTE, VELOCITY, RANDOM and NEXT","Use the Chopper’s EXTRACT SLICES (each slice to a pad) and EXTRACT PATTERN (rebuilds the original order as a sequence)"],f:"Copy the break to several pads by dragging, then set a different start and end on each in the editor.",x:"Chop a break into 8 pads and play a new rhythm from the slices."},
+{t:"Time stretch and stem splitting",m:8,tag:"SAMURAI for stretch",i:"Time stretch fits a loop to the song tempo. Stem splitting pulls drums, vocals, bass and other parts out of a full mix with on-device neural networks, and is free.",s:["In the editor, tap STRETCH, then tap the bar count on the selection to open TIMESTRETCH","Choose a length (1 beat to 16 bars, or CUSTOM) and tap PREVIEW","Compare the modes on one loop: MODERN (smooth), RETRO (granular), BEATS (drums), REPITCH (record speed-up), CYCLIC (90s jungle)","Remember: MODERN and REPITCH can’t be played chromatically; use RETRO, BEATS or CYCLIC for keyboard playback","Open TOOLS › SPLIT STEMS on a full song (first use downloads a few hundred MB)","Select DRUMS, VOCALS, BASS and OTHER; each lands on its own free pad","Compare FAST and HI QUALITY on the same file","Use MERGE SELECTED to make an instrumental (everything but vocals) on one pad"],f:"Without SAMURAI, set the song tempo to match the loop instead of stretching the loop.",x:"Split a song, then stretch its drum stem to exactly 2 bars at your song tempo."},
+{t:"Wave editor and EQ",m:7,tag:"SAMURAI for EQ",i:"The wave editor makes permanent cuts inside a sample. The MIX tab adds a per-pad 3-band EQ and, with MIXER, bus routing.",s:["Open TOOLS › EDIT to enter the wave editor","Set SNAP (FREE, 1/16, 1 BEAT, 1 BAR, 4 BARS), drag to select and pinch to zoom","Switch between WAVE and SPECTRUM views","CUT a section, PASTE it elsewhere, then UNDO","Try MODIFY › FADE IN, FADE OUT, TRIM SILENCE and REVERSE (these edits are destructive)","Open the MIX tab and drag the left pole (low shelf, high-pass at the bottom), the middle (bell) and the right (high shelf, low-pass at the bottom)","Double-tap a pole and swipe up or down to change its width (Q)","Toggle ENABLE to compare before and after; RESET to start over"],f:"Use the TONE control from Lesson 6 as a one-knob filter.",x:"Cut the low end from your hi-hats and add a little top end to your snare, then compare with ENABLE."}]},
+{t:"Sequencing beats",c:"var(--m3)",src:[["Sequence chapter","https://metawork-studio.github.io/koala-documentation/mobile/5-sequence/"],["Quick guide","https://metawork-studio.github.io/koala-documentation/mobile/3-quick-guide/"]],L:[
+{t:"Record your first beat",m:8,i:"A sequence is a pattern of pad hits up to 64 bars long. You record it live while the sequencer loops, and each pass adds to what is there.",s:["Open SEQUENCE and choose an empty sequence slot","Double-tap the tempo to open the TEMPO MENU; set 90 BPM by dragging, with TAP, or by tapping the number and typing","Check BEATS PER BAR is 4","Turn QUANTIZE on so notes snap to the nearest 1/16","Turn the metronome on","Open the BARS menu and set 2 bars with + and −","Tap record, play a kick on beats 1 and 3; on the next loop add the snare (recording overdubs)","Tap record again to switch to playback and listen","Use DOUBLE UP in the BARS menu to make it 4 bars with the notes duplicated"],x:"Record a 2-bar beat at 90 BPM with kick, snare and hats from your kitchen kit, then double it to 4 bars."},
+{t:"Edit notes in the grid",m:8,i:"Double-tap a sequence to open its note grid. Rows are pads, from bank A pad 1 down to bank D pad 16.",s:["Double-tap your sequence to open the grid","Tap an empty cell to add a note; tap a note to remove it","Drag a note’s start or end to change its length","Tap VEL and slide up or down on notes to change velocity; make every other hat quieter","Select several notes and use DELETE in the note menu","Use UNDO and REDO in the grid; each tap steps once","Back in the TEMPO MENU, drag the SWING bar and listen to the groove change","Hold CLEAR and tap KEYBOARD to clear only the current pad’s notes, then UNDO"],x:"Fix one late snare in the grid, add a ghost kick at low velocity, and set a swing amount you like."},
+{t:"Keyboard modes and melodies",m:8,tag:"SAMURAI for piano roll",i:"Keyboard mode plays one pad chromatically across the screen, so a single sample becomes an instrument.",s:["Select a melodic or bass sample and tap KEYBOARD","Open the KEYBOARD dropdown and try GRID, KEYBOARD, NOTE REPEAT and VELOCITY","Use the lock button to lock the visible keys so they don’t scroll","In VELOCITY mode, notice higher areas of a key play softer and lower areas louder","Use NOTE REPEAT to play a rolling hi-hat while holding a key","Record a 4-note bassline into the sequence in KEYBOARD mode","Tap the recorded notes to open the piano roll and move one note up an octave","Try PITCHBEND from the dropdown"],f:"Record the bassline again rather than editing it, or use the note grid to delete wrong notes.",x:"Add a 2-bar bassline to your beat, played chromatically from one recorded sound."},
+{t:"Build song sections",m:7,tag:"SAMURAI for automation",i:"Songs in Koala are made of several sequences you switch between. Copying and combining slots is the fastest way to make variations.",s:["Drag your beat to an empty slot to copy it, then remove the snare in the copy for a breakdown","Drag one sequence onto another and try MIX (length becomes the longer of the two)","Try ADD TO END to join two sequences into a longer one, and SWAP to reorder","While recording, tap another sequence slot to keep recording into it with no gap","Turn on “Advanced Quantization Options” in EXTRAS and pick a different QUANTIZE division, such as a triplet","Try LIVE QUANTIZE so pads snap as you play them","Use MENU › Resample Loop to print the selected sequence as a clean loop onto the next free pad","Record a knob or effect movement into a sequence and play it back (automation)","Drag a sequence you don’t want to the trash area to clear it"],x:"Make three sections: intro (hats only), main beat, and breakdown, each in its own slot."}]},
+{t:"Effects, mixer and resampling",c:"var(--m4)",src:[["Perform chapter","https://metawork-studio.github.io/koala-documentation/mobile/6-perform/"],["Effects chapter","https://metawork-studio.github.io/koala-documentation/mobile/9-effects/"]],L:[
+{t:"Perform effects",m:8,i:"The PERFORM screen has 16 effects on the whole mix. Touch to apply, slide to change the amount, let go to release. Signal flows from top left to bottom right.",s:["Open PERFORM, press play, and hold FILTER; slide up from the middle for high-pass, down for low-pass","Hold STUTTER and CUTTER; their horizontal bands are tempo divisions","Try PITCH and VIBROFLANGE, which change depending on the direction you slide from the middle","Try REVERB, DUB and TEMPO DELAY, letting go to hear the tails","Try CRUSH, RING, COMB, GATE, REVERSE, TALKBOX and DIRTY","Crank COMPRESSOR for a ducking, almost sidechained sound","Press HOLD to keep an effect on after you lift your finger","Layer two or three effects with several fingers (all 16 can run at once)","On a phone, find both effect pages (STRAWBERRY and VANILLA), then rotate to landscape to see all 16"],x:"Play your beat for 8 bars and build a transition: filter sweep, then stutter, then release on the downbeat."},
+{t:"The mixer",m:10,tag:"MIXER",i:"The mixer has four buses (A–D) and a MAIN channel, each with five effect slots. Pads are routed to buses from the SAMPLE screen.",s:["Route drums to BUS A and the bassline to BUS B from each pad’s MIX tab","Open the mixer (bottom right of PERFORM) and check the bus meters move","Drag each red level bar to balance the buses","Tap a channel label and rename it “Drums” or “Bass”","Use M to mute and S to solo a bus","Tap a free slot on BUS A and add COMPRESSOR; on BUS B add FILTER or DRIVE","Drag effects to reorder them; tap the power button to bypass one","Open an effect’s menu and try REPLACE, INFO and saving a preset","Build a MAIN chain: EQ then LIMITER","Remove an effect by holding its slot and dragging it to the trash"],f:"Balance pads with VOL in the SAMPLE screen and use Perform effects for colour.",x:"Get drums and bass sitting together with one effect on each bus and a limiter on MAIN."},
+{t:"Resampling through effects",m:6,tag:"MIXER for bus resampling",i:"Resampling turns any live performance or processed bus into a new sample you can chop and replay, the classic sampler trick.",s:["Set the input source to RESAMPLE FROM APP and pick an empty pad","Start recording, play the sequence, ride a Perform effect, stop","Edit the new pad: trim it and set ONE SHOT","With MIXER, choose RESAMPLE : BUS A to record only the drums","Resample a resample: process the new pad again with a different effect","Use add-to-end (drag pad onto pad) to build a longer phrase from two resamples"],x:"Make a brand-new 1-bar drum loop by resampling your beat through STUTTER, then sequence it."}]},
+{t:"Arranging and exporting",c:"var(--m5)",src:[["Perform chapter","https://metawork-studio.github.io/koala-documentation/mobile/6-perform/"],["Main menu chapter","https://metawork-studio.github.io/koala-documentation/mobile/7-main-menu/"]],L:[
+{t:"Perform and record a song",m:8,i:"Koala songs are performed rather than arranged on a timeline: you switch sequences and play effects live while Koala records the result as a WAV.",s:["Practise the order: intro → main → breakdown → main, switching sequences while playing","Choose MENU › RECORD SONG to arm recording","Press PLAY to start recording; perform your arrangement with effects","Before stopping, switch to an empty sequence or leave empty bars so effect tails ring out","Stop playback (or tap the recording timer) to finish","Name the file, then save or share it","Listen back and note one thing to improve, then record a second take"],x:"Record a full take of at least 32 bars without stopping."},
+{t:"Save, share and export",m:8,i:"Exports cover single samples, stems, mixes, MIDI and Ableton formats. Song options help keep files small.",s:["Use SAVE AS to make a version copy; confirm autosave by reopening the app","Open LOAD: preview a song with its play icon, sort by Recent, and switch between DEVICE and ICLOUD","EXPORT › SELECTED SAMPLE, choosing RAW (as recorded) or EDITED (with your edits)","EXPORT › CURRENT SEQUENCE as STEMS (one file per sample), MIXED, and BUSES","Set format (WAV, FLAC, AAC), sample rate and bit depth in the export window","Export CURR SEQUENCE MIDI","Export an ABLETON DRUM RACK, or an ABLETON LIVE SET if you use Live","Use SHARE KOALA SONG to send the .koala file to another device","In Song Options (cog by the song name), run DELETE UNUSED PADS and CROP ALL SAMPLES","In EXTRAS, SAVE TEMPLATE so NEW starts with your favourite kit"],x:"Export your track as a 24-bit WAV mix and as stems, then open both in the Files app."}]},
+{t:"Advanced sound sources",c:"var(--m6)",src:[["Sample chapter: Quokka, MIDI Out, plugins","https://metawork-studio.github.io/koala-documentation/mobile/4-sample/"],["AUv3 functionality","https://metawork-studio.github.io/koala-documentation/mobile/11-AUv3-functionality/"]],L:[
+{t:"The Quokka synth",m:8,tag:"SAMURAI",i:"Quokka is a polyphonic synth that lives on a pad. Play it with keyboard mode or the sequencer like any sample.",s:["Drag QUOKKA from SAMPLES › MORE onto a free pad and tap EDIT","OSC: sweep SHAPE from saw to square to sub to noise, then try MORPH and OCTAVE","Turn on MONO and GLIDE for a sliding bass","FILTER: choose a mode, then set CUTOFF, RES and DRIVE","LFO: pick a shape, set SPEED with tempo sync, choose a TARGET and DEPTH","ENV: shape the AMP envelope (A, D, S, R) and set the MOD envelope’s TARGET and DEPTH","PRESETS: load a FACTORY preset, change it, and SAVE it as your own"],f:"Record a hummed or whistled note and play it chromatically in keyboard mode with a RETRO-quality setting.",x:"Replace your sampled bassline with a Quokka bass preset you designed."},
+{t:"MIDI, plugins and Koala in other apps",m:8,tag:"SAMURAI / MIXER",i:"Koala can drive hardware over MIDI, host AUv3 instruments and effects, and run as an AUv3 inside hosts such as AUM.",s:["With SAMURAI, load MIDI-OUT from SAMPLES › MORE onto a pad and choose DEVICE and MIDI CHANNEL","In MIDI settings, set MIDI clock to SEND to sync external gear","If you have a MIDI controller, connect it and play pads from it","With MIXER, load an AUv3 instrument from SAMPLES › MORE onto a pad; use OPEN EDITOR and CONTROLS","Record a plugin’s output to a pad with RESAMPLE FROM APP","Load an AUv3 effect into a mixer slot","If you own the Koala AUv3 plugin, open it in a host and use INPUT to sample audio routed into it (stem splitting isn’t available there)"],f:"Skip this lesson. Nothing later depends on it.",x:"Sequence one external or plugin sound alongside your beat, and resample it to a pad."}]}
+];
+const CAP={t:"Capstone: a one-minute track",m:20,i:"Two 10-minute sessions. Make a track from nothing, using only sounds you record or import yourself, then export it.",s:["MENU › NEW, set a tempo between 80 and 100 BPM, SAVE AS “Capstone”","Record or import 4 drum sounds and trim, tune and choke them","Chop or loop one texture: a break, a field recording, or a video’s audio","Record a 2-bar beat, fix it in the grid and set swing","Add a bassline in keyboard mode (or Quokka)","Make three sections in separate sequence slots","Resample one section through a Perform effect into a new pad and use it as a fill","Balance levels (VOL or MIXER buses)","RECORD SONG: perform about one minute with at least two effect moves","Export the mix as WAV and the current sequence as stems","Share the .koala file to iCloud as a backup"],x:"Play the exported WAV to someone. If you did every step from memory, you’ve finished the course."};
+const SONGS=[
+{t:"Kitchen Table Boom Bap",g:"Boom bap hip-hop",bpm:90,m:40,c:"var(--m1)",i:"Every sound comes from your kitchen through the phone mic. Heavy swing, a layered snare and a dusty filter make it sound like an old record.",
+pads:["A1 Kick: knuckle knock on a wooden table; PITCH down, TONE left, ONE SHOT on","A2–A3 Snare layers: a flat-hand slap on the counter and a clap","A4 Closed hat: shaken keys, trimmed short, CHOKE 1","A5 Open hat: the same keys, longer, CHOKE 1","A6 Bass: one low hummed note through the Bass Synth input effect","A7 Snare: A2 and A3 resampled together into one pad","A8 Texture: a running tap or boiling kettle, LOOP with CROSSFADE, low volume"],
+secs:[["Intro",4,"Texture and hats"],["Verse",8,"Full beat and bassline"],["Break",4,"Kick and texture, filtered"],["Verse",8,"Full beat and bassline"],["Outro",4,"Texture fades out"]],
+s:["MENU › NEW, SAVE AS “Kitchen Boom Bap”, set 90 BPM with QUANTIZE on","Record A1–A6 following the pad plan","RESAMPLE FROM APP: play A2 and A3 together onto A7 to make one fat snare","Put both hats in CHOKE group 1 and check the closed hat cuts the open one","Slot 1 (2 bars): kick on beat 1 and the “and” of 2, snare on 2 and 4, hats on every 8th","Open the grid, lower the velocity of every second hat, then add swing in the TEMPO MENU","Slot 2: record a bassline on A6 in KEYBOARD mode that follows the kick","Drag slot 2 onto slot 1 and choose MIX to make the verse","Copy slots for the intro (hats and A8 only) and the break (kick and A8 only)","RECORD SONG: hold FILTER low-pass through the break and add DUB on the last bar of each verse","Export a 24-bit WAV mix"],
+x:"Swap one sound for something only your home has, such as a door, a pet bowl or a squeaky chair.",uses:[2,3,5,6,10,11,12,14,17]},
+{t:"Dusty Loop Flip",g:"Lo-fi hip-hop",bpm:82,m:45,c:"var(--m2)",tag:"SAMURAI recommended",i:"Record a short chord loop yourself, slice it into eight pieces and replay the slices in a new order. Retro quality and a loose groove give it the lo-fi sound.",
+pads:["A1–A8 Chord slices: a 2-bar loop you played (piano app, guitar or humming), chopped EQUAL into 8, ONESHOT on","B1 Kick: a soft thump on a cushion or closed book","B2 Snare: a pencil tap on a mug, with a little Reverb input effect","B3 Hat: a short “ts” from your mouth, TONE right","B4 Hiss: a fan or an untuned radio, looped, TONE left","B5 Bass: a hummed root note, played in KEYBOARD mode","C1–C8 Reversed slices: copies of A1–A8 with REVERSE on"],
+secs:[["Intro",4,"Slices and hiss, filtered"],["Main A",8,"Slices in new order, drums, bass"],["Main B",8,"A second slice order"],["Outro",4,"Reversed slices and hiss"]],
+s:["MENU › NEW, SAVE AS “Dusty Loop Flip”, set 82 BPM","Record or import a 2-bar chord loop that you made","STRETCH it to exactly 2 bars in RETRO mode (free: set the tempo to match the loop instead)","TOOLS › AUTO-CHOP › EQUAL with 8 slices onto A1–A8, ONESHOT on (free: copy the pad 8 times and set start and end by hand)","Hold EDIT, select A1–A8, set QUALITY to RETRO and lower the sample rate on all of them","Copy A1–A8 to bank C and turn on REVERSE for the copies","Slot 1: play the slices in a new order over 2 bars; slot 2: a different order","Add drums with heavy swing; leave QUANTIZE off on the hats for a loose feel","Loop the hiss on B4 under everything at low volume","Build the intro and outro slots, using bank C for the outro","RECORD SONG with a touch of CRUSH and TEMPO DELAY tails, then export"],
+x:"Resample the finished beat through CRUSH onto one pad, chop that and build a second version from it.",uses:[3,4,6,7,8,10,11,13,14]},
+{t:"Voice Memo House",g:"House",bpm:124,m:45,c:"var(--m3)",i:"A sung or spoken phrase pulled from one of your own videos becomes the hook. Four-on-the-floor drums, an off-beat bass and filter sweeps do the rest.",
+pads:["A1 Kick: a deep tap on a cardboard box or your chest; PITCH down, ATTACK at zero","A2 Clap: real claps recorded with the Reverb input effect","A3 Hat: a short “ts”, TONE right for a high-pass","A4 Vocal hook: 1–2 seconds cut from your own video","A5 Vocal stab: a copy of A4 with PITCH up 5 or 7 semitones","A6 Bass: a hum through 8ve Down or Bass Synth, played in KEYBOARD mode","A7 Riser: a long “shhh” resampled while sweeping FILTER"],
+secs:[["Intro",8,"Kick and hats"],["Build",8,"Clap, vocal hook, riser"],["Drop",16,"Everything"],["Break",8,"Vocal with reverb"],["Drop",16,"Everything, vocal stabs"]],
+s:["MENU › NEW, SAVE AS “Voice Memo House”, set 124 BPM","MENU › IMPORT VIDEO, choose a clip you filmed and tap USE","In the editor, trim the best 1–2 second phrase onto A4","Drag A4 to A5 to copy it, then raise PITCH on A5","Record A1–A3 and A6 following the pad plan","Slot 1: kick on every beat, hats on the off-beats, clap on 2 and 4","Slot 2: an off-beat bassline in KEYBOARD mode; MIX it into slot 1","Add vocal stabs from A4 and A5, then DOUBLE UP to make 16 bars","Make the riser: RESAMPLE FROM APP while holding a “shhh” pad and sweeping FILTER","Build intro, build, drop and break slots","RECORD SONG: hold COMPRESSOR for pumping in the drops and a high-pass FILTER in the build, then export"],
+x:"Make every sound from videos filmed on the same day.",uses:[2,3,4,5,6,10,12,13,14,16,17]},
+{t:"Field Recording Ambient",g:"Ambient",bpm:70,m:40,c:"var(--m4)",i:"Slow, spacious music built from sounds caught on a walk. Long loops, soft fades, reversed bells and plenty of reverb.",
+pads:["A1 Drone: wind, traffic or a fridge hum; LOOP with CROSSFADE, long ATTACK and RELEASE","A2 Pad: one long hummed note, PING PONG loop, played as chords in KEYBOARD mode","A3 Bell: a tapped glass, recorded with the Reverb input effect","A4 Reversed bell: a copy of A3 with REVERSE on","A5 Pulse: a footstep trimmed short as a soft kick","A6 Air: birds or distant voices, TONE right"],
+secs:[["Open",8,"Drone alone"],["Rise",8,"Pad chords join"],["Middle",16,"Bells, pulse, air"],["Fade",8,"Drone and reversed bells"]],
+s:["Take a 10-minute walk and record 4–6 sounds into a new song, using HOLD for longer takes","SAVE AS “Field Ambient” and set 70 BPM","Shape A1 and A2 with long loops, CROSSFADE or PING PONG, and slow ATTACK and RELEASE","Copy A3 to A4 and reverse it","Slot 1: 8 bars of drone only","Slot 2: play a slow 4-chord progression on A2 in KEYBOARD mode, one chord per 2 bars","Slot 3: sparse bells at low velocity, a footstep on beat 1, air in the background","Slot 4: drone with reversed bells leading into each bar","Use the grid to lengthen notes so sounds overlap","RECORD SONG for at least 2 minutes with REVERB and DUB on HOLD and gentle VIBROFLANGE","Switch to an empty slot and let the tails ring before stopping, then export a 24-bit WAV"],
+x:"Make each section sound like a different place on your walk.",uses:[2,6,10,11,12,13,14,17,18]},
+{t:"Resampled Jungle",g:"Jungle / drum and bass",bpm:170,m:60,c:"var(--m5)",tag:"SAMURAI",i:"Turn one of your own slow beats into a fast break, chop it, rearrange it and push it through resampling. A Quokka sub bass holds it down.",
+pads:["A1–A8 Break slices: your own beat, resampled, stretched with CYCLIC and chopped by TRANSIENTS","B1 Sub: QUOKKA with MONO and GLIDE, smooth SHAPE, low OCTAVE","B2 Growl: QUOKKA saw with FILTER DRIVE and an LFO on cutoff","B3 Stab: a hummed chord with long RELEASE","B4 Fill: the break resampled through STUTTER","B5 Rewind: a fill resampled through REVERSE and PITCH"],
+secs:[["Intro",8,"Stab and filtered break"],["Drop",16,"Break edits and sub"],["Switch",8,"New chop order, fills"],["Drop",16,"Growl joins"],["Outro",8,"Stab and rewind"]],
+s:["Open your Kitchen Boom Bap song (or any beat of yours) and use MENU › Resample Loop on a 2-bar drum slot","Load that pad into a new song, SAVE AS “Resampled Jungle”, set 170 BPM","STRETCH the loop with CYCLIC mode to fit 2 bars","TOOLS › AUTO-CHOP › TRANSIENTS into 8 slices with CHOKE GROUP on","Slot 1: rearrange the slices; use NOTE REPEAT on the snare for rolls","Load QUOKKA onto B1, design a sub and record a bassline in KEYBOARD mode","Record a cutoff movement on B2 into the sequence as automation","Resample the break through STUTTER onto B4 and through REVERSE and PITCH onto B5","Build intro, drop, switch and outro slots","RECORD SONG, then export it as STEMS and as a mix"],
+x:"Resample the first drop, chop it again and use the result as the second drop.",uses:[3,7,8,10,12,13,14,16,19]}
+];
+const REF=[["Sample","Hold an empty pad","Record from the current source; release to stop"],["Sample","Swipe up to HOLD","Keep recording hands-free; tap the pad to stop"],["Sample","Swipe down to LOOP","Bar-synced loop recording with count-in"],["Sample","Tap another empty pad while recording","Continue recording there with no gap"],["Sample","Drag pad onto empty pad","Copy the sample"],["Sample","Drag pad onto full pad","MERGE, SWAP or add to end"],["Sample","Hold VOL / PITCH / PAN and slide","Adjust; double-tap resets, tap the readout to type"],["Sample","Hold EDIT and tap pads","Select several pads to change together"],["Sample","Hold DELETE and tap pads","Delete without confirming"],["Sequence","Double-tap the tempo","Open the TEMPO MENU (BPM, swing, quantize)"],["Sequence","Double-tap a sequence","Open the note grid"],["Sequence","Drag sequence onto empty slot","Copy it"],["Sequence","Drag sequence onto another","MIX, ADD TO END or SWAP"],["Sequence","Drag sequence to the trash","Clear it"],["Sequence","Hold CLEAR and tap KEYBOARD","Clear only the current pad’s notes"],["Perform","Hold an effect and slide","Apply it; further means more"],["Perform","HOLD button","Keep effects on after lifting your fingers"],["Perform","Rotate the phone","See all 16 effects at once"],["Mixer","Hold a slot and drag up","Remove the effect"],["Anywhere","UNDO / REDO","Step back through any edit"]];
+
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const fmt=s=>esc(s).replace(/\b[A-Z][A-Z0-9-]+(?: [A-Z][A-Z0-9-]+)*\b/g,w=>w.length<2?w:`<span class="k">${w}</span>`);
+const all=[];let n=0;
+MODS.forEach((M,mi)=>M.L.forEach(L=>{n++;all.push({...L,n,id:"lesson-"+n,mi,M})}));
+all.push({...CAP,n:"C",id:"capstone",mi:5,M:{...MODS[5],t:"Capstone",c:"var(--acc)",src:[["Koala Sampler manual (mobile)","https://metawork-studio.github.io/koala-documentation/mobile"]]}});
+SONGS.forEach((S,k)=>all.push({...S,song:1,k:k+1,n:"S"+(k+1),id:"song-"+(k+1),mi:6,M:{t:"Example songs",c:S.c,src:[["Koala Sampler manual (mobile)","https://metawork-studio.github.io/koala-documentation/mobile"]]}}));
+const lab=L=>L.song?"song "+L.k:L.n==="C"?"capstone":"lesson "+L.n;
+const key=(L,i)=>"l"+L.n+"-"+i;
+let done={};
+try{done=JSON.parse(localStorage.getItem("koala-course-v1")||"{}")||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem("koala-course-v1",JSON.stringify(done))}catch(e){}};
+const cnt=L=>L.s.filter((_,i)=>done[key(L,i)]).length;
+
+document.getElementById("navlist").innerHTML=MODS.map((M,mi)=>`<div class="mh"><b style="background:${M.c}"></b>Module ${mi+1} · ${esc(M.t)}</div>`+all.filter(L=>L.mi===mi&&L.n!=="C").map(L=>`<a class="l" href="#${L.id}" data-id="${L.id}" style="--c:${L.M.c}"><span class="n">${L.n}</span><span class="t">${esc(L.t)}</span><span class="f"></span></a>`).join("")).join("")+`<div class="mh"><b style="background:var(--acc)"></b>Final project</div><a class="l" href="#capstone" data-id="capstone" style="--c:var(--acc)"><span class="n">★</span><span class="t">${esc(CAP.t)}</span><span class="f"></span></a><div class="mh"><b style="background:var(--m3)"></b>Example songs</div>`+all.filter(L=>L.song).map(L=>`<a class="l" href="#${L.id}" data-id="${L.id}" style="--c:${L.c}"><span class="n">${L.n}</span><span class="t">${esc(L.t)}</span><span class="f"></span></a>`).join("");
+
+document.getElementById("pads").innerHTML=all.map(L=>`<a class="pad${L.n==="C"?" cap":""}" href="#${L.id}" data-id="${L.id}" style="--c:${L.M.c}"><b>${L.n==="C"?"★":L.n}</b><span>${esc(L.t)}</span><i></i></a>`).join("");
+document.getElementById("legend").innerHTML=MODS.map((M,mi)=>`<span><b style="background:${M.c}"></b>${mi+1} ${esc(M.t)}</span>`).join("");
+
+document.getElementById("lessons").innerHTML=all.map((L,ix)=>{
+ const p=all[ix-1],x=all[ix+1];
+ return `<section class="view lesson" id="v-${L.id}" style="--c:${L.M.c}">
+ <div class="lhead"><span class="chip"><b style="background:${L.M.c}"></b>${L.song?"Example song":L.n==="C"?"Final project":"Module "+(L.mi+1)+" · "+esc(L.M.t)}</span>${L.song?`<span class="chip">${esc(L.g)}</span><span class="chip">${L.bpm} BPM</span>`:""}<span class="chip">${L.song?"About ":""}${L.m} min</span>${L.tag?`<span class="chip tag">${esc(L.tag)}</span>`:""}</div>
+ <h1>${L.song?"Song "+L.k+" — ":L.n==="C"?"":"Lesson "+L.n+" — "}${esc(L.t)}</h1>
+ <p class="intro">${fmt(L.i)}</p>
+ <div class="lgrid"><div>
+  <div class="lprog"><div class="bar"><i></i></div><span class="pc"></span><button type="button" class="clr">Clear</button></div>
+  <ul class="steps">${L.s.map((s,i)=>`<li><label><input type="checkbox" id="${key(L,i)}" data-k="${key(L,i)}"><span>${fmt(s)}</span></label></li>`).join("")}</ul>
+ </div><aside class="side">
+  ${L.song?`<div class="box"><h3>Pad plan</h3><ul class="pp">${L.pads.map(p=>`<li>${fmt(p)}</li>`).join("")}</ul></div>
+  <div class="box"><h3>Arrangement · ${L.secs.reduce((a,b)=>a+b[1],0)} bars</h3><div class="arr">${(mx=>L.secs.map(([nm,b,w])=>`<div><div class="bh">${esc(nm)}<span>${b} bars</span></div><i style="width:${b/mx*100}%"></i><small>${esc(w)}</small></div>`).join(""))(Math.max(...L.secs.map(s=>s[1])))}</div></div>`:""}
+  <div class="box test"><h3>${L.song?"Make it yours":"Test it"}</h3><p>${fmt(L.x)}</p></div>
+  ${L.song?`<div class="box"><h3>Skills it uses</h3><div class="uses">${L.uses.map(u=>`<a href="#lesson-${u}" aria-label="Lesson ${u}">${u}</a>`).join("")}</div></div>`:""}
+  ${L.f?`<div class="box"><h3>Free workaround</h3><p>${fmt(L.f)}</p></div>`:""}
+  <div class="box src">Manual: ${L.M.src.map(([t,u])=>`<a href="${u}">${esc(t)}</a>`).join(", ")}</div>
+ </aside></div>
+ <div class="pn">${p?`<a href="#${p.id}"><small>Previous</small>${esc(p.t)}</a>`:`<a href="#home"><small>Back</small>Course home</a>`}${x?`<a class="next" href="#${x.id}"><small>Next</small>${esc(x.t)}</a>`:`<a class="next" href="#reference"><small>Next</small>Quick reference</a>`}</div>
+</section>`}).join("");
+
+document.getElementById("reftable").innerHTML=REF.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("");
+
+const paint=()=>{
+ let tot=0,dn=0,first=null;
+ all.forEach(L=>{
+  const c=cnt(L),t=L.s.length,pct=Math.round(c/t*100);tot+=t;dn+=c;
+  if(!first&&c<t)first=L;
+  const v=document.getElementById("v-"+L.id);
+  v.querySelector(".lprog i").style.width=pct+"%";
+  v.querySelector(".pc").textContent=c+" of "+t;
+  L.s.forEach((_,i)=>{document.getElementById(key(L,i)).checked=!!done[key(L,i)]});
+  document.querySelectorAll(`[data-id="${L.id}"]`).forEach(a=>{
+   a.classList.toggle("done",c===t);
+   const f=a.querySelector(".f");if(f)f.textContent=c===t?"Done":c?c+"/"+t:"";
+   const bar=a.querySelector("i");if(bar)bar.style.width=pct+"%";
+  });
+ });
+ const p=Math.round(dn/tot*100);
+ document.getElementById("totbar").style.width=p+"%";
+ document.getElementById("tottxt").textContent=dn+" of "+tot+" steps done";
+ document.getElementById("boardpct").textContent=p+"%";
+ const r=document.getElementById("resume");
+ if(!first){r.href="#reference";r.textContent="Course complete · quick reference"}
+ else{r.href="#"+first.id;r.textContent=dn?"Continue: "+lab(first):"Start lesson 1"}
+};
+
+const route=()=>{
+ const h=location.hash.slice(1)||"home";
+ const id=document.getElementById("v-"+h)?h:"home";
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));
+ document.querySelectorAll("nav a.l").forEach(a=>a.toggleAttribute("aria-current",a.dataset.id===id));
+ document.getElementById("main").scrollTop=0;window.scrollTo(0,0);
+ const cur=document.querySelector(`nav a.l[data-id="${id}"]`);if(cur&&innerWidth<=820)cur.scrollIntoView({inline:"center",block:"nearest"});
+};
+
+document.getElementById("lessons").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=true;else delete done[k];save();paint()});
+document.getElementById("lessons").addEventListener("click",e=>{if(!e.target.classList.contains("clr"))return;const v=e.target.closest(".lesson");v.querySelectorAll("input[data-k]").forEach(c=>delete done[c.dataset.k]);save();paint()});
+const rsq=document.getElementById("rsq");
+document.getElementById("rs1").onclick=()=>{rsq.hidden=false};
+document.getElementById("rsn").onclick=()=>{rsq.hidden=true};
+document.getElementById("rsy").onclick=()=>{done={};save();paint();rsq.hidden=true};
+addEventListener("hashchange",route);
+addEventListener("keydown",e=>{if(e.target.closest("input,button"))return;const cur=location.hash.slice(1);const ix=all.findIndex(L=>L.id===cur);if(ix<0)return;if(e.key==="ArrowRight"&&all[ix+1])location.hash=all[ix+1].id;if(e.key==="ArrowLeft")location.hash=ix?all[ix-1].id:"home"});
+addEventListener("claude:export",e=>e.detail.setRows("#lessons",all.flatMap(L=>L.s.map((s,i)=>({Lesson:lab(L)+": "+L.t,Minutes:String(L.m),Step:s,Done:done[key(L,i)]?"Yes":"No","Test it":L.x})))));
+
+const start=d=>{if(d&&d.done&&!Object.keys(done).length)done=d.done;paint();route()};
+window.claude?.hot?.snapshot?.(()=>({done}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
