@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn SLOOP 3 in nine 10-minute chapters</title>
+<meta name="claude:search" content="A step-by-step course for SLOOP 3, the beta firmware for the M-VAVE FM-1 groovebox. Nine 10-minute chapters with checklists cover tracks, sounds, recording, sequencing, effects, mixing, saving, slicing and the web editor. A final tutorial recreates a cover of Billie Jean. Progress is ticked off in the page.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef3f4;--ink:#10262e;--mute:#4d6670;--card:#fff;--line:#c9d8dc;--acc:#0b6e8a;--t1:#e0524a;--t2:#e8a33a;--t3:#4aa86b;--t4:#e0709a;--t5:#3b8ed0;--tip:#e3f0f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1f;--ink:#e3eef1;--mute:#93aab3;--card:#15262d;--line:#27404a;--acc:#5cc3df;--tip:#18323b}}
+:root[data-theme="dark"]{--bg:#0e1a1f;--ink:#e3eef1;--mute:#93aab3;--card:#15262d;--line:#27404a;--acc:#5cc3df;--tip:#18323b}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.sail{display:flex;height:10px}.sail i{flex:1}.sail i:nth-child(1){background:var(--t1)}.sail i:nth-child(2){background:var(--t2)}.sail i:nth-child(3){background:var(--t3)}.sail i:nth-child(4){background:var(--t4)}.sail i:nth-child(5){background:var(--t5)}
+main{max-width:760px;margin:0 auto;padding:0 18px 60px}
+h1,h2,h3{font-family:"Iowan Old Style",Georgia,serif;line-height:1.2}
+h1{font-size:clamp(2rem,6vw,2.9rem);margin:36px 0 8px}
+h2{font-size:1.6rem;margin:0 0 4px}h3{font-size:1.15rem;margin:22px 0 6px}
+.lead{color:var(--mute);max-width:60ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;font-size:.9rem}
+.bar b{white-space:nowrap}.prog{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.prog span{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+button{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:3px 10px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav ol{columns:2;padding-left:1.3em;margin:14px 0 0}nav a{color:var(--acc)}
+@media(max-width:560px){nav ol{columns:1}}
+section{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,var(--acc));border-radius:4px;padding:20px 22px;margin:28px 0}
+.time{display:inline-block;font-size:.85rem;color:var(--mute);margin-bottom:10px}
+.goal{color:var(--mute);margin:6px 0 12px}
+ol.s{padding-left:1.3em}ol.s li,ul.k li{margin:7px 0}
+.chk{list-style:none;padding:12px 14px;margin:16px 0 0;background:var(--tip);border-radius:4px}
+.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:4px 0}.chk input{margin-top:6px;width:17px;height:17px;flex:none}
+.chk input:checked+span{text-decoration:line-through;color:var(--mute)}
+.chk h4{margin:0 0 4px;font-size:.95rem}
+.tip{border-left:3px solid var(--acc);padding:2px 12px;margin:12px 0;color:var(--mute)}
+kbd,code{background:var(--tip);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.88em;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.wrap{overflow-x:auto}
+.grid{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;line-height:1.7;overflow-x:auto;white-space:pre;background:var(--tip);padding:10px 12px;border-radius:4px}
+#bj{--c:var(--t4)}
+.done{display:none;color:var(--t3);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.bar{display:none}}
+</style>
+</head>
+<body>
+<div class="sail"><i></i><i></i><i></i><i></i><i></i></div>
+<main>
+<h1>Learn SLOOP 3</h1>
+<p class="lead">Nine chapters of about 10 minutes each take you through every part of SLOOP 3 on your FM-1. Then a tutorial rebuilds Michael Jackson’s <em>Billie Jean</em> on the device. Tick the boxes as you go: the page remembers them on this device.</p>
+<p class="tip"><b>Beta software.</b> SLOOP 3 is a public beta. Keep backups, and report bugs at github.com/isod89/sloop3-fm1/issues. Button names are written in capitals: <kbd>PLAY</kbd>, <kbd>EDIT</kbd>, <kbd>KNOB 1</kbd>. <i>Tapped</i> means a quick press, <i>held</i> means keep it down.</p>
+
+<div class="bar"><b id="pt">0 / 0 done</b><div class="prog"><span id="pb"></span></div><button id="rs" type="button">Reset</button></div>
+
+<nav aria-label="Chapters"><ol>
+<li><a href="#c2">First start and saving</a></li><li><a href="#c3">The TRACKS screen</a></li><li><a href="#c4">Choosing sounds</a></li><li><a href="#c5">Recording</a></li><li><a href="#c6">NOTES and DRUMS</a></li><li><a href="#c7">Shaping sound and playing it</a></li><li><a href="#c8">Mix, patterns and song</a></li><li><a href="#c9">Slicing and samples</a></li><li><a href="#c10">Visualiser, rescue and editor</a></li><li><a href="#bj"><b>Tutorial: Billie Jean</b></a></li>
+</ol></nav>
+
+<section id="c2" style="--c:var(--t2)"><h2>1. First start and saving</h2><span class="time">10 min</span>
+<p class="goal">Goal: know what came over from SLOOP 2.8 and how your work is kept.</p>
+<ol class="s">
+<li>At the first start SLOOP 3 reads (never writes) SLOOP 2.8’s area. Sections A–D become patterns 1–4 of your project. Your 32 user presets become <b>YOURS</b> sounds, your favourites become <b>FAVS</b>, and samples, kits, the FM6 bank and settings come along.</li>
+<li><b>Autosave.</b> What plays can change freely: it is kept and comes back at power-on. The title line says PROJECT SAVED (AUTO).</li>
+<li><b>The 8 patterns</b> change only when you save them. A pattern you leave and return to comes back as saved, with its sound.</li>
+<li><b>Save the project</b> in any of three ways: <kbd>SAVE</kbd> on the main screen, <kbd>SAVE</kbd> again (PROJECT 3/3), <kbd>KNOB 1</kbd>; or <kbd>SAVE</kbd> held + a pattern key held 1.5 s; or <kbd>HOME</kbd> held + white key 5.</li>
+<li><b>Messages.</b> A change (KEY E MIN, TAKE 3.4s) shows for 1.5 s in the title line, underlined in yellow. Something that matters shows in a green window; an error shows in red (SAVE FAILED).</li>
+</ol>
+<p class="tip">Updating from 3.0–3.3.4? From 3.3.5 there is one project. Before installing, use the editor’s Projects tab, BACK UP EVERYTHING. A project saved by 3.4.0 can’t be read by 3.3.x.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>I found my imported sounds under SOUNDS > YOURS (if I used 2.8)</span></label>
+<label><input type="checkbox"><span>I saved the project with <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 1</kbd></span></label>
+<label><input type="checkbox"><span>I saw the big green ✓ SAVED after holding <kbd>SAVE</kbd> + a pattern key</span></label></ul></section>
+
+<section id="c3" style="--c:var(--t3)"><h2>2. The TRACKS screen</h2><span class="time">10 min</span>
+<p class="goal">Goal: move between tracks and pages with confidence.</p>
+<ol class="s">
+<li>There are <b>5 tracks</b>: synths on 1–4 (the 4th, pink, is one more synth) and drums on 5. Over MIDI the synths use channels 1–4 and the drums 5 or 10.</li>
+<li>Press <kbd>ALGORITHM</kbd> to change track (it stops at 1 and 5). <kbd>PRESETS</kbd> changes the sound. <kbd>SELECT</kbd> goes to the next or previous page of the button you tapped.</li>
+<li>On the main screen: <kbd>KNOB 1</kbd> SWING, <kbd>KNOB 2</kbd> the track’s LEVEL, <kbd>KNOB 3</kbd> its STEPS, <kbd>KNOB 4</kbd> its PAN. The pattern number sits top right, the battery under it.</li>
+<li>Tap each layer button and page through it with <kbd>SELECT</kbd>:</li>
+</ol>
+<div class="wrap"><table><tr><th>Button</th><th>Pages</th></tr>
+<tr><td>EDIT</td><td>EDIT 1, EDIT 2, FILTER, VOICE, VOICE 2, SOUNDS. Drums: DRUMS grid, KIT, SOUND</td></tr>
+<tr><td>FX</td><td>FX, FILTER, SLICER, INSERT, INSERT 2, DLY, REV · CHO</td></tr>
+<tr><td>LFO / ENV</td><td>LFO, LFO 2, LFO DEST / ENV, ENV DEST</td></tr>
+<tr><td>SEQ</td><td>NOTES, PATTERN (LEN DIV SWG GATE), SONG</td></tr>
+<tr><td>SEL</td><td>ROOT, SCL, QNT, CHORD; then TRN, STRUM, VLEAD</td></tr>
+<tr><td>ARP</td><td>ARP, ARP 2; held: the roll (RATE)</td></tr>
+<tr><td>GLO</td><td>GLOBAL (BPM SWING CLICK), MASTER, SYSTEM, DRUMS, TEXTURE, MIDI, REC</td></tr></table></div>
+<p class="tip"><kbd>HOME</kbd> tapped returns to the main screen. Held 0.7 s it opens the menu (SCREEN, LIGHTS, AUDIO, SEQ, SYSTEM). If you play the FM-1’s small speaker, turn on SPEAKER LOWCUT in HOME > AUDIO; on headphones leave it OFF.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>I visited all five tracks with <kbd>ALGORITHM</kbd></span></label>
+<label><input type="checkbox"><span>I set the tempo with <kbd>GLO</kbd>, <kbd>KNOB 1</kbd></span></label>
+<label><input type="checkbox"><span>I tapped EDIT, FX, SEQ and SEL and paged through each with <kbd>SELECT</kbd></span></label>
+<label><input type="checkbox"><span>I opened and closed the HOME menu</span></label></ul></section>
+
+<section id="c4" style="--c:var(--t4)"><h2>3. Choosing sounds</h2><span class="time">10 min</span>
+<p class="goal">Goal: find a sound fast and keep your favourites.</p>
+<ol class="s">
+<li>Turn <kbd>PRESETS</kbd>. The sound changes and the SOUNDS page shows where you are. It closes 4 seconds after the last turn.</li>
+<li>For the full view, tap <kbd>EDIT</kbd> up to SOUNDS (its last page). The 16 tiles are the 16 white keys: <b>a white key loads that sound and plays it</b>. Black keys play the current sound without changing anything.</li>
+<li>Categories (<kbd>KNOB 1</kbd>): FAVS, BASS, KEYS, ORGAN, PAD, LEAD, PLUCK, STAB, FX, YOURS, and DX7 if you have an FM6 bank. On the drum track: KIT. <kbd>KNOB 2</kbd> or <kbd>SELECT</kbd> changes the page.</li>
+<li><b>Favourites:</b> <kbd>KNOB 4</kbd> right makes the current sound a favourite (a yellow dot), left removes it. On FAVS, <kbd>KNOB 3</kbd> moves it one place.</li>
+<li>To keep your own tweaked sound: <kbd>SAVE</kbd> on a sound’s page, USER, choose a SLOT, then SAVE.</li>
+</ol>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>I picked a bass sound with a white key on the SOUNDS page</span></label>
+<label><input type="checkbox"><span>I made two favourites and found them in FAVS</span></label>
+<label><input type="checkbox"><span>I chose a drum kit on track 5</span></label>
+<label><input type="checkbox"><span>I saved a sound into USER</span></label></ul></section>
+
+<section id="c5" style="--c:var(--t5)"><h2>4. Recording</h2><span class="time">10 min</span>
+<p class="goal">Goal: record a loop three ways.</p>
+<ol class="s">
+<li><b>Quantised:</b> tap <kbd>REC</kbd>, then <kbd>PLAY</kbd>, and play. A new project records <b>on the steps</b> (QUANT ON).</li>
+<li><b>Exactly as played:</b> arm <kbd>REC</kbd> while stopped (REC READY) and turn <kbd>KNOB 4</kbd> to <b>QUANT OFF</b>.</li>
+<li><b>Free take:</b> on an empty project press <kbd>REC</kbd> and just play (PLAY FREELY). The take starts on your first note. Press <kbd>REC</kbd> on the “1” after your last bar: SLOOP makes a loop of 1, 2 or 4 bars at the tempo you played.</li>
+<li><b>Overdub:</b> recording over a loop adds notes. A note played again in the same place replaces the old one, so a chord replayed every loop is written once.</li>
+<li><b>Undo:</b> <kbd>EDIT</kbd> held + <kbd>OCT-</kbd> (3 levels), <kbd>OCT+</kbd> redoes. <kbd>EDIT</kbd> held + a key erases that key’s notes. <kbd>REC</kbd> held 2 s erases the track.</li>
+</ol>
+<p class="tip">Changing every track’s pattern starts all tracks together, so equal-length tracks never drift. In GLO > REC, TRACK chooses whether changing track while recording STOPs or KEEPs recording.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>I recorded a loop with QUANT ON</span></label>
+<label><input type="checkbox"><span>I recorded one with QUANT OFF</span></label>
+<label><input type="checkbox"><span>I made a free take on an empty project</span></label>
+<label><input type="checkbox"><span>I used undo (<kbd>EDIT</kbd> held + <kbd>OCT-</kbd>)</span></label></ul></section>
+
+<section id="c6" style="--c:var(--t1)"><h2>5. NOTES and the DRUMS grid</h2><span class="time">10 min</span>
+<p class="goal">Goal: write and edit patterns step by step.</p>
+<ol class="s">
+<li>Tap <kbd>SEQ</kbd> to open <b>NOTES</b>, the full-screen piano roll. Keys write the step. Knobs: STEP, NOTE, LEN, FORCE. <kbd>PRESETS</kbd> zooms 8, 16, 32 or 64 steps.</li>
+<li>Hold <kbd>OCT+</kbd> to open the note’s sheet: SLIDE, NUDGE, FILL, MOVE, COPY, DELETE. Use NUDGE to push a note off the grid and FILL to make it conditional.</li>
+<li>On <b>PATTERN</b> set LEN (steps, up to 128), DIV, SWG and GATE.</li>
+<li><b>Drums:</b> on track 5 the DRUMS grid works the other way round. The <b>black keys pick the drum sound</b>; the <b>white keys are the 16 steps</b> of the page. <kbd>KNOB 1</kbd> SOUND, <kbd>KNOB 2</kbd> STEP, <kbd>KNOB 3</kbd> HIT, <kbd>KNOB 4</kbd> LEVEL. <kbd>OCT-</kbd> / <kbd>OCT+</kbd> change the page.</li>
+<li>Hold <kbd>OCT+</kbd> on a drum hit for RATCHET, NUDGE, FILL, MOVE, COPY, DELETE. Ratchet repeats the hit within its step.</li>
+</ol>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>I wrote an 8-note line in NOTES</span></label>
+<label><input type="checkbox"><span>I nudged one note and added a slide</span></label>
+<label><input type="checkbox"><span>I wrote a kick and snare on the DRUMS grid</span></label>
+<label><input type="checkbox"><span>I added a ratchet to a hi-hat</span></label></ul></section>
+
+<section id="c7" style="--c:var(--t2)"><h2>6. Shaping sound and playing it</h2><span class="time">10 min</span>
+<p class="goal">Goal: use the sound layers, scale lock, arpeggiator and punch-in effects.</p>
+<ol class="s">
+<li><b>EDIT 1 / EDIT 2</b> hold the engine’s values; FILTER, VOICE and VOICE 2 (TRIM, DTUNE, PAN, MUTE) shape the rest. <b>LFO</b> and <b>ENV</b> have their own pages and a DEST page for targets.</li>
+<li><b>FX</b> tapped: DST, CHO, DLY, REV, plus FILTER, INSERT and a 16-step SLICER.</li>
+<li><b>SEL</b> tapped: ROOT, SCL (scale), QNT, CHORD. Held, you can set the key with a key press. SEL 2 gives TRN, STRUM and VLEAD (voice leading).</li>
+<li><b>ARP</b> tapped for the arpeggiator; held, the roll sets RATE.</li>
+<li><b>Punch-in FX:</b> hold <kbd>FX</kbd> + any key (27 effects such as STUT, REV, GATE, ECHO) while you play. <kbd>FX</kbd> held + <kbd>HOME</kbd> locks the layer. Knobs then act as FILTER, DUST, DUCK, TRK FILT.</li>
+</ol>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>I changed a filter and an envelope value and heard it</span></label>
+<label><input type="checkbox"><span>I set a ROOT and scale in SEL</span></label>
+<label><input type="checkbox"><span>I played a chord with CHORD on</span></label>
+<label><input type="checkbox"><span>I held <kbd>FX</kbd> + a key for a punch-in effect</span></label></ul></section>
+
+<section id="c8" style="--c:var(--t3)"><h2>7. Mix, patterns and song</h2><span class="time">10 min</span>
+<p class="goal">Goal: balance tracks, switch patterns and build a song.</p>
+<ol class="s">
+<li><b>MIX:</b> hold <kbd>GLO</kbd>. One column per track: keys 1–5 mute, keys 6–10 solo. <kbd>ALGORITHM</kbd> picks the track; <kbd>KNOB 1–4</kbd> set LVL, PAN, DLY, REV.</li>
+<li><b>Patterns:</b> hold <kbd>SAVE</kbd> and tap 1–8. The pattern plays as saved, on the bar (stopped: at once). Tap several without letting go to make a <b>chain</b>.</li>
+<li><b>Save into a pattern:</b> hold <kbd>SAVE</kbd> + a key for 1.5 s. A used pattern asks once more (AGAIN: SAVE INTO n).</li>
+<li><b>Song:</b> on the main screen tap <kbd>SAVE</kbd>. SONG 1/3 shows patterns on keys; SONG 2/3 is the song line by line. Held <kbd>SAVE</kbd>: key 13 LOOP / SONG, key 14 SONG REC.</li>
+<li><b>PROJECT 3/3</b>: <kbd>KNOB 1</kbd> SAVE, <kbd>KNOB 2</kbd> NEW, <kbd>KNOB 3</kbd> LOAD.</li>
+</ol>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>I muted and soloed tracks in MIX</span></label>
+<label><input type="checkbox"><span>I saved two different patterns and switched between them</span></label>
+<label><input type="checkbox"><span>I chained patterns 1 and 2</span></label>
+<label><input type="checkbox"><span>I made a three-line song on SONG 2/3</span></label></ul></section>
+
+<section id="c9" style="--c:var(--t5)"><h2>8. Slicing and samples</h2><span class="time">10 min</span>
+<p class="goal">Goal: play and rearrange a break.</p>
+<ol class="s">
+<li>In PRESETS (category FX) choose <b>BREAK 16</b>, CHOP 8, REVERSE or USR SLICE. The lowest key plays slice 1; the sequencer plays slices in the order you write.</li>
+<li>Controls: SRC (the built-in BREAK or USR1–4), DIV (4, 8, 16, 32, AUTO, EDIT), STRT, PTCH, MODE (ONE, GATE, LOOP), REV and DCAY, TONE.</li>
+<li>At 120 BPM with DIV 16 the 16 slices fall on the steps. Play them in order to hear the bar.</li>
+<li><b>Your own break:</b> in the editor’s Samples tab choose <b>as a BREAK (slices)</b>, cut it with AUTO, GRID or by hand, then Send to the FM-1. It can land on a synth track (SLICE) or on the drum track as one of YOUR KITS.</li>
+</ol>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>I played BREAK 16 on the keys</span></label>
+<label><input type="checkbox"><span>I wrote a new slice order in NOTES</span></label>
+<label><input type="checkbox"><span>I tried MODE GATE and REV</span></label></ul></section>
+
+<section id="c10" style="--c:var(--t4)"><h2>9. Visualiser, rescue and the web editor</h2><span class="time">10 min</span>
+<p class="goal">Goal: know the extras and how to recover from trouble.</p>
+<ol class="s">
+<li><b>Visualiser:</b> on TRACKS tap <kbd>HOME</kbd>. <kbd>SELECT</kbd> cycles six styles: oscilloscope, sloop, wires, VU meters, spectrum, LCD.</li>
+<li><b>Battery:</b> top right, three bars; the last one blinks red under 15 %. Over USB to a computer, it charges.</li>
+<li><b>Rescue:</b> <kbd>OCT-</kbd> held at power-on starts an empty project and never overwrites your saved one. <kbd>PLAY</kbd> held opens m-bootloader’s menu. <kbd>OCT-</kbd> + <kbd>OCT+</kbd> held opens calibration.</li>
+<li><b>Web editor</b> (<code>isod89.github.io/sloop3-fm1/editor.html</code>, Chrome or Edge): connect by USB. Tabs: LIVE, Sound, Sequencer (piano roll, MIDI files), Mixer, Song, Library, Samples, Drum kit, Projects, Settings, Theme. A <b>?</b> on each card explains it.</li>
+<li>In LIVE, <b>Record the set</b> captures the FM-1’s USB audio as a WAV. In Projects, <b>BACK UP EVERYTHING</b> makes a .s3b file.</li>
+</ol>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>I cycled through the visualiser styles</span></label>
+<label><input type="checkbox"><span>I connected the editor and opened the Sequencer tab</span></label>
+<label><input type="checkbox"><span>I made a BACK UP EVERYTHING file</span></label>
+<label><input type="checkbox"><span>I know how to enter rescue mode</span></label></ul></section>
+
+<section id="bj"><h2>Tutorial: recreate Billie Jean</h2><span class="time">About 60 min, in six parts</span>
+<p class="goal">Everything above, used on one song. Tempo (about 117 BPM) and key (F♯ minor) are the firm anchors. The note patterns below are starting points: finish them by ear against the record.</p>
+
+<h3>Part A. Project, tempo, key (5 min)</h3>
+<ol class="s">
+<li><kbd>SAVE</kbd>, <kbd>SAVE</kbd> (PROJECT 3/3), <kbd>KNOB 2</kbd> NEW for an empty project.</li>
+<li><kbd>GLO</kbd>, GLOBAL page, <kbd>KNOB 1</kbd> to 117 BPM.</li>
+<li><kbd>SEL</kbd> held and press an F♯ key, or set ROOT F♯ and SCL MINOR on the SEL page. Notes now stay in key.</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>New project at 117 BPM, key F♯ minor</span></label></ul>
+
+<h3>Part B. The drum groove on track 5 (10 min)</h3>
+<ol class="s">
+<li><kbd>ALGORITHM</kbd> to track 5. Turn <kbd>PRESETS</kbd> to choose a punchy kit (a drum machine kit fits the record).</li>
+<li>Tap <kbd>SEQ</kbd> to the DRUMS grid. Black key = sound, white keys = steps. Write this one-bar pattern (x = hit):</li>
+</ol>
+<div class="grid">step    1 . . . 5 . . . 9 . . . 13 . . .
+kick    x       x       x        x
+snare           x               x
+hat     x   x   x   x   x   x   x   x</div>
+<ol class="s" start="3">
+<li>If the kick feels busier than the record, clear the hits on steps 5 and 13 and compare.</li>
+<li>Add a short ratchet on one hat. Put reverb on the snare through the drum sound’s send in MIX (<kbd>GLO</kbd> held, <kbd>KNOB 4</kbd> REV).</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>Kick, snare and hat loop plays at 117 BPM</span></label><label><input type="checkbox"><span>Saved into pattern 1: <kbd>SAVE</kbd> + key 1 held 1.5 s</span></label></ul>
+
+<h3>Part C. The bass riff on track 1 (15 min)</h3>
+<ol class="s">
+<li><kbd>ALGORITHM</kbd> to track 1, open SOUNDS and pick a round, plucky bass from BASS.</li>
+<li>In <kbd>SEQ</kbd> > PATTERN set LEN to 32 (two bars) and DIV to 16ths.</li>
+<li>Record with <kbd>REC</kbd> and QUANT ON, playing in eighth notes: F♯ on the downbeat, answering notes drawn from C♯, E and F♯ in the low octave. Use the record to place each one.</li>
+<li>Open NOTES at zoom 32 and fix what is off. Use LEN to shorten the notes so the riff stays tight. A little NUDGE behind the beat gives it the swagger.</li>
+<li>Hold <kbd>EDIT</kbd> + <kbd>OCT-</kbd> if a take goes wrong.</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>A two-bar bass riff loops cleanly with the drums</span></label><label><input type="checkbox"><span>Saved into pattern 2 (drums and bass)</span></label></ul>
+
+<h3>Part D. Chords and melody (15 min)</h3>
+<ol class="s">
+<li>Track 2: choose a soft keys or stab sound. On SEL turn CHORD on and play short F♯m7 stabs with STRUM at a few ms for a human feel. Tap <kbd>REC</kbd> and record them in the open spaces the bass leaves.</li>
+<li>Track 3: choose a LEAD sound. Use a free take (empty pattern, <kbd>REC</kbd>, play freely) to sing the vocal melody on the keys, then tidy it in NOTES.</li>
+<li>Optional: put a slow ARP on a pad on track 4 for shimmer.</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>Chords and melody recorded</span></label><label><input type="checkbox"><span>Saved into pattern 3 (full arrangement)</span></label></ul>
+
+<h3>Part E. Arrange the song (10 min)</h3>
+<ol class="s">
+<li>Pattern 1 = intro (drums only). Pattern 2 = verse (drums and bass). Pattern 3 = chorus (everything).</li>
+<li>Tap <kbd>SAVE</kbd> on the main screen to SONG 2/3 and set lines: 1 → pattern 1 (4 bars), 2 → pattern 2, 3 → pattern 3.</li>
+<li>Hold <kbd>SAVE</kbd> and tap 14 for SONG REC to capture live pattern changes, or write the lines by hand.</li>
+<li>Play the song from line 1 with <kbd>SAVE</kbd> held + key 13 (SONG).</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>The song plays intro, verse, chorus without a gap</span></label></ul>
+
+<h3>Part F. Mix, record, back up (5 min)</h3>
+<ol class="s">
+<li>Hold <kbd>GLO</kbd> for MIX. Set LVL and PAN so the kick and bass lead; push the delay send on the melody.</li>
+<li>Use punch-in effects (hold <kbd>FX</kbd> + key) for a fill into the chorus.</li>
+<li>Save the project (<kbd>HOME</kbd> held + key 5), then in the editor’s LIVE tab use <b>Record the set</b> to capture a WAV of your cover, and BACK UP EVERYTHING.</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>Mix balanced and project saved</span></label><label><input type="checkbox"><span>WAV of the cover recorded</span></label><label><input type="checkbox"><span>Backup file made</span></label></ul>
+<p class="done" id="fin">Course complete. You covered every part of SLOOP 3.</p>
+</section>
+</main>
+<script>
+(function(){
+var K='sloop3-guide-v1',boxes=[].slice.call(document.querySelectorAll('.chk input')),st={};
+try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){st={}}
+function upd(){var n=boxes.filter(function(b){return b.checked}).length;
+document.getElementById('pt').textContent=n+' / '+boxes.length+' done';
+document.getElementById('pb').style.width=(boxes.length?100*n/boxes.length:0)+'%';
+document.getElementById('fin').style.display=n===boxes.length?'block':'none'}
+boxes.forEach(function(b,i){b.checked=!!st[i];b.addEventListener('change',function(){st[i]=b.checked?1:0;
+try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}upd()})});
+document.getElementById('rs').addEventListener('click',function(){boxes.forEach(function(b){b.checked=false});st={};
+try{localStorage.removeItem(K)}catch(e){}upd()});
+upd()})();
+</script>
+</body>
+</html>

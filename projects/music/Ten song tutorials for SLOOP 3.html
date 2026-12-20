@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ten song tutorials for SLOOP 3 on the FM-1</title>
+<meta name="claude:search" content="Ten step-by-step song tutorials for SLOOP 3 on the M-VAVE FM-1: Billie Jean, Another One Bites the Dust, Stayin Alive, Sweet Dreams, Seven Nation Army, Get Lucky, Take On Me, Blue Monday, Never Gonna Give You Up and Smooth Criminal. Each has tempo, key, a drum grid and checklists.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef3f4;--ink:#10262e;--mute:#4d6670;--card:#fff;--line:#c9d8dc;--acc:#0b6e8a;--t1:#e0524a;--t2:#e8a33a;--t3:#4aa86b;--t4:#e0709a;--t5:#3b8ed0;--tip:#e3f0f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1f;--ink:#e3eef1;--mute:#93aab3;--card:#15262d;--line:#27404a;--acc:#5cc3df;--tip:#18323b}}
+:root[data-theme="dark"]{--bg:#0e1a1f;--ink:#e3eef1;--mute:#93aab3;--card:#15262d;--line:#27404a;--acc:#5cc3df;--tip:#18323b}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.sail{display:flex;height:10px}.sail i{flex:1}.sail i:nth-child(1){background:var(--t1)}.sail i:nth-child(2){background:var(--t2)}.sail i:nth-child(3){background:var(--t3)}.sail i:nth-child(4){background:var(--t4)}.sail i:nth-child(5){background:var(--t5)}
+main{max-width:760px;margin:0 auto;padding:0 18px 60px}
+h1,h2,h3{font-family:"Iowan Old Style",Georgia,serif;line-height:1.2}
+h1{font-size:clamp(2rem,6vw,2.9rem);margin:36px 0 8px}
+h2{font-size:1.6rem;margin:0 0 4px}h3{font-size:1.15rem;margin:22px 0 6px}
+.lead{color:var(--mute);max-width:60ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;font-size:.9rem}
+.bar b{white-space:nowrap}.prog{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.prog span{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+button{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:3px 10px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav ol{columns:2;padding-left:1.3em;margin:14px 0 0}nav a{color:var(--acc)}
+@media(max-width:560px){nav ol{columns:1}}
+section{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,var(--acc));border-radius:4px;padding:20px 22px;margin:28px 0}
+.time{display:inline-block;font-size:.85rem;color:var(--mute);margin-bottom:10px}
+.goal{color:var(--mute);margin:6px 0 12px}
+ol.s{padding-left:1.3em}ol.s li,ul.k li{margin:7px 0}
+.chk{list-style:none;padding:12px 14px;margin:16px 0 0;background:var(--tip);border-radius:4px}
+.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:4px 0}.chk input{margin-top:6px;width:17px;height:17px;flex:none}
+.chk input:checked+span{text-decoration:line-through;color:var(--mute)}
+.chk h4{margin:0 0 4px;font-size:.95rem}
+.tip{border-left:3px solid var(--acc);padding:2px 12px;margin:12px 0;color:var(--mute)}
+kbd,code{background:var(--tip);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.88em;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.wrap{overflow-x:auto}
+.grid{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;line-height:1.7;overflow-x:auto;white-space:pre;background:var(--tip);padding:10px 12px;border-radius:4px}
+#bj{--c:var(--t4)}
+.done{display:none;color:var(--t3);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.bar{display:none}}
+</style>
+</head>
+<body>
+<div class="sail"><i></i><i></i><i></i><i></i><i></i></div>
+<main>
+<h1>Ten songs to rebuild on the FM-1</h1>
+<p class="lead">Each tutorial uses the five tracks: bass, harmony and hook on the synths, and drums on track 5. They assume you know SLOOP 3 from the learning guide. Tick the boxes as you go: the page remembers them on this device.</p>
+<p class="tip"><b>Skeletons, not transcriptions.</b> Tempos and keys are from memory, and the note patterns are starting points. Check them against the record and finish them by ear.</p>
+<div class="bar"><b id="pt">0 / 0 done</b><div class="prog"><span id="pb"></span></div><button id="rs" type="button">Reset</button></div>
+<nav aria-label="Songs"><ol><li><a href="#bj">Billie Jean</a></li><li><a href="#s2">Another One Bites the Dust</a></li><li><a href="#s3">Stayin’ Alive</a></li><li><a href="#s4">Sweet Dreams (Are Made of This)</a></li><li><a href="#s5">Seven Nation Army</a></li><li><a href="#s6">Get Lucky</a></li><li><a href="#s7">Take On Me</a></li><li><a href="#s8">Blue Monday</a></li><li><a href="#s9">Never Gonna Give You Up</a></li><li><a href="#s10">Smooth Criminal</a></li></ol></nav>
+<section id="bj"><h2>1. Michael Jackson – Billie Jean</h2><span class="time">About 60 min · 117 BPM · F♯ minor</span>
+<p class="goal">Everything above, used on one song. Tempo (about 117 BPM) and key (F♯ minor) are the firm anchors. The note patterns below are starting points: finish them by ear against the record.</p>
+
+<h3>Part A. Project, tempo, key (5 min)</h3>
+<ol class="s">
+<li><kbd>SAVE</kbd>, <kbd>SAVE</kbd> (PROJECT 3/3), <kbd>KNOB 2</kbd> NEW for an empty project.</li>
+<li><kbd>GLO</kbd>, GLOBAL page, <kbd>KNOB 1</kbd> to 117 BPM.</li>
+<li><kbd>SEL</kbd> held and press an F♯ key, or set ROOT F♯ and SCL MINOR on the SEL page. Notes now stay in key.</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>New project at 117 BPM, key F♯ minor</span></label></ul>
+
+<h3>Part B. The drum groove on track 5 (10 min)</h3>
+<ol class="s">
+<li><kbd>ALGORITHM</kbd> to track 5. Turn <kbd>PRESETS</kbd> to choose a punchy kit (a drum machine kit fits the record).</li>
+<li>Tap <kbd>SEQ</kbd> to the DRUMS grid. Black key = sound, white keys = steps. Write this one-bar pattern (x = hit):</li>
+</ol>
+<div class="grid">step    1 . . . 5 . . . 9 . . . 13 . . .
+kick    x       x       x        x
+snare           x               x
+hat     x   x   x   x   x   x   x   x</div>
+<ol class="s" start="3">
+<li>If the kick feels busier than the record, clear the hits on steps 5 and 13 and compare.</li>
+<li>Add a short ratchet on one hat. Put reverb on the snare through the drum sound’s send in MIX (<kbd>GLO</kbd> held, <kbd>KNOB 4</kbd> REV).</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>Kick, snare and hat loop plays at 117 BPM</span></label><label><input type="checkbox"><span>Saved into pattern 1: <kbd>SAVE</kbd> + key 1 held 1.5 s</span></label></ul>
+
+<h3>Part C. The bass riff on track 1 (15 min)</h3>
+<ol class="s">
+<li><kbd>ALGORITHM</kbd> to track 1, open SOUNDS and pick a round, plucky bass from BASS.</li>
+<li>In <kbd>SEQ</kbd> > PATTERN set LEN to 32 (two bars) and DIV to 16ths.</li>
+<li>Record with <kbd>REC</kbd> and QUANT ON, playing in eighth notes: F♯ on the downbeat, answering notes drawn from C♯, E and F♯ in the low octave. Use the record to place each one.</li>
+<li>Open NOTES at zoom 32 and fix what is off. Use LEN to shorten the notes so the riff stays tight. A little NUDGE behind the beat gives it the swagger.</li>
+<li>Hold <kbd>EDIT</kbd> + <kbd>OCT-</kbd> if a take goes wrong.</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>A two-bar bass riff loops cleanly with the drums</span></label><label><input type="checkbox"><span>Saved into pattern 2 (drums and bass)</span></label></ul>
+
+<h3>Part D. Chords and melody (15 min)</h3>
+<ol class="s">
+<li>Track 2: choose a soft keys or stab sound. On SEL turn CHORD on and play short F♯m7 stabs with STRUM at a few ms for a human feel. Tap <kbd>REC</kbd> and record them in the open spaces the bass leaves.</li>
+<li>Track 3: choose a LEAD sound. Use a free take (empty pattern, <kbd>REC</kbd>, play freely) to sing the vocal melody on the keys, then tidy it in NOTES.</li>
+<li>Optional: put a slow ARP on a pad on track 4 for shimmer.</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>Chords and melody recorded</span></label><label><input type="checkbox"><span>Saved into pattern 3 (full arrangement)</span></label></ul>
+
+<h3>Part E. Arrange the song (10 min)</h3>
+<ol class="s">
+<li>Pattern 1 = intro (drums only). Pattern 2 = verse (drums and bass). Pattern 3 = chorus (everything).</li>
+<li>Tap <kbd>SAVE</kbd> on the main screen to SONG 2/3 and set lines: 1 → pattern 1 (4 bars), 2 → pattern 2, 3 → pattern 3.</li>
+<li>Hold <kbd>SAVE</kbd> and tap 14 for SONG REC to capture live pattern changes, or write the lines by hand.</li>
+<li>Play the song from line 1 with <kbd>SAVE</kbd> held + key 13 (SONG).</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>The song plays intro, verse, chorus without a gap</span></label></ul>
+
+<h3>Part F. Mix, record, back up (5 min)</h3>
+<ol class="s">
+<li>Hold <kbd>GLO</kbd> for MIX. Set LVL and PAN so the kick and bass lead; push the delay send on the melody.</li>
+<li>Use punch-in effects (hold <kbd>FX</kbd> + key) for a fill into the chorus.</li>
+<li>Save the project (<kbd>HOME</kbd> held + key 5), then in the editor’s LIVE tab use <b>Record the set</b> to capture a WAV of your cover, and BACK UP EVERYTHING.</li>
+</ol>
+<ul class="chk"><label><input type="checkbox"><span>Mix balanced and project saved</span></label><label><input type="checkbox"><span>WAV of the cover recorded</span></label><label><input type="checkbox"><span>Backup file made</span></label></ul>
+</section>
+<section id="s2" style="--c:var(--t2)"><h2>2. Queen – Another One Bites the Dust</h2><span class="time">About 45 min · 110 BPM · E minor</span>
+<p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
+<ol class="s">
+<li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 110 BPM (or use TAP). On SEL set ROOT E and SCL MINOR.</li>
+<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<div class="grid">step  1...5...9...13..
+kick  x...x...x...x...
+snare ....x.......x...
+hat   x.x.x.x.x.x.x.x.</div>
+<ol class="s" start="3">
+<li><b>Bass.</b> Track 1, a BASS sound. Write the riff in E minor as short, punchy notes with real gaps between them (LEN 32, two bars). Record with QUANT ON, then shorten notes in NOTES (LEN) so the rests stay tight. The silence is the groove.</li>
+<li><b>Hook and harmony.</b> Track 2, a STAB sound: add short hits on the off-beats that answer the bass. Keep it sparse.</li>
+<li><b>Arrange.</b> Pattern 1 = bass and drums, pattern 2 = add the stabs, pattern 3 = a stripped break with bass only. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
+<li><b>Mix and record.</b> Keep the mix dry and tight: low DLY and REV in MIX. Hold FX + a key for the ECHO punch-in on the last bar of a section. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
+<p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>Drum loop plays at 110 BPM in E minor</span></label>
+<label><input type="checkbox"><span>Bass and hook fit together</span></label>
+<label><input type="checkbox"><span>Three patterns saved and a song line-up made</span></label>
+<label><input type="checkbox"><span>I kept the delay and reverb low and used ECHO as a punch-in</span></label></ul></section>
+<section id="s3" style="--c:var(--t3)"><h2>3. Bee Gees – Stayin’ Alive</h2><span class="time">About 45 min · 103 BPM · F minor</span>
+<p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
+<ol class="s">
+<li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 103 BPM (or use TAP). On SEL set ROOT F and SCL MINOR.</li>
+<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<div class="grid">step  1...5...9...13..
+kick  x...x...x...x...
+snare ....x.......x...
+hat   ..x...x...x...x.</div>
+<ol class="s" start="3">
+<li><b>Bass.</b> Track 1, a BASS sound: eighth notes on F with an octave jump on the off-beats. Use SLIDE in the note sheet (hold OCT+ on a note) for the swoops.</li>
+<li><b>Hook and harmony.</b> Track 2, a STAB sound: a choppy F minor chord riff in 16ths. Turn CHORD on in SEL, keep GATE short, and add a RATCHET on a few hits.</li>
+<li><b>Arrange.</b> Pattern 1 = drums and bass, pattern 2 = add the chord riff, pattern 3 = chorus with a lead on track 3. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
+<li><b>Mix and record.</b> Give the hats a little SWING (main screen, KNOB 1). Pan the chord riff slightly (KNOB 4 on its track). Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
+<p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>Drum loop plays at 103 BPM in F minor</span></label>
+<label><input type="checkbox"><span>Bass and hook fit together</span></label>
+<label><input type="checkbox"><span>Three patterns saved and a song line-up made</span></label>
+<label><input type="checkbox"><span>I used SLIDE on a bass note and a ratchet on the chord riff</span></label></ul></section>
+<section id="s4" style="--c:var(--t4)"><h2>4. Eurythmics – Sweet Dreams (Are Made of This)</h2><span class="time">About 45 min · 125 BPM · C minor</span>
+<p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
+<ol class="s">
+<li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 125 BPM (or use TAP). On SEL set ROOT C and SCL MINOR.</li>
+<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<div class="grid">step  1...5...9...13..
+kick  x.......x.......
+snare ....x.......x...
+hat   x.x.x.x.x.x.x.x.</div>
+<ol class="s" start="3">
+<li><b>Bass.</b> Track 1, a heavy BASS sound: a steady pulse of eighth notes on C, following the roots of the minor key.</li>
+<li><b>Hook and harmony.</b> Track 2, a synth with a plucky sound: play a short repeating figure in C minor, then press ARP and let it run it. Hold ARP to set the RATE to 16ths.</li>
+<li><b>Arrange.</b> Pattern 1 = drums and arp, pattern 2 = add the bass, pattern 3 = add a pad or lead. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
+<li><b>Mix and record.</b> Push the pluck’s DLY send in MIX. Try the SLICER on the FX page for a stutter at the end. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
+<p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>Drum loop plays at 125 BPM in C minor</span></label>
+<label><input type="checkbox"><span>Bass and hook fit together</span></label>
+<label><input type="checkbox"><span>Three patterns saved and a song line-up made</span></label>
+<label><input type="checkbox"><span>I played a figure through the ARP and set its RATE</span></label></ul></section>
+<section id="s5" style="--c:var(--t5)"><h2>5. The White Stripes – Seven Nation Army</h2><span class="time">About 45 min · 124 BPM · E minor</span>
+<p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
+<ol class="s">
+<li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 124 BPM (or use TAP). On SEL set ROOT E and SCL MINOR.</li>
+<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<div class="grid">step  1...5...9...13..
+kick  x...x...x...x...
+snare ....x.......x...
+hat   ................</div>
+<ol class="s" start="3">
+<li><b>Bass.</b> Track 1, a low BASS or PLUCK sound with some DST on the FX page. The famous seven-note riff in the low octave is E, E, G, E, D, C, B. Place each note by ear, with the first note long and the last one long.</li>
+<li><b>Hook and harmony.</b> Track 2: double the riff an octave up. On track 5, add a floor-tom-style kick and a snare that only enters in pattern 2.</li>
+<li><b>Arrange.</b> Pattern 1 = riff alone, pattern 2 = riff and drums, pattern 3 = riff, drums and octave double. Chain them with SAVE held. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
+<li><b>Mix and record.</b> Raise DST for the loud section. Use a FILL condition (hold OCT+ on a hit, FILL) for an extra tom hit every fourth bar. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
+<p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>Drum loop plays at 124 BPM in E minor</span></label>
+<label><input type="checkbox"><span>Bass and hook fit together</span></label>
+<label><input type="checkbox"><span>Three patterns saved and a song line-up made</span></label>
+<label><input type="checkbox"><span>I used a FILL condition and chained three patterns</span></label></ul></section>
+<section id="s6" style="--c:var(--t1)"><h2>6. Daft Punk – Get Lucky</h2><span class="time">About 45 min · 116 BPM · B minor</span>
+<p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
+<ol class="s">
+<li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 116 BPM (or use TAP). On SEL set ROOT B and SCL MINOR.</li>
+<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<div class="grid">step  1...5...9...13..
+kick  x...x...x...x...
+snare ....x.......x...
+hat   x.x.x.x.x.x.x.x.</div>
+<ol class="s" start="3">
+<li><b>Bass.</b> Track 1, a round BASS sound: the root of each chord in syncopated eighths with a few ghost notes. LEN 64 so the progression spans four bars.</li>
+<li><b>Hook and harmony.</b> Track 2, KEYS or STAB: loop Bm7, D, F♯m7, E, one chord a bar. Turn CHORD on in SEL and add a STRUM of 10–20 ms.</li>
+<li><b>Arrange.</b> Pattern 1 = drums and bass, pattern 2 = add the chords, pattern 3 = add a vocal-style lead on track 3. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
+<li><b>Mix and record.</b> Add a touch of SWING (main screen, KNOB 1) for the relaxed feel. Send the lead to the delay. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
+<p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>Drum loop plays at 116 BPM in B minor</span></label>
+<label><input type="checkbox"><span>Bass and hook fit together</span></label>
+<label><input type="checkbox"><span>Three patterns saved and a song line-up made</span></label>
+<label><input type="checkbox"><span>I used STRUM and a little SWING</span></label></ul></section>
+<section id="s7" style="--c:var(--t2)"><h2>7. a-ha – Take On Me</h2><span class="time">About 45 min · 169 BPM · A major</span>
+<p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
+<ol class="s">
+<li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 169 BPM (or use TAP). On SEL set ROOT A and SCL MAJOR.</li>
+<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<div class="grid">step  1...5...9...13..
+kick  x...x...x...x...
+snare ....x.......x...
+hat   x.x.x.x.x.x.x.x.</div>
+<ol class="s" start="3">
+<li><b>Bass.</b> Track 1, a driving BASS: straight eighths on chord roots over a loop of A, E, F♯m, D to start (check the sections by ear).</li>
+<li><b>Hook and harmony.</b> Track 2, a bright LEAD: the keyboard hook as a 16th-note figure over two bars (LEN 32). At this tempo, enter it step by step in NOTES at zoom 16 rather than playing it live.</li>
+<li><b>Arrange.</b> Pattern 1 = drums and bass, pattern 2 = add the hook, pattern 3 = chorus with chords on track 3. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
+<li><b>Mix and record.</b> Tap TAP in MIX to double-check the tempo. Keep the hook bright with FILTER open on its track. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
+<p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>Drum loop plays at 169 BPM in A major</span></label>
+<label><input type="checkbox"><span>Bass and hook fit together</span></label>
+<label><input type="checkbox"><span>Three patterns saved and a song line-up made</span></label>
+<label><input type="checkbox"><span>I entered the hook step by step in NOTES</span></label></ul></section>
+<section id="s8" style="--c:var(--t3)"><h2>8. New Order – Blue Monday</h2><span class="time">About 45 min · 130 BPM · F minor</span>
+<p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
+<ol class="s">
+<li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 130 BPM (or use TAP). On SEL set ROOT F and SCL MINOR.</li>
+<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<div class="grid">step  1...5...9...13..
+kick  x...x...x...x.xx
+snare ....x.......x...
+hat   ..x...x...x...x.</div>
+<ol class="s" start="3">
+<li><b>Bass.</b> Track 1, a bass that runs in steady 16ths on F with octave jumps. Enter it in NOTES at zoom 16, or hold one note and let ARP at 16th RATE repeat it.</li>
+<li><b>Hook and harmony.</b> Track 2, a bright synth for the chord stabs and the melody on track 3. The kick’s rolls at the end of the bar come from RATCHET on the last hits.</li>
+<li><b>Arrange.</b> Pattern 1 = kick and bass, pattern 2 = add hats and clap, pattern 3 = add the melody. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
+<li><b>Mix and record.</b> Hold FX + a key for a punch-in effect to build tension before the clap enters. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
+<p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>Drum loop plays at 130 BPM in F minor</span></label>
+<label><input type="checkbox"><span>Bass and hook fit together</span></label>
+<label><input type="checkbox"><span>Three patterns saved and a song line-up made</span></label>
+<label><input type="checkbox"><span>I used RATCHET for the kick rolls and tried ARP on the bass</span></label></ul></section>
+<section id="s9" style="--c:var(--t4)"><h2>9. Rick Astley – Never Gonna Give You Up</h2><span class="time">About 45 min · 113 BPM · A♭ major</span>
+<p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
+<ol class="s">
+<li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 113 BPM (or use TAP). On SEL set ROOT A♭ and SCL MAJOR.</li>
+<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<div class="grid">step  1...5...9...13..
+kick  x...x...x...x...
+snare ....x.......x...
+hat   x.x.x.x.x.x.x.x.</div>
+<ol class="s" start="3">
+<li><b>Bass.</b> Track 1, a warm BASS: rolling eighths on chord roots in A♭ major. Put SLIDE on one note for a swoop.</li>
+<li><b>Hook and harmony.</b> Track 2, a PAD or KEYS: one sustained chord per bar with CHORD on in SEL; find the progression by ear. Record the vocal melody on track 3 as a free take (empty pattern, REC, play freely).</li>
+<li><b>Arrange.</b> Pattern 1 = drums and bass, pattern 2 = add the chords, pattern 3 = add the melody. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
+<li><b>Mix and record.</b> Send the pad to REV and the melody to DLY in MIX. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
+<p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>Drum loop plays at 113 BPM in A♭ major</span></label>
+<label><input type="checkbox"><span>Bass and hook fit together</span></label>
+<label><input type="checkbox"><span>Three patterns saved and a song line-up made</span></label>
+<label><input type="checkbox"><span>I recorded the melody as a free take</span></label></ul></section>
+<section id="s10" style="--c:var(--t5)"><h2>10. Michael Jackson – Smooth Criminal</h2><span class="time">About 45 min · 118 BPM · A minor</span>
+<p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
+<ol class="s">
+<li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 118 BPM (or use TAP). On SEL set ROOT A and SCL MINOR.</li>
+<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<div class="grid">step  1...5...9...13..
+kick  x...x...x...x...
+snare ....x.......x...
+hat   x.x.x.x.x.x.x.x.</div>
+<ol class="s" start="3">
+<li><b>Bass.</b> Track 1, a punchy BASS: the driving riff in A minor, built on 16ths. Record it with QUANT ON, then thin it out in NOTES.</li>
+<li><b>Hook and harmony.</b> Track 2, STAB or strings: sharp hits on the off-beats. Track 3: the lead hook once the bass is settled.</li>
+<li><b>Arrange.</b> Pattern 1 = drums and bass, pattern 2 = add the stabs, pattern 3 = a breakdown with only the bass and one hit. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
+<li><b>Mix and record.</b> Use SWG on the PATTERN page for a slight swing, then a FILL condition for a fill before the breakdown. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
+<p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
+<ul class="chk"><h4>Checklist</h4>
+<label><input type="checkbox"><span>Drum loop plays at 118 BPM in A minor</span></label>
+<label><input type="checkbox"><span>Bass and hook fit together</span></label>
+<label><input type="checkbox"><span>Three patterns saved and a song line-up made</span></label>
+<label><input type="checkbox"><span>I used SWG and a FILL condition</span></label></ul></section>
+
+<p class="done" id="fin">All ten songs complete.</p>
+</main>
+<script>
+(function(){
+var K='sloop3-songs-v1',boxes=[].slice.call(document.querySelectorAll('.chk input')),st={};
+try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){st={}}
+function upd(){var n=boxes.filter(function(b){return b.checked}).length;
+document.getElementById('pt').textContent=n+' / '+boxes.length+' done';
+document.getElementById('pb').style.width=(boxes.length?100*n/boxes.length:0)+'%';
+document.getElementById('fin').style.display=n===boxes.length?'block':'none'}
+boxes.forEach(function(b,i){b.checked=!!st[i];b.addEventListener('change',function(){st[i]=b.checked?1:0;
+try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}upd()})});
+document.getElementById('rs').addEventListener('click',function(){boxes.forEach(function(b){b.checked=false});st={};
+try{localStorage.removeItem(K)}catch(e){}upd()});
+upd()})();
+</script>
+</body>
+</html>
