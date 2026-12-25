@@ -52,13 +52,6 @@ table{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}td,th{b
 .note-sequences textarea{display:block;width:100%;margin:5px 0 2px;padding:8px;resize:vertical;font:inherit;font-family:ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
 .note-sequences textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media print{.note-sequences summary,.note-sequences .catalog{display:none}}
-.midi-import{padding:10px 12px;margin:12px 0;background:var(--tip);border:1px solid var(--line);border-radius:4px;font-size:.9rem}
-.midi-import summary{color:var(--acc);cursor:pointer}
-.midi-import label{display:block;margin:8px 0 4px;font-weight:600}
-.midi-import input,.midi-import select{display:block;max-width:100%;margin-top:3px;font:inherit;color:var(--ink)}
-.midi-import select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:4px}
-.midi-import [role=status]:empty{display:none}
-@media print{.midi-import{display:none}}
 </style>
 </head>
 <body>
@@ -100,7 +93,7 @@ hat     x   x   x   x   x   x   x   x</div>
 <ol class="s">
 <li><kbd>ALGORITHM</kbd> to track 1, open SOUNDS and pick a round, plucky bass from BASS.</li>
 <li>In <kbd>SEQ</kbd> > PATTERN set LEN to 32 (two bars) and DIV to 16ths.</li>
-<li>Record with <kbd>REC</kbd> and QUANT ON, playing in eighth notes: F♯ on the downbeat, answering notes drawn from C♯, E and F♯ in the low octave. Use the record to place each one.</li>
+<li>Play the <a href="#bj-bass-sequence">eight-note bass loop</a> below. Enter it in NOTES or record it with <kbd>REC</kbd> and QUANT ON.</li>
 <li>Open NOTES at zoom 32 and fix what is off. Use LEN to shorten the notes so the riff stays tight. A little NUDGE behind the beat gives it the swagger.</li>
 <li>Hold <kbd>EDIT</kbd> + <kbd>OCT-</kbd> if a take goes wrong.</li>
 </ol>
@@ -116,21 +109,8 @@ hat     x   x   x   x   x   x   x   x</div>
 
 <div class="note-sequences">
 <h3>Non-drum sequences</h3>
-<details class="midi-import" data-midi-import>
-<summary>Import a MIDI file</summary>
-<p>Choose one or more MIDI versions to compare. Files stay in this browser.</p>
-<label>MIDI files <input type="file" accept=".mid,.midi,audio/midi,audio/mid" multiple></label>
-<div data-midi-choices hidden>
-<label>MIDI version <select></select></label>
-<p data-midi-summary></p>
-<div data-midi-mappings></div>
-<p>The importer skips MIDI channel 10 and rounds timing to 16th-note steps. Applying replaces the saved text for the selected tracks.</p>
-<button type="button">Apply to selected tracks</button>
-</div>
-<p role="status"></p>
-</details>
 <table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 2–3 · 2 bars · 16th-note grid. The guide starts on low F♯ at bar 1, step 01. It gives C♯, E and F♯ as a pitch reference.
+<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 2–3 · 16th-note grid.<br><strong id="bj-bass-sequence">F♯ – A – E – F♯ – E – A – E – A</strong><br>Loop back to the first F♯.
 <details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
 <tr><th scope="row">Track 2<br>Keys stabs</th><td>Pattern 3 · F♯m7 uses F♯, A, C♯ and E. The guide leaves the hit positions open.
 <details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:2" aria-label="Track 2 Keys stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
@@ -139,7 +119,6 @@ hat     x   x   x   x   x   x   x   x</div>
 <tr><th scope="row">Track 4<br>Pad arpeggio (optional)</th><td>Pattern 3 · The guide calls for a slow arpeggio. Choose notes and a rate for your pad.
 <details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:4" aria-label="Track 4 Pad arpeggio (optional) sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
 </tbody></table>
-<p class="catalog">MIDI edition at <a href="https://www.midi.com.au/michael-jackson/billie-jean-midi/">Hit Trax</a>.</p>
 </div>
 
 <h3>Part E. Arrange the song (10 min)</h3>
@@ -505,6 +484,5 @@ upd()})();
   });
 })();
 </script>
-<script src="./sloop-midi-sequences.js" defer></script>
 </body>
 </html>
