@@ -52,6 +52,13 @@ table{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}td,th{b
 .note-sequences textarea{display:block;width:100%;margin:5px 0 2px;padding:8px;resize:vertical;font:inherit;font-family:ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
 .note-sequences textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media print{.note-sequences summary,.note-sequences .catalog{display:none}}
+.midi-import{padding:10px 12px;margin:12px 0;background:var(--tip);border:1px solid var(--line);border-radius:4px;font-size:.9rem}
+.midi-import summary{color:var(--acc);cursor:pointer}
+.midi-import label{display:block;margin:8px 0 4px;font-weight:600}
+.midi-import input,.midi-import select{display:block;max-width:100%;margin-top:3px;font:inherit;color:var(--ink)}
+.midi-import select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:4px}
+.midi-import [role=status]:empty{display:none}
+@media print{.midi-import{display:none}}
 </style>
 </head>
 <body>
@@ -255,6 +262,19 @@ hat     x   x   x   x   x   x   x   x</div>
 
 <div class="note-sequences">
 <h3>Non-drum sequences</h3>
+<details class="midi-import" data-midi-import>
+<summary>Import a MIDI file</summary>
+<p>Choose one or more MIDI versions to compare. Files stay in this browser.</p>
+<label>MIDI files <input type="file" accept=".mid,.midi,audio/midi,audio/mid" multiple></label>
+<div data-midi-choices hidden>
+<label>MIDI version <select></select></label>
+<p data-midi-summary></p>
+<div data-midi-mappings></div>
+<p>The importer skips MIDI channel 10 and rounds timing to 16th-note steps. Applying replaces the saved text for the selected tracks.</p>
+<button type="button">Apply to selected tracks</button>
+</div>
+<p role="status"></p>
+</details>
 <p class="note-key">For step entry in <b>NOTES</b>, write bar and step, pitch with octave, and note length in steps. For example, <code>1.01 C4 (2 steps)</code> starts on bar 1, step 1. On a 16th-note grid each 4/4 bar has 16 steps. Personal entries are saved in this browser.</p>
 <table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
 <tr><th scope="row">Track 1<br>Bass</th><td>Patterns 2–3 · 2 bars · 16th-note grid. The guide starts on low F♯ at bar 1, step 01. It gives C♯, E and F♯ as a pitch reference.
@@ -336,5 +356,6 @@ upd()})();
   });
 })();
 </script>
+<script src="./sloop-midi-sequences.js" defer></script>
 </body>
 </html>
