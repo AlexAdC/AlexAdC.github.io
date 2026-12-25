@@ -40,6 +40,18 @@ table{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}td,th{b
 .done{display:none;color:var(--t3);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.bar{display:none}}
+.note-sequences{margin:22px 0}
+.note-sequences p{margin:6px 0 10px}
+.note-sequences a{color:var(--acc)}
+.note-sequences .catalog,.note-key,.note-sequences .unused{color:var(--mute);font-size:.9rem}
+.note-sequences table{table-layout:fixed}
+.note-sequences th:first-child{width:26%}
+.note-sequences th,.note-sequences td{overflow-wrap:anywhere}
+.note-sequences .sequence-entry{margin-top:5px}
+.note-sequences summary{color:var(--acc);cursor:pointer}
+.note-sequences textarea{display:block;width:100%;margin:5px 0 2px;padding:8px;resize:vertical;font:inherit;font-family:ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.note-sequences textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media print{.note-sequences summary,.note-sequences .catalog{display:none}}
 </style>
 </head>
 <body>
@@ -241,6 +253,22 @@ hat     x   x   x   x   x   x   x   x</div>
 </ol>
 <ul class="chk"><label><input type="checkbox"><span>Chords and melody recorded</span></label><label><input type="checkbox"><span>Saved into pattern 3 (full arrangement)</span></label></ul>
 
+<div class="note-sequences">
+<h3>Non-drum sequences</h3>
+<p class="note-key">For step entry in <b>NOTES</b>, write bar and step, pitch with octave, and note length in steps. For example, <code>1.01 C4 (2 steps)</code> starts on bar 1, step 1. On a 16th-note grid each 4/4 bar has 16 steps. Personal entries are saved in this browser.</p>
+<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
+<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 2–3 · 2 bars · 16th-note grid. The guide starts on low F♯ at bar 1, step 01. It gives C♯, E and F♯ as a pitch reference.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
+<tr><th scope="row">Track 2<br>Keys stabs</th><td>Pattern 3 · F♯m7 uses F♯, A, C♯ and E. The guide leaves the hit positions open.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:2" aria-label="Track 2 Keys stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
+<tr><th scope="row">Track 3<br>Lead</th><td>Pattern 3 · Record the lead on this track. Pitch and timing are open.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
+<tr><th scope="row">Track 4<br>Pad arpeggio (optional)</th><td>Pattern 3 · The guide calls for a slow arpeggio. Choose notes and a rate for your pad.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:4" aria-label="Track 4 Pad arpeggio (optional) sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
+</tbody></table>
+<p class="catalog">MIDI edition at <a href="https://www.midi.com.au/michael-jackson/billie-jean-midi/">Hit Trax</a>.</p>
+</div>
+
 <h3>Part E. Arrange the song (10 min)</h3>
 <ol class="s">
 <li>Pattern 1 = intro (drums only). Pattern 2 = verse (drums and bass). Pattern 3 = chorus (everything).</li>
@@ -273,6 +301,40 @@ try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}upd()})});
 document.getElementById('rs').addEventListener('click',function(){boxes.forEach(function(b){b.checked=false});st={};
 try{localStorage.removeItem(K)}catch(e){}upd()});
 upd()})();
+</script>
+<script>
+(function () {
+  var fields = Array.from(document.querySelectorAll('[data-sequence]'));
+  var prefix = 'sloop3-sequence-v1:';
+  function loadSequence(field) {
+    try {
+      field.value = localStorage.getItem(prefix + field.dataset.sequence) || '';
+    } catch (error) {
+      // The guide stays readable when browser storage is unavailable.
+    }
+  }
+  fields.forEach(function (field) {
+    loadSequence(field);
+    field.addEventListener('input', function () {
+      var status = field.nextElementSibling;
+      try {
+        var key = prefix + field.dataset.sequence;
+        if (field.value.trim()) localStorage.setItem(key, field.value);
+        else localStorage.removeItem(key);
+        status.textContent = '';
+      } catch (error) {
+        status.textContent = 'Browser storage is unavailable. Copy your notes before leaving.';
+      }
+    });
+  });
+  window.addEventListener('storage', function (event) {
+    fields.forEach(function (field) {
+      if (event.key === prefix + field.dataset.sequence && field !== document.activeElement) {
+        loadSequence(field);
+      }
+    });
+  });
+})();
 </script>
 </body>
 </html>
