@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2b59d9">
+  <title>Shelf · Alex OS</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="./shelf.css">
+  <script type="module" src="./shelf.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to shelf</a>
+  <header>
+    <div class="top wrap">
+      <div class="brand"><a href="../../index.html">Alex OS</a><h1>Shelf</h1></div>
+      <nav aria-label="Shelf views">
+        <button data-view="library" aria-pressed="true">Library</button>
+        <button data-view="diary" aria-pressed="false">Diary</button>
+        <button data-view="watchlist" aria-pressed="false">Watchlist</button>
+      </nav>
+      <label class="search"><span class="sr">Search the shelf</span><input id="search" type="search" placeholder="Search title, creator or genre"></label>
+      <button class="add" id="add">Add link</button>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <div class="filters">
+      <div class="types" role="group" aria-label="Media type">
+        <button data-kind="" aria-pressed="true">All</button>
+        <button data-kind="book" aria-pressed="false">Books</button>
+        <button data-kind="film" aria-pressed="false">Films</button>
+        <button data-kind="series" aria-pressed="false">Series</button>
+      </div>
+      <label class="sr" for="sort">Sort by</label>
+      <select id="sort"><option value="recent">Newest first</option><option value="title">Title</option><option value="rating">Top rated</option></select>
+    </div>
+    <div class="info"><p id="account">Opening Shelf…</p><a id="signin" href="../../index.html#account" hidden>Sign in on Alex OS</a><button type="button" class="link" id="exports" hidden>Historical exports</button></div>
+    <p id="notice" role="status" hidden></p>
+    <section id="items" aria-label="Shelf entries"></section>
+    <section id="empty" hidden><h2 id="empty-title"></h2><p id="empty-text"></p><button class="primary" id="empty-add">Add your first link</button></section>
+    <button class="outline" type="button" id="more" hidden>Show more</button>
+  </main>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <div class="dialog-top"><h2 id="add-title">Add a link</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <form id="lookup" class="dialog-body">
+      <label>Book, film or series URL<input id="url" type="url" inputmode="url" required maxlength="1000" placeholder="https://…" autofocus></label>
+      <p class="hint">Use an Open Library, Goodreads, Amazon book, Letterboxd or JustWatch link.</p>
+      <button class="primary" type="submit">Find details</button>
+      <p id="lookup-status" role="status" hidden></p>
+    </form>
+  </dialog>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <div class="dialog-top"><h2 id="edit-title">Shelf entry</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <form id="edit" class="dialog-body">
+      <div class="detail">
+        <div id="preview"></div>
+        <div class="fields">
+          <label class="full">Title<input name="title" required maxlength="350"></label>
+          <label class="full"><span id="credit-label">Creator</span><input name="creator" maxlength="350"></label>
+          <label>Release year<input name="release_year" type="number" min="1" max="3000"></label>
+          <label>Type<select name="kind"><option value="book">Book</option><option value="film">Film</option><option value="series">Series</option></select></label>
+          <label><span id="length-label">Length</span><input name="length" type="number" min="1" max="100000"></label>
+          <label>Rating<select name="rating"><option value="">Unrated</option></select></label>
+          <label>Status<select name="status"><option value="watchlist">Watchlist</option><option value="diary">Finished</option><option value="library">In library</option><option value="in_progress">In progress</option></select></label>
+          <label>Finished on<input name="completed_on" type="date"></label>
+        </div>
+      </div>
+      <p id="genres" class="hint" hidden></p>
+      <details id="summary" hidden><summary>Description</summary><p id="description"></p></details>
+      <p id="history" class="hint" hidden></p>
+      <label>Note<textarea name="note" maxlength="4000" rows="3"></textarea></label>
+      <details id="review" hidden><summary>Original Letterboxd review</summary><p id="review-text"></p></details>
+      <div class="actions">
+        <button class="primary" type="submit">Save entry</button>
+        <button class="outline" type="button" id="enrich" hidden>Look up cover and details</button>
+        <a id="source" target="_blank" rel="noopener noreferrer" hidden>Source</a>
+        <button class="delete" type="button" id="delete" hidden>Delete</button>
+      </div>
+      <p id="edit-status" role="status" hidden></p>
+    </form>
+  </dialog>
+  <dialog id="exports-dialog" aria-labelledby="exports-title">
+    <div class="dialog-top"><h2 id="exports-title">Historical exports</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dialog-body">
+      <p>The original files include your archived lists, likes, and source fields.</p>
+      <div class="actions"><button type="button" class="outline" data-export="libib-library.csv">Download Libib CSV</button><button type="button" class="outline" data-export="letterboxd-history.zip">Download Letterboxd ZIP</button></div>
+      <p id="export-status" role="status" hidden></p>
+    </div>
+  </dialog>
+  <noscript><p class="wrap">Enable JavaScript to use Shelf.</p></noscript>
+</body>
+</html>
