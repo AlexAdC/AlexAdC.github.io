@@ -207,6 +207,13 @@ function updateDetails() {
   $("summary").hidden = !current.description;
   $("description").textContent = current.description || "";
   const historic = current.historical || {};
+  const catalog = $("catalog");
+  const catalogURL = safeURL(historic.catalog_url);
+  catalog.hidden = !catalogURL;
+  if (catalogURL) {
+    catalog.href = catalogURL;
+    catalog.textContent = historic.catalog_provider || "Catalog";
+  } else catalog.removeAttribute("href");
   const history = [historic.publisher, historic.collection, historic.rewatch ? "Rewatch" : "", historic.liked ? "Liked" : "",
     historic.tags, current.started_on ? "Started " + current.started_on : "", current.imported_on ? "Logged " + current.imported_on : ""].filter(Boolean);
   $("history").hidden = !history.length;
