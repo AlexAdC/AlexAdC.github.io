@@ -40,18 +40,15 @@ table{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}td,th{b
 .done{display:none;color:var(--t3);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.bar{display:none}}
-.note-sequences{margin:22px 0}
-.note-sequences p{margin:6px 0 10px}
-.note-sequences a{color:var(--acc)}
-.note-sequences .catalog,.note-key,.note-sequences .unused{color:var(--mute);font-size:.9rem}
-.note-sequences table{table-layout:fixed}
-.note-sequences th:first-child{width:26%}
-.note-sequences th,.note-sequences td{overflow-wrap:anywhere}
-.note-sequences .sequence-entry{margin-top:5px}
-.note-sequences summary{color:var(--acc);cursor:pointer}
-.note-sequences textarea{display:block;width:100%;margin:5px 0 2px;padding:8px;resize:vertical;font:inherit;font-family:ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
-.note-sequences textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-@media print{.note-sequences summary,.note-sequences .catalog{display:none}}
+.note-key,.catalog{color:var(--mute);font-size:.9rem}
+.note-key a,.catalog a,.sequence-entry summary{color:var(--acc)}
+.track-cue{margin-top:5px}
+#bj-bass-sequence{scroll-margin-top:calc(58px + env(safe-area-inset-top,0px))}
+.sequence-entry{margin:4px 0 8px;font-size:.9rem}
+.sequence-entry summary{cursor:pointer}
+.sequence-entry textarea{display:block;width:100%;margin:5px 0 2px;padding:8px;resize:vertical;font:inherit;font-family:ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.sequence-entry textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media print{.sequence-entry summary,.catalog{display:none}}
 </style>
 </head>
 <body>
@@ -220,9 +217,10 @@ table{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}td,th{b
 </ol>
 <ul class="chk"><label><input type="checkbox"><span>New project at 117 BPM, key F♯ minor</span></label></ul>
 
+<p class="note-key">Choose each named preset in <b>SOUNDS</b> with <kbd>PRESETS</kbd>. For your own entries, <code>1.01 C4 (2 steps)</code> means C4 on bar 1, step 1, held for two steps. The editable entries save in this browser. <a href="https://github.com/isod89/sloop3-fm1/blob/main/docs/GUIDE.md#sounds-choosing-a-sound">SLOOP 3 sound selection</a></p>
 <h3>Part B. The drum groove on track 5 (10 min)</h3>
 <ol class="s">
-<li><kbd>ALGORITHM</kbd> to track 5. Turn <kbd>PRESETS</kbd> to choose a punchy kit (a drum machine kit fits the record).</li>
+<li><kbd>ALGORITHM</kbd> to track 5. Choose <b>KIT</b> → <kbd>80S</kbd>.</li>
 <li>Tap <kbd>SEQ</kbd> to the DRUMS grid. Black key = sound, white keys = steps. Write this one-bar pattern (x = hit):</li>
 </ol>
 <div class="grid">step    1 . . . 5 . . . 9 . . . 13 . . .
@@ -237,9 +235,11 @@ hat     x   x   x   x   x   x   x   x</div>
 
 <h3>Part C. The bass riff on track 1 (15 min)</h3>
 <ol class="s">
-<li><kbd>ALGORITHM</kbd> to track 1, open SOUNDS and pick a round, plucky bass from BASS.</li>
+<li><kbd>ALGORITHM</kbd> to track 1. Choose <b>BASS</b> → <kbd>ROUND BASS</kbd>.</li>
 <li>In <kbd>SEQ</kbd> > PATTERN set LEN to 32 (two bars) and DIV to 16ths.</li>
-<li>Play the <a href="#bj-bass-sequence">eight-note bass loop</a> below. Enter it in NOTES or record it with <kbd>REC</kbd> and QUANT ON.</li>
+<li>Enter the eight notes in NOTES or record with <kbd>REC</kbd> and QUANT ON. Repeat from the first F♯.
+<div class="track-cue"><strong id="bj-bass-sequence">F♯ – A – E – F♯ – E – A – E – A</strong></div>
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li>Open NOTES at zoom 32 and fix what is off. Use LEN to shorten the notes so the riff stays tight. A little NUDGE behind the beat gives it the swagger.</li>
 <li>Hold <kbd>EDIT</kbd> + <kbd>OCT-</kbd> if a take goes wrong.</li>
 </ol>
@@ -247,26 +247,15 @@ hat     x   x   x   x   x   x   x   x</div>
 
 <h3>Part D. Chords and melody (15 min)</h3>
 <ol class="s">
-<li>Track 2: choose a soft keys or stab sound. On SEL turn CHORD on and play short F♯m7 stabs with STRUM at a few ms for a human feel. Tap <kbd>REC</kbd> and record them in the open spaces the bass leaves.</li>
-<li>Track 3: choose a LEAD sound. Use a free take (empty pattern, <kbd>REC</kbd>, play freely) to sing the vocal melody on the keys, then tidy it in NOTES.</li>
-<li>Optional: put a slow ARP on a pad on track 4 for shimmer.</li>
+<li><b>Track 2 · Keys stabs.</b> Choose <b>KEYS</b> → <kbd>SOFT KEYS</kbd>. Play short <b>F♯m7</b> stabs using <b>F♯, A, C♯, E</b>. Put the stabs in the gaps left by the bass. If you use SEL chord mode to play them live, set STRUM to a few milliseconds.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:2" aria-label="Track 2 Keys stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 3 · Lead.</b> Choose <b>LEAD</b> → <kbd>SQR LEAD</kbd>. Record the lead as a free take on an empty pattern, then tidy it in NOTES.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 4 · Pad arpeggio (optional).</b> Choose <b>PAD</b> → <kbd>GLASS PAD</kbd>. Set ARP to a slower rate and keep the pad low in the chorus mix.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:4" aria-label="Track 4 Pad arpeggio (optional) sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 </ol>
 <ul class="chk"><label><input type="checkbox"><span>Chords and melody recorded</span></label><label><input type="checkbox"><span>Saved into pattern 3 (full arrangement)</span></label></ul>
 
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<p class="note-key">For step entry in <b>NOTES</b>, write bar and step, pitch with octave, and note length in steps. For example, <code>1.01 C4 (2 steps)</code> starts on bar 1, step 1. On a 16th-note grid each 4/4 bar has 16 steps. Personal entries are saved in this browser.</p>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 2–3 · 16th-note grid.<br><strong id="bj-bass-sequence">F♯ – A – E – F♯ – E – A – E – A</strong><br>Loop back to the first F♯.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Keys stabs</th><td>Pattern 3 · F♯m7 uses F♯, A, C♯ and E. The guide leaves the hit positions open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:2" aria-label="Track 2 Keys stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3<br>Lead</th><td>Pattern 3 · Record the lead on this track. Pitch and timing are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 4<br>Pad arpeggio (optional)</th><td>Pattern 3 · The guide calls for a slow arpeggio. Choose notes and a rate for your pad.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:4" aria-label="Track 4 Pad arpeggio (optional) sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-</tbody></table>
-</div>
 
 <h3>Part E. Arrange the song (10 min)</h3>
 <ol class="s">
