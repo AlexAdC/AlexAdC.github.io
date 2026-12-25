@@ -37,7 +37,7 @@ function browserEntries() {
     return Array.isArray(rows) ? rows : [];
   } catch { return []; }
 }
-function entryCover(entry, lazy = true) {
+function entryCover(entry, lazy = true, onMissing) {
   const stand = element("span", "stand");
   const cover = element("span", "cover " + entry.kind);
   cover.append(element("i", "", entry.title));
@@ -46,7 +46,10 @@ function entryCover(entry, lazy = true) {
     img.alt = "";
     img.loading = lazy ? "lazy" : "eager";
     img.referrerPolicy = "no-referrer";
-    img.onerror = () => img.remove();
+    img.onerror = () => {
+      img.remove();
+      onMissing?.();
+    };
     img.src = entry.cover_url;
     cover.append(img);
   }
@@ -196,7 +199,10 @@ function updateLabels() {
 }
 function updateDetails() {
   updateLabels();
-  $("preview").replaceChildren(entryCover({ ...current, title: field("title").value, kind:field("kind").value }, false));
+  const previewEntry = current;
+  $("preview").replaceChildren(entryCover({ ...current, title: field("title").value, kind:field("kind").value }, false, () => {
+    if (current === previewEntry && !fresh && safeURL(current.source_url)) $("enrich").hidden = false;
+  }));
   const src = safeURL(current.source_url);
   $("source").hidden = !src;
   if (src) $("source").href = src;
