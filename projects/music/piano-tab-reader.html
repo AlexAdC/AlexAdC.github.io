@@ -143,6 +143,16 @@
   .estimated-bpm { color: var(--blue); }
   .rest { background: #f7f9fc; min-height: calc(26px + var(--rh) + var(--lh)); }
   .nav { flex: none; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .practice-nav { flex: none; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .practice-nav label { flex: none; color: var(--muted); font-size: .75rem; }
+  .practice-nav select { min-width: 0; flex: 0 1 auto; min-height: 34px; padding: 3px 7px;
+    color: var(--ink); background: white; border: 1px solid var(--edge); border-radius: 8px; }
+  .practice-nav button { flex: none; min-height: 34px; padding: 3px 8px; white-space: nowrap; }
+  #practice-ranges { width: 100%; min-height: 116px; padding: 8px; resize: vertical;
+    border: 1px solid #acbacb; border-radius: 9px; color: var(--ink); background: white;
+    font: .85rem/1.5 ui-monospace, Consolas, monospace; }
+  #practice-status { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #practice-status:empty { display: none; }
   #edit-score { min-height: 32px; min-width: 55px; padding: 3px 8px; }
   #edit-score[aria-pressed="true"] { color: #173c70; background: #e8f0fb; border-color: #9cacc1; }
   [data-edit-field] { cursor: pointer; touch-action: manipulation; box-shadow: inset 0 0 0 1px #4373aa27; }
@@ -237,8 +247,8 @@
         </label>
       </div>
       <div class="actions">
-        <input type="file" id="file" accept=".mid,.midi,.txt,.tab,audio/midi,audio/x-midi,application/x-midi,text/plain" hidden>
-        <button id="open" class="primary" type="button" aria-description="Load a MIDI, TXT, or TAB file">Load File</button>
+        <input type="file" id="file" accept=".mid,.midi,.txt,.tab,.json,audio/midi,audio/x-midi,application/x-midi,text/plain,application/json" hidden>
+        <button id="open" class="primary" type="button" aria-description="Load a MIDI, chord sheet, or JSON section map">Load File</button>
         <button id="saved-scores" type="button">Saved</button>
       </div>
     </div>
@@ -269,6 +279,11 @@
     <button id="location" class="location" type="button" aria-label="Go to a bar"></button>
     <p id="page-hint" class="page-hint" hidden>Tap either side or use ← →</p>
   </nav>
+  <div id="practice-nav" class="practice-nav" hidden>
+    <label for="practice-section">Practice section</label>
+    <select id="practice-section"></select>
+    <button id="edit-practice" type="button">Edit sections</button>
+  </div>
   <p id="message" class="message" role="alert" hidden></p>
   <section class="stage" id="stage" aria-label="Piano tab" aria-describedby="gesture">
     <div id="score" class="score"></div>
@@ -276,6 +291,27 @@
   <p id="gesture" class="sr-only">Tap the left half to go back or the right half to go forward. You can also swipe or use the arrow keys.</p>
   <span id="announcement" class="sr-only" aria-live="polite"></span>
 </main>
+<dialog id="practice-dialog" aria-labelledby="practice-title">
+  <form id="practice-form">
+    <h2 id="practice-title">Practice sections</h2>
+    <p id="practice-source" class="dialog-note"></p>
+    <label for="practice-ranges">Section ranges</label>
+    <textarea id="practice-ranges" rows="6" aria-describedby="practice-help"
+      spellcheck="false" placeholder="Verse | 5-12"></textarea>
+    <p id="practice-help" class="dialog-note">Use one range per line. For example, Verse | 5-12 includes bars 5 through 12.</p>
+    <div class="dialog-actions">
+      <input id="practice-file" type="file" accept=".json,application/json" hidden>
+      <button id="import-practice" type="button">Import JSON</button>
+      <button id="copy-practice-prompt" type="button">Copy AI prompt</button>
+    </div>
+    <p id="practice-status" class="dialog-note" role="status"></p>
+    <div class="dialog-actions">
+      <button id="reset-practice" type="button">Use automatic</button>
+      <button id="cancel-practice" type="button">Cancel</button>
+      <button id="save-practice" class="primary" type="submit">Save sections</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="edit-field-dialog" aria-labelledby="edit-field-title">
   <form id="edit-field-form">
     <h2 id="edit-field-title"></h2>
@@ -376,7 +412,7 @@ const PianoTab = (() => {
     if (format > 1) throw new Error("This reader supports MIDI formats 0 and 1.");
     if (!division || division & 0x8000) throw new Error("This MIDI uses timecode timing. Export it with ticks per quarter note.");
     position = 8 + headerSize;
-    const parts = [], meters = [], tempos = [];
+    const parts = [], meters = [], tempos = [], markers = [];
     let noteCount = 0, trackIndex = 0, firstTrackName = "";
     while (trackIndex < trackCount && position < view.byteLength) {
       const type = int32(), length = int32();
@@ -407,6 +443,10 @@ const PianoTab = (() => {
         if (status === 255) {
           const meta = byte(), data = read(variable());
           if (meta === 3 && !name) name = decoder.decode(data).replace(/\0/g, "").trim();
+          if ([0x01, 0x06, 0x07].includes(meta) && data.length <= 160) {
+            const name = sectionMarker(decoder.decode(data).replace(/\0/g, ""), meta !== 0x01);
+            if (name) markers.push({ tick, name });
+          }
           if (meta === 0x58 && data.length >= 2 && data[0] && data[1] <= 6) {
             meters.push({ tick, numerator: data[0], denominator: 2 ** data[1] });
           }
@@ -453,7 +493,8 @@ const PianoTab = (() => {
     }
     if (trackIndex !== trackCount) throw new Error("Some tracks are missing from this MIDI.");
     if (!parts.length) throw new Error("This MIDI has no pitched notes. Drum tracks are skipped.");
-    return { division, parts, meters: meters.sort(byTime), tempos: tempos.sort(byTime), firstTrackName };
+    return { division, parts, meters: meters.sort(byTime), tempos: tempos.sort(byTime),
+      markers: markers.sort(byTime), firstTrackName };
   }
   function handNotes(score) {
     const { parts } = score;
@@ -578,12 +619,129 @@ const PianoTab = (() => {
         ...chord, end: chordChanges[index + 1]?.slot ?? slots,
       }));
       const orderedRows = hand => hand.map(slot => [...slot].sort((a, b) => a - b));
-      bars.push({ number: bars.length + 1, numerator, denominator, bpm, slots, beats, chords, approximate,
+      bars.push({ number: bars.length + 1, start, stop, numerator, denominator, bpm, slots, beats, chords, approximate,
         rh: orderedRows(rh), lh: orderedRows(lh),
         rhDepth: Math.max(0, ...rh.map(slot => slot.size)), lhDepth: Math.max(0, ...lh.map(slot => slot.size)) });
       start = stop;
     }
     return bars;
+  }
+  function sectionMarker(text, allowEnd) {
+    const label = text.trim().replace(/^\[|\]$/g, "").trim().replace(/[_-]+/g, " ");
+    if (allowEnd && /^(?:end(?: of song)?|fine)$/i.test(label)) return "End";
+    const part = /^(intro(?:duction)?|verse|pre\s*chorus|chorus|post\s*chorus|refrain|bridge|(?:piano |keyboard |guitar |synth )?solo|interlude|breakdown|instrumental|outro|coda|hook|riff|theme|part [a-z]|section [a-z])(?:\s*\d+|\s+[a-z])?$/i.exec(label);
+    if (!part) return "";
+    const type = part[1].toLowerCase().replace(/^(pre|post)\s*chorus$/, "$1-Chorus");
+    if (type === "refrain") return "Chorus";
+    if (type === "introduction") return "Intro";
+    return type.replace(/\b[a-z]/g, first => first.toUpperCase());
+  }
+  const hasMusic = bar => bar.rhDepth > 0 || bar.lhDepth > 0 || bar.chords.length > 0;
+  const sectionSize = 8;
+  function markedSections(bars, markers) {
+    const boundaries = [];
+    let index = 0;
+    for (const { tick, name } of markers) {
+      while (index < bars.length && tick >= bars[index].stop) index++;
+      if (index >= bars.length) break;
+      if (boundaries.at(-1)?.index !== index) boundaries.push({ name, index });
+    }
+    if (!boundaries.some(marker => marker.name !== "End")) return [];
+    if (boundaries[0].index > 0) boundaries.unshift({ name: "Opening", index: 0 });
+    const used = new Set();
+    return boundaries.flatMap(({ name, index }, i) => {
+      const stop = boundaries[i + 1]?.index ?? bars.length;
+      if (name === "End" || used.has(name) || !bars.slice(index, stop).some(hasMusic)) return [];
+      used.add(name);
+      return [{ name, startBar: index + 1, endBar: stop }];
+    });
+  }
+  function barSignature(bar) {
+    const hands = [bar.rh, bar.lh].map(hand => hand.flatMap((notes, slot) =>
+      notes.length ? [[Math.round(96 * slot / bar.slots), ...notes]] : []));
+    const heldChords = bar.rhDepth || bar.lhDepth ? [] : bar.chords.map(chord => chord.name);
+    return JSON.stringify([bar.numerator, bar.denominator, bar.stop - bar.start, hands, heldChords]);
+  }
+  function practiceSections(bars, markers = []) {
+    const marked = markedSections(bars, markers);
+    if (marked.length) return { source: "markers", sections: marked };
+    const first = bars.findIndex(hasMusic);
+    const last = bars.findLastIndex(hasMusic);
+    if (first < 0) return { source: "preview", sections: [] };
+    const signatures = bars.map(barSignature);
+    const lengths = new Uint16Array(bars.length + 1);
+    const starts = new Uint16Array(bars.length);
+    const repeats = new Uint16Array(bars.length);
+    // Compare each passage with an earlier, non-overlapping occurrence.
+    for (let index = last; index > first; index--) {
+      for (let earlier = first; earlier < index; earlier++) {
+        lengths[earlier] = signatures[index] === signatures[earlier] ? lengths[earlier + 1] + 1 : 0;
+        const length = Math.min(lengths[earlier], index - earlier);
+        if (length > repeats[index]) {
+          starts[index] = earlier;
+          repeats[index] = length;
+        }
+      }
+      lengths[index] = 0;
+    }
+    const kept = [];
+    const boundaries = new Set();
+    let foundRepeat = false;
+    for (let index = first; index <= last;) {
+      const repeat = repeats[index];
+      const vamp = repeat === 1 && signatures[index] === signatures[index - 1] &&
+        (signatures[index] === signatures[index + 1] || signatures[index] === signatures[index - 2]);
+      if ((repeat >= 2 || vamp) && hasMusic(bars[index])) {
+        boundaries.add(starts[index]);
+        boundaries.add(starts[index] + repeat);
+        foundRepeat = true;
+        index += repeat;
+      } else {
+        kept.push(index++);
+      }
+    }
+    if (!foundRepeat) {
+      return { source: "preview", sections: [{
+        name: "Preview", startBar: first + 1, endBar: Math.min(last + 1, first + sectionSize),
+      }] };
+    }
+    const sections = [];
+    for (const index of kept) {
+      const current = sections.at(-1);
+      if (current && current.endBar === index && !boundaries.has(index) &&
+          current.endBar - current.startBar + 1 < sectionSize) {
+        current.endBar++;
+      } else {
+        sections.push({ name: "", startBar: index + 1, endBar: index + 1 });
+      }
+    }
+    return { source: "repeats", sections: sections.filter(section =>
+      bars.slice(section.startBar - 1, section.endBar).some(hasMusic))
+      .map((section, index) => ({ ...section, name: "Part " + (index + 1) })) };
+  }
+  function validateSections(entries, barCount) {
+    if (!Array.isArray(entries) || !entries.length) throw new Error("Add at least one practice section.");
+    const sections = entries.map((entry, index) => {
+      const name = typeof entry?.name === "string" ? entry.name.trim() : "";
+      const { startBar, endBar } = entry ?? {};
+      if (!name || name.length > 60 || /[\r\n|]/.test(name)) {
+        throw new Error("Give section " + (index + 1) + " a name of 1–60 characters without a vertical bar.");
+      }
+      if (!Number.isInteger(startBar) || !Number.isInteger(endBar) ||
+          startBar < 1 || endBar < startBar || endBar > barCount) {
+        throw new Error(name + " must use inclusive bar numbers from 1 to " + barCount + ".");
+      }
+      return { name, startBar, endBar };
+    }).sort((a, b) => a.startBar - b.startBar);
+    for (let i = 1; i < sections.length; i++) {
+      if (sections[i].startBar <= sections[i - 1].endBar) {
+        throw new Error(sections[i - 1].name + " overlaps " + sections[i].name + ".");
+      }
+    }
+    if (JSON.stringify(sections).length > 4096) {
+      throw new Error("Shorten the section names or remove a few ranges so the map can be saved.");
+    }
+    return sections;
   }
   function paginate(bars, width, height, portrait, editing) {
     const auto = width >= (portrait ? 650 : 850) ? (portrait ? 2 : 3) : width >= 580 ? 2 : 1;
@@ -629,7 +787,7 @@ const PianoTab = (() => {
     }
     return timeline;
   }
-  return { parseMidi, makeBars, paginate, pitchName, tempoTimeline };
+  return { parseMidi, makeBars, practiceSections, validateSections, paginate, pitchName, tempoTimeline };
 })();
 
 const ChordSheet = (() => {
@@ -754,6 +912,8 @@ const ChordSheet = (() => {
   let songHistory, queuedScore;
   let originalBars = [], originalSheet, edits, editing = false, editedField;
   const fields = new WeakMap();
+  const practiceField = "practice-sections";
+  let automaticPractice = { sections: [] }, practice = automaticPractice;
   if (get("piano-history-script")) {
     window.pianoScoreReader = {
       async showSong({ title, piano, chords, audio, preferred, isCurrent, keepAudio, savedEdits }) {
@@ -765,9 +925,9 @@ const ChordSheet = (() => {
         if (!pianoData && !chordData) throw new Error("No score is available for this song.");
         songTitle = title;
         name = pianoData?.name ?? title;
-        resetEditor(pianoData?.bars, chordData?.data, savedEdits);
+        resetEditor(pianoData?.bars, chordData?.data, savedEdits, pianoData?.practice);
         tempos = pianoData ? PianoTab.tempoTimeline(pianoData.data) : [];
-        anchor = 1;
+        anchor = practice.sections[0]?.startBar ?? 1;
         chordAnchor = 1;
         if (!keepAudio) {
           clearAudio();
@@ -808,15 +968,137 @@ const ChordSheet = (() => {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  function resetEditor(nextBars = [], nextSheet, savedEdits) {
+  function resetEditor(nextBars = [], nextSheet, savedEdits, nextPractice = { sections: [] }) {
     originalBars = bars = nextBars;
     originalSheet = chordSheet = nextSheet;
     edits = savedEdits;
     editing = false;
     editedField = undefined;
     ui["edit-field-dialog"].close();
+    ui["practice-dialog"].close();
+    automaticPractice = nextPractice;
+    const savedPractice = edits?.piano.get(practiceField);
+    let restored = automaticPractice;
+    if (savedPractice && originalBars.length) {
+      try {
+        restored = { source: "custom", sections: PianoTab.validateSections(JSON.parse(savedPractice), originalBars.length) };
+      } catch {
+        // Fall back to the automatic ranges if saved edits cannot be read.
+      }
+    }
+    setPractice(restored);
     if (edits?.piano.size) updatePiano();
     if (edits?.chords.size && originalSheet) updateChordSheet();
+  }
+  function setPractice(next = automaticPractice) {
+    practice = next;
+    ui["practice-section"].replaceChildren(...practice.sections.map(({ name, startBar, endBar }) =>
+      new Option(name + " · " + (startBar === endBar ? "bar " + startBar : "bars " + startBar + "–" + endBar), startBar)));
+  }
+  function sectionAt(barNumber) {
+    return practice.sections.find(section => barNumber >= section.startBar && barNumber <= section.endBar);
+  }
+  function openPracticeEditor(sections = practice.sections, message = "") {
+    ui["practice-ranges"].value = sections.map(({ name, startBar, endBar }) =>
+      name + " | " + startBar + (startBar === endBar ? "" : "-" + endBar)).join("\n");
+    const source = {
+      markers: "Using the section markers in the MIDI.",
+      repeats: "Suggested sections based on repeated piano passages.",
+      preview: "No section markers or clear repeats were found. Showing up to eight bars as a preview.",
+      custom: "Using your saved section ranges.",
+    }[practice.source];
+    ui["practice-source"].textContent = source + " The MIDI has " + originalBars.length + " bars.";
+    ui["practice-status"].textContent = message;
+    ui["saved-dialog"].close();
+    if (!ui["practice-dialog"].open) ui["practice-dialog"].showModal();
+  }
+  function readPracticeRanges(text) {
+    return text.split(/\r?\n/).flatMap((line, index) => {
+      if (!line.trim()) return [];
+      const match = /^\s*([^|]+?)\s*\|\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*$/.exec(line);
+      if (!match) throw new Error("Use “Name | first-last” on line " + (index + 1) + ".");
+      const [, name, start, end = start] = match;
+      return [{ name, startBar: Number(start), endBar: Number(end) }];
+    });
+  }
+  async function savePractice(sections) {
+    const currentBars = originalBars;
+    const currentEdits = edits;
+    const value = sections ? JSON.stringify(sections) : "";
+    const busy = ["save-practice", "reset-practice", "cancel-practice", "import-practice", "copy-practice-prompt"];
+    busy.forEach(id => { ui[id].disabled = true; });
+    try {
+      const saved = currentEdits && await songHistory?.rememberEdit("piano", practiceField, value);
+      if (currentBars !== originalBars) return;
+      currentEdits?.piano.set(practiceField, value);
+      setPractice(sections ? { source: "custom", sections } : automaticPractice);
+      anchor = sectionAt(anchor) ? anchor : practice.sections[0]?.startBar ?? 1;
+      ui["practice-dialog"].close();
+      if (!saved) setMessage("The practice sections are available for this session.");
+      layout(true);
+    } finally {
+      busy.forEach(id => { ui[id].disabled = false; });
+    }
+  }
+  ui["practice-section"].addEventListener("change", () => {
+    anchor = Number(ui["practice-section"].value);
+    layout(true);
+  });
+  ui["edit-practice"].addEventListener("click", () => openPracticeEditor());
+  ui["cancel-practice"].addEventListener("click", () => ui["practice-dialog"].close());
+  ui["practice-dialog"].addEventListener("cancel", event => {
+    if (ui["save-practice"].disabled) event.preventDefault();
+  });
+  ui["practice-form"].addEventListener("submit", async event => {
+    event.preventDefault();
+    if (ui["save-practice"].disabled) return;
+    try {
+      const sections = PianoTab.validateSections(readPracticeRanges(ui["practice-ranges"].value), originalBars.length);
+      await savePractice(sections);
+    } catch (error) {
+      ui["practice-status"].textContent = error.message;
+    }
+  });
+  ui["reset-practice"].addEventListener("click", async () => {
+    if (ui["save-practice"].disabled) return;
+    try {
+      await savePractice();
+    } catch (error) {
+      ui["practice-status"].textContent = error.message;
+    }
+  });
+  ui["import-practice"].addEventListener("click", () => ui["practice-file"].click());
+  ui["practice-file"].addEventListener("change", () => {
+    importFile(ui["practice-file"].files[0]);
+    ui["practice-file"].value = "";
+  });
+  ui["copy-practice-prompt"].addEventListener("click", async () => {
+    const format = JSON.stringify({ sections: [{ name: "Verse", startBar: 1, endBar: Math.min(4, originalBars.length) }] });
+    const prompt = "Analyze the MIDI I supplied for piano or keyboard practice. Select one representative occurrence of each " +
+      "main playable section, such as an intro, verse, chorus, bridge, solo or outro. Use the original MIDI bar numbers, " +
+      "starting at 1 and counting any pickup or silent bars. This reader shows " + originalBars.length +
+      " bars for its selected piano tracks. Use inclusive, non-overlapping ranges. Return only a JSON section map in this format:\n" + format;
+    try {
+      await navigator.clipboard.writeText(prompt);
+      ui["practice-status"].textContent = "AI prompt copied. Give it to your AI along with the MIDI.";
+    } catch {
+      ui["practice-status"].textContent = prompt;
+    }
+  });
+  async function openPracticeFile(file, request) {
+    if (!originalBars.length) throw new Error("Open the matching MIDI before loading a section map.");
+    if (ui["save-practice"].disabled) return false;
+    if (file.size > 64 * 1024) throw new Error("Choose a JSON section map smaller than 64 KB.");
+    const currentBars = originalBars;
+    const text = await file.text();
+    if (request !== readRequest || currentBars !== originalBars || ui["save-practice"].disabled) return false;
+    let map;
+    try { map = JSON.parse(text.replace(/^\uFEFF/, "")); }
+    catch { throw new Error("This section map is not valid JSON."); }
+    const sections = PianoTab.validateSections(map?.sections, currentBars.length);
+    selectView("piano");
+    openPracticeEditor(sections, "Review the imported ranges, then save them.");
+    return true;
   }
   function notePitches(value) {
     const pitches = new Set();
@@ -837,6 +1119,7 @@ const ChordSheet = (() => {
     bars = originalBars.slice();
     const changed = new Map();
     for (const [field, value] of edits.piano) {
+      if (field === practiceField) continue;
       const [type, number, slotText] = field.split(":");
       const index = Number(number) - 1, slot = Number(slotText);
       const original = originalBars[index];
@@ -947,7 +1230,9 @@ const ChordSheet = (() => {
   }
   function load(data, displayName, start = 1) {
     const nextBars = PianoTab.makeBars(data);
-    name = displayName; bars = nextBars; anchor = start;
+    name = displayName;
+    resetEditor(nextBars, chordSheet, undefined, PianoTab.practiceSections(nextBars, data.markers));
+    anchor = sectionAt(start) ? start : practice.sections[0]?.startBar ?? 1;
     tempos = data.demo ? [] : PianoTab.tempoTimeline(data);
     updateEstimatedBpm();
     setMessage();
@@ -963,6 +1248,7 @@ const ChordSheet = (() => {
     ui["piano-view"].setAttribute("aria-pressed", String(!chords));
     ui["chord-view"].setAttribute("aria-pressed", String(chords));
     ui["chord-columns-option"].hidden = !chords;
+    ui["practice-nav"].hidden = chords || !practice.sections.length;
     ui["chord-columns"].value = String(chordColumns);
     layout(true);
   }
@@ -1182,6 +1468,7 @@ const ChordSheet = (() => {
       return;
     }
     const listed = pageBars(entry), first = listed[0], last = listed[listed.length - 1];
+    ui["practice-section"].value = String(sectionAt(first.number).startBar);
     const fragment = document.createDocumentFragment();
     for (const { bars: row, columns, rh, lh, showChords } of entry) {
       const system = elem("div", "system");
@@ -1213,7 +1500,8 @@ const ChordSheet = (() => {
       pages = chordLayout?.pages || [];
       page = Math.max(0, pages.findIndex(entry => pageLines(entry).some(line => line.number === chordAnchor)));
     } else {
-      pages = PianoTab.paginate(bars, width, height, portrait, editing);
+      pages = practice.sections.flatMap(({ startBar, endBar }) =>
+        PianoTab.paginate(bars.slice(startBar - 1, endBar), width, height, portrait, editing));
       page = Math.max(0, pages.findIndex(entry => pageBars(entry).some(bar => bar.number === anchor)));
     }
     render();
@@ -1228,7 +1516,7 @@ const ChordSheet = (() => {
   }
   async function parseFile(file) {
     const textFile = /\.(?:txt|tab)$/i.test(file.name);
-    if (!textFile && !/\.midi?$/i.test(file.name)) throw new Error("Choose a MIDI, TXT, or TAB file.");
+    if (!textFile && !/\.midi?$/i.test(file.name)) throw new Error("Choose a MIDI, TXT, TAB, or JSON file.");
     if (file.size > (textFile ? 1 : 20) * 1024 * 1024) {
       throw new Error(textFile ? "Choose a TXT or TAB file smaller than 1 MB." : "Choose a MIDI file smaller than 20 MB.");
     }
@@ -1244,12 +1532,15 @@ const ChordSheet = (() => {
     }
     const name = file.name.replace(/\.midi?$/i, "").replace(/_/g, " ").trim() || "Untitled MIDI";
     const data = PianoTab.parseMidi(bytes);
-    return { kind: "piano", name, filename: file.name, data, bars: PianoTab.makeBars(data), bytes };
+    const bars = PianoTab.makeBars(data);
+    return { kind: "piano", name, filename: file.name, data, bars,
+      practice: PianoTab.practiceSections(bars, data.markers), bytes };
   }
   async function importFile(file) {
     if (!file) return false;
     const request = ++readRequest;
     try {
+      if (/\.json$/i.test(file.name)) return await openPracticeFile(file, request);
       const parsed = await parseFile(file);
       if (request !== readRequest) return false;
       if (songHistory) {
@@ -1269,7 +1560,9 @@ const ChordSheet = (() => {
     } catch (error) {
       if (request === readRequest) {
         const message = error.message || "This score could not be opened.";
-        if (ui["saved-dialog"].open) {
+        if (ui["practice-dialog"].open) {
+          ui["practice-status"].textContent = message;
+        } else if (ui["saved-dialog"].open) {
           ui["saved-status"].hidden = false;
           ui["saved-status"].textContent = message;
         } else setMessage(message);
@@ -1331,7 +1624,9 @@ const ChordSheet = (() => {
     const chords = view === "chords";
     ui["jump-title"].textContent = chords ? "Go to line" : "Go to bar";
     ui["jump-label"].textContent = chords ? "Line number" : "Bar number";
-    ui["jump-bar"].max = chords ? chordSheet.lineCount : bars.length;
+    const section = chords ? undefined : sectionAt(pages[page][0].bars[0].number);
+    ui["jump-bar"].min = section?.startBar ?? 1;
+    ui["jump-bar"].max = chords ? chordSheet.lineCount : section.endBar;
     ui["jump-bar"].value = chords ? chordAnchor : anchor;
     ui["jump-dialog"].showModal();
     ui["jump-bar"].select();
