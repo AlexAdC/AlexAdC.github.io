@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ten song tutorials for SLOOP 3 on the FM-1</title>
-<meta name="claude:search" content="Ten step-by-step song tutorials for SLOOP 3 on the M-VAVE FM-1: Billie Jean, Another One Bites the Dust, Stayin Alive, Sweet Dreams, Seven Nation Army, Get Lucky, Take On Me, Blue Monday, Never Gonna Give You Up and Smooth Criminal. Each has tempo, key, a drum grid, a non-drum track guide and checklists.">
+<meta name="claude:search" content="Ten step-by-step song tutorials for SLOOP 3 on the M-VAVE FM-1: Billie Jean, Another One Bites the Dust, Stayin Alive, Sweet Dreams, Seven Nation Army, Get Lucky, Take On Me, Blue Monday, Never Gonna Give You Up and Smooth Criminal. Each has tempo, key, a drum grid, named SLOOP presets and note cues and checklists.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#eef3f4;--ink:#10262e;--mute:#4d6670;--card:#fff;--line:#c9d8dc;--acc:#0b6e8a;--t1:#e0524a;--t2:#e8a33a;--t3:#4aa86b;--t4:#e0709a;--t5:#3b8ed0;--tip:#e3f0f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -40,27 +40,24 @@ table{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}td,th{b
 .done{display:none;color:var(--t3);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.bar{display:none}}
-.note-sequences{margin:22px 0}
-.note-sequences p{margin:6px 0 10px}
-.note-sequences a{color:var(--acc)}
-.note-sequences .catalog,.note-key,.note-sequences .unused{color:var(--mute);font-size:.9rem}
-.note-sequences table{table-layout:fixed}
-.note-sequences th:first-child{width:26%}
-.note-sequences th,.note-sequences td{overflow-wrap:anywhere}
-.note-sequences .sequence-entry{margin-top:5px}
-.note-sequences summary{color:var(--acc);cursor:pointer}
-.note-sequences textarea{display:block;width:100%;margin:5px 0 2px;padding:8px;resize:vertical;font:inherit;font-family:ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
-.note-sequences textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-@media print{.note-sequences summary,.note-sequences .catalog{display:none}}
+.note-key,.catalog{color:var(--mute);font-size:.9rem}
+.note-key a,.catalog a,.sequence-entry summary{color:var(--acc)}
+.track-cue{margin-top:5px}
+#bj-bass-sequence{scroll-margin-top:calc(58px + env(safe-area-inset-top,0px))}
+.sequence-entry{margin:4px 0 8px;font-size:.9rem}
+.sequence-entry summary{cursor:pointer}
+.sequence-entry textarea{display:block;width:100%;margin:5px 0 2px;padding:8px;resize:vertical;font:inherit;font-family:ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.sequence-entry textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media print{.sequence-entry summary,.catalog{display:none}}
 </style>
 </head>
 <body>
 <div class="sail"><i></i><i></i><i></i><i></i><i></i></div>
 <main>
 <h1>Ten songs to rebuild on the FM-1</h1>
-<p class="lead">Each tutorial uses the five tracks: bass, harmony and hook on the synths, and drums on track 5. They assume you know SLOOP 3 from the learning guide. Tick the boxes as you go: the page remembers them on this device.</p>
+<p class="lead">Build the synth parts listed for each arrangement and play the drum grid on track 5. They assume you know SLOOP 3 from the learning guide. Tick the boxes as you go: the page remembers them on this device.</p>
 <p class="tip">Tempo, key and pattern cues are for the tutorial arrangements.</p>
-<p class="note-key">For step entry in <b>NOTES</b>, write bar and step, pitch with octave, and note length in steps. For example, <code>1.01 C4 (2 steps)</code> starts on bar 1, step 1. On a 16th-note grid each 4/4 bar has 16 steps. Personal entries are saved in this browser.</p>
+<p class="note-key">Choose each named preset in <b>SOUNDS</b> with <kbd>PRESETS</kbd>. For your own entries, <code>1.01 C4 (2 steps)</code> means C4 on bar 1, step 1, held for two steps. The editable entries save in this browser. <a href="https://github.com/isod89/sloop3-fm1/blob/main/docs/GUIDE.md#sounds-choosing-a-sound">SLOOP 3 sound selection</a></p>
 <div class="bar"><b id="pt">0 / 0 done</b><div class="prog"><span id="pb"></span></div><button id="rs" type="button">Reset</button></div>
 <nav aria-label="Songs"><ol><li><a href="#bj">Billie Jean</a></li><li><a href="#s2">Another One Bites the Dust</a></li><li><a href="#s3">Stayin’ Alive</a></li><li><a href="#s4">Sweet Dreams (Are Made of This)</a></li><li><a href="#s5">Seven Nation Army</a></li><li><a href="#s6">Get Lucky</a></li><li><a href="#s7">Take On Me</a></li><li><a href="#s8">Blue Monday</a></li><li><a href="#s9">Never Gonna Give You Up</a></li><li><a href="#s10">Smooth Criminal</a></li></ol></nav>
 <section id="bj"><h2>1. Michael Jackson – Billie Jean</h2><span class="time">About 60 min · 117 BPM · F♯ minor</span>
@@ -76,7 +73,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}td,th{b
 
 <h3>Part B. The drum groove on track 5 (10 min)</h3>
 <ol class="s">
-<li><kbd>ALGORITHM</kbd> to track 5. Turn <kbd>PRESETS</kbd> to choose a punchy kit (a drum machine kit fits the record).</li>
+<li><kbd>ALGORITHM</kbd> to track 5. Choose <b>KIT</b> → <kbd>80S</kbd>.</li>
 <li>Tap <kbd>SEQ</kbd> to the DRUMS grid. Black key = sound, white keys = steps. Write this one-bar pattern (x = hit):</li>
 </ol>
 <div class="grid">step    1 . . . 5 . . . 9 . . . 13 . . .
@@ -91,9 +88,11 @@ hat     x   x   x   x   x   x   x   x</div>
 
 <h3>Part C. The bass riff on track 1 (15 min)</h3>
 <ol class="s">
-<li><kbd>ALGORITHM</kbd> to track 1, open SOUNDS and pick a round, plucky bass from BASS.</li>
+<li><kbd>ALGORITHM</kbd> to track 1. Choose <b>BASS</b> → <kbd>ROUND BASS</kbd>.</li>
 <li>In <kbd>SEQ</kbd> > PATTERN set LEN to 32 (two bars) and DIV to 16ths.</li>
-<li>Play the <a href="#bj-bass-sequence">eight-note bass loop</a> below. Enter it in NOTES or record it with <kbd>REC</kbd> and QUANT ON.</li>
+<li>Enter the eight notes in NOTES or record with <kbd>REC</kbd> and QUANT ON. Repeat from the first F♯.
+<div class="track-cue"><strong id="bj-bass-sequence">F♯ – A – E – F♯ – E – A – E – A</strong></div>
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li>Open NOTES at zoom 32 and fix what is off. Use LEN to shorten the notes so the riff stays tight. A little NUDGE behind the beat gives it the swagger.</li>
 <li>Hold <kbd>EDIT</kbd> + <kbd>OCT-</kbd> if a take goes wrong.</li>
 </ol>
@@ -101,25 +100,15 @@ hat     x   x   x   x   x   x   x   x</div>
 
 <h3>Part D. Chords and melody (15 min)</h3>
 <ol class="s">
-<li>Track 2: choose a soft keys or stab sound. On SEL turn CHORD on and play short F♯m7 stabs with STRUM at a few ms for a human feel. Tap <kbd>REC</kbd> and record them in the open spaces the bass leaves.</li>
-<li>Track 3: choose a LEAD sound. Use a free take (empty pattern, <kbd>REC</kbd>, play freely) to sing the vocal melody on the keys, then tidy it in NOTES.</li>
-<li>Optional: put a slow ARP on a pad on track 4 for shimmer.</li>
+<li><b>Track 2 · Keys stabs.</b> Choose <b>KEYS</b> → <kbd>SOFT KEYS</kbd>. Play short <b>F♯m7</b> stabs using <b>F♯, A, C♯, E</b>. Put the stabs in the gaps left by the bass. If you use SEL chord mode to play them live, set STRUM to a few milliseconds.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:2" aria-label="Track 2 Keys stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 3 · Lead.</b> Choose <b>LEAD</b> → <kbd>SQR LEAD</kbd>. Record the lead as a free take on an empty pattern, then tidy it in NOTES.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 4 · Pad arpeggio (optional).</b> Choose <b>PAD</b> → <kbd>GLASS PAD</kbd>. Set ARP to a slower rate and keep the pad low in the chorus mix.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:4" aria-label="Track 4 Pad arpeggio (optional) sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 </ol>
 <ul class="chk"><label><input type="checkbox"><span>Chords and melody recorded</span></label><label><input type="checkbox"><span>Saved into pattern 3 (full arrangement)</span></label></ul>
 
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 2–3 · 16th-note grid.<br><strong id="bj-bass-sequence">F♯ – A – E – F♯ – E – A – E – A</strong><br>Loop back to the first F♯.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Keys stabs</th><td>Pattern 3 · F♯m7 uses F♯, A, C♯ and E. The guide leaves the hit positions open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:2" aria-label="Track 2 Keys stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3<br>Lead</th><td>Pattern 3 · Record the lead on this track. Pitch and timing are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 4<br>Pad arpeggio (optional)</th><td>Pattern 3 · The guide calls for a slow arpeggio. Choose notes and a rate for your pad.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="bj:4" aria-label="Track 4 Pad arpeggio (optional) sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-</tbody></table>
-</div>
 
 <h3>Part E. Arrange the song (10 min)</h3>
 <ol class="s">
@@ -142,29 +131,20 @@ hat     x   x   x   x   x   x   x   x</div>
 <p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
 <ol class="s">
 <li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 110 BPM (or use TAP). On SEL set ROOT E and SCL MINOR.</li>
-<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<li><b>Track 5 · Drums.</b> Switch to track 5 with <kbd>ALGORITHM</kbd> and choose <b>KIT</b> → <kbd>TIGHT</kbd>. Open the DRUMS grid with <kbd>SEQ</kbd>. Pick the sound with a black key and use the white keys for the steps shown below.</li></ol>
 <div class="grid">step  1...5...9...13..
 kick  x...x...x...x...
 snare ....x.......x...
 hat   x.x.x.x.x.x.x.x.</div>
 <ol class="s" start="3">
-<li><b>Bass.</b> Track 1, a BASS sound. Write the riff in E minor as short, punchy notes with real gaps between them (LEN 32, two bars). Record with QUANT ON, then shorten notes in NOTES (LEN) so the rests stay tight. The silence is the groove.</li>
-<li><b>Hook and harmony.</b> Track 2, a STAB sound: add short hits on the off-beats that answer the bass. Keep it sparse.</li>
+<li><b>Track 1 · Bass.</b> Choose <b>BASS</b> → <kbd>BASS GTR</kbd>. Set <b>LEN 32</b> and <b>DIV 16ths</b>. Record short, widely spaced notes with QUANT ON and refine their lengths in NOTES.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s2:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 2 · Offbeat stabs.</b> Choose <b>STAB</b> → <kbd>SYN BRASS</kbd>. Add a few short hits on the offbeats in pattern 2, leaving gaps for the bass.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s2:2" aria-label="Track 2 Offbeat stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li><b>Arrange.</b> Pattern 1 = bass and drums, pattern 2 = add the stabs, pattern 3 = a stripped break with bass only. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
 <li><b>Mix and record.</b> Keep the mix dry and tight: low DLY and REV in MIX. Hold FX + a key for the ECHO punch-in on the last bar of a section. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
 <p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 1–3 · 2 bars · 16th-note grid. Use short notes and space between hits. The pitch sequence is open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s2:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Offbeat stabs</th><td>Pattern 2 · Keep the stabs short and sparse. The guide leaves the voicing and hit positions open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s2:2" aria-label="Track 2 Offbeat stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3</th><td class="unused">Unused in this arrangement.</td></tr>
-<tr><th scope="row">Track 4</th><td class="unused">Unused in this arrangement.</td></tr>
-</tbody></table>
 <p class="catalog">MIDI edition at <a href="https://www.midi.com.au/queen/another-one-bites-the-dust-midi/">Hit Trax</a>.</p>
-</div>
 <ul class="chk"><h4>Checklist</h4>
 <label><input type="checkbox"><span>Drum loop plays at 110 BPM in E minor</span></label>
 <label><input type="checkbox"><span>Bass and hook fit together</span></label>
@@ -174,30 +154,22 @@ hat   x.x.x.x.x.x.x.x.</div>
 <p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
 <ol class="s">
 <li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 103 BPM (or use TAP). On SEL set ROOT F and SCL MINOR.</li>
-<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<li><b>Track 5 · Drums.</b> Switch to track 5 with <kbd>ALGORITHM</kbd> and choose <b>KIT</b> → <kbd>DISCO</kbd>. Open the DRUMS grid with <kbd>SEQ</kbd>. Pick the sound with a black key and use the white keys for the steps shown below.</li></ol>
 <div class="grid">step  1...5...9...13..
 kick  x...x...x...x...
 snare ....x.......x...
 hat   ..x...x...x...x.</div>
 <ol class="s" start="3">
-<li><b>Bass.</b> Track 1, a BASS sound: eighth notes on F with an octave jump on the off-beats. Use SLIDE in the note sheet (hold OCT+ on a note) for the swoops.</li>
-<li><b>Hook and harmony.</b> Track 2, a STAB sound: a choppy F minor chord riff in 16ths. Turn CHORD on in SEL, keep GATE short, and add a RATCHET on a few hits.</li>
+<li><b>Track 1 · Bass.</b> Choose <b>BASS</b> → <kbd>FUNK BASS</kbd>. Alternate low and high <b>F</b> on steps <b>01, 03, 05, 07, 09, 11, 13, 15</b> of a 16-step bar. Start low at 01. Use SLIDE from the note sheet for the octave swoops.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s3:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 2 · Chord stabs.</b> Choose <b>KEYS</b> → <kbd>CLAV</kbd>. Use the F minor chord tones <b>F, A♭, C</b> for short stabs on the 16th-note grid. Keep GATE short and try RATCHET on a few hits.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s3:2" aria-label="Track 2 Chord stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 3 · Lead.</b> Choose <b>LEAD</b> → <kbd>PWM LEAD</kbd>. Add the chorus lead here in pattern 3. Use NOTES to tidy its start positions.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s3:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li><b>Arrange.</b> Pattern 1 = drums and bass, pattern 2 = add the chord riff, pattern 3 = chorus with a lead on track 3. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
 <li><b>Mix and record.</b> Give the hats a little SWING (main screen, KNOB 1). Pan the chord riff slightly (KNOB 4 on its track). Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
 <p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 1–3 · For the guide exercise, play F in alternating low and high octaves at steps 01, 03, 05, 07, 09, 11, 13, 15. Start low at 01.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s3:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Chord stabs</th><td>Patterns 2–3 · F minor uses F, A♭ and C. Use a 16th-note grid for short hits.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s3:2" aria-label="Track 2 Chord stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3<br>Lead</th><td>Pattern 3 · Reserve this track for the chorus lead. Pitch and timing are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s3:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 4</th><td class="unused">Unused in this arrangement.</td></tr>
-</tbody></table>
 <p class="catalog">MIDI edition at <a href="https://www.midi.com.au/bee-gees/stayin-alive-staying-alive-midi/">Hit Trax</a>.</p>
-</div>
 <ul class="chk"><h4>Checklist</h4>
 <label><input type="checkbox"><span>Drum loop plays at 103 BPM in F minor</span></label>
 <label><input type="checkbox"><span>Bass and hook fit together</span></label>
@@ -207,30 +179,22 @@ hat   ..x...x...x...x.</div>
 <p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
 <ol class="s">
 <li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 125 BPM (or use TAP). On SEL set ROOT C and SCL MINOR.</li>
-<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<li><b>Track 5 · Drums.</b> Switch to track 5 with <kbd>ALGORITHM</kbd> and choose <b>KIT</b> → <kbd>80S</kbd>. Open the DRUMS grid with <kbd>SEQ</kbd>. Pick the sound with a black key and use the white keys for the steps shown below.</li></ol>
 <div class="grid">step  1...5...9...13..
 kick  x.......x.......
 snare ....x.......x...
 hat   x.x.x.x.x.x.x.x.</div>
 <ol class="s" start="3">
-<li><b>Bass.</b> Track 1, a heavy BASS sound: a steady pulse of eighth notes on C, following the roots of the minor key.</li>
-<li><b>Hook and harmony.</b> Track 2, a synth with a plucky sound: play a short repeating figure in C minor, then press ARP and let it run it. Hold ARP to set the RATE to 16ths.</li>
+<li><b>Track 1 · Bass.</b> Choose <b>BASS</b> → <kbd>SAW BASS</kbd>. Repeat a low <b>C</b> at steps <b>01, 03, 05, 07, 09, 11, 13, 15</b> for the tutorial’s eighth-note pulse. Bring it in on pattern 2.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s4:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 2 · Pluck arpeggio.</b> Choose <b>PLUCK</b> → <kbd>RESO PLUCK</kbd>. Use a short figure in C minor and hold <kbd>ARP</kbd> to set RATE to 16ths. This track enters in pattern 1.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s4:2" aria-label="Track 2 Pluck arpeggio sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 3 · Pad.</b> Choose <b>PAD</b> → <kbd>WARM PAD</kbd>. Add the pad in pattern 3. Keep it low in the mix so the arpeggio stays clear.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s4:3" aria-label="Track 3 Pad or lead sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li><b>Arrange.</b> Pattern 1 = drums and arp, pattern 2 = add the bass, pattern 3 = add a pad or lead. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
 <li><b>Mix and record.</b> Push the pluck’s DLY send in MIX. Try the SLICER on the FX page for a stutter at the end. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
 <p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 2–3 · For the guide exercise, repeat a low C at steps 01, 03, 05, 07, 09, 11, 13, 15.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s4:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Pluck arpeggio</th><td>Patterns 1–3 · Use ARP at a 16th-note rate. The guide leaves the pitch order open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s4:2" aria-label="Track 2 Pluck arpeggio sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3<br>Pad or lead</th><td>Pattern 3 · Add a pad or lead as described in the arrangement. Pitch and timing are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s4:3" aria-label="Track 3 Pad or lead sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 4</th><td class="unused">Unused in this arrangement.</td></tr>
-</tbody></table>
 <p class="catalog">MIDI edition at <a href="https://www.midi.com.au/eurythmics/sweet-dreams-are-made-of-this-midi/">Hit Trax</a>.</p>
-</div>
 <ul class="chk"><h4>Checklist</h4>
 <label><input type="checkbox"><span>Drum loop plays at 125 BPM in C minor</span></label>
 <label><input type="checkbox"><span>Bass and hook fit together</span></label>
@@ -240,29 +204,20 @@ hat   x.x.x.x.x.x.x.x.</div>
 <p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
 <ol class="s">
 <li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 124 BPM (or use TAP). On SEL set ROOT E and SCL MINOR.</li>
-<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<li><b>Track 5 · Drums.</b> Switch to track 5 with <kbd>ALGORITHM</kbd> and choose <b>KIT</b> → <kbd>ACOUSTIC</kbd>. Use a low tom or tom-like kick and bring the snare in on pattern 2. Open the DRUMS grid with <kbd>SEQ</kbd>. Pick the sound with a black key and use the white keys for the steps shown below.</li></ol>
 <div class="grid">step  1...5...9...13..
 kick  x...x...x...x...
 snare ....x.......x...
 hat   ................</div>
 <ol class="s" start="3">
-<li><b>Bass.</b> Track 1, a low BASS or PLUCK sound with some DST on the FX page. The famous seven-note riff in the low octave is E, E, G, E, D, C, B. Place each note by ear, with the first note long and the last one long.</li>
-<li><b>Hook and harmony.</b> Track 2: double the riff an octave up. On track 5, add a floor-tom-style kick and a snare that only enters in pattern 2.</li>
+<li><b>Track 1 · Low riff.</b> Choose <b>BASS</b> → <kbd>BASS GTR</kbd>. Add a little DST on the FX page. The famous seven-note riff in the low octave is E, E, G, E, D, C, B. Place each note by ear, with the first note long and the last one long.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s5:1" aria-label="Track 1 Low riff sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 2 · Octave double.</b> Choose <b>PLUCK</b> → <kbd>STEEL GTR</kbd>. In pattern 3, double track 1 one octave up with the same starts and lengths. Add a little DST for the louder section.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s5:2" aria-label="Track 2 Octave double sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li><b>Arrange.</b> Pattern 1 = riff alone, pattern 2 = riff and drums, pattern 3 = riff, drums and octave double. Chain them with SAVE held. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
 <li><b>Mix and record.</b> Raise DST for the loud section. Use a FILL condition (hold OCT+ on a hit, FILL) for an extra tom hit every fourth bar. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
 <p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Low riff</th><td>Patterns 1–3 · The existing bass instructions above list the pitch order. Step positions and lengths are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s5:1" aria-label="Track 1 Low riff sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Octave double</th><td>Pattern 3 · Copy track 1 up one octave. Use the same starts and lengths.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s5:2" aria-label="Track 2 Octave double sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3</th><td class="unused">Unused in this arrangement.</td></tr>
-<tr><th scope="row">Track 4</th><td class="unused">Unused in this arrangement.</td></tr>
-</tbody></table>
 <p class="catalog">MIDI edition at <a href="https://www.soundsoft.de/en/midifile/the-white-stripes/seven-nation-army">Soundsoft</a>.</p>
-</div>
 <ul class="chk"><h4>Checklist</h4>
 <label><input type="checkbox"><span>Drum loop plays at 124 BPM in E minor</span></label>
 <label><input type="checkbox"><span>Bass and hook fit together</span></label>
@@ -272,30 +227,22 @@ hat   ................</div>
 <p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
 <ol class="s">
 <li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 116 BPM (or use TAP). On SEL set ROOT B and SCL MINOR.</li>
-<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<li><b>Track 5 · Drums.</b> Switch to track 5 with <kbd>ALGORITHM</kbd> and choose <b>KIT</b> → <kbd>DISCO</kbd>. Open the DRUMS grid with <kbd>SEQ</kbd>. Pick the sound with a black key and use the white keys for the steps shown below.</li></ol>
 <div class="grid">step  1...5...9...13..
 kick  x...x...x...x...
 snare ....x.......x...
 hat   x.x.x.x.x.x.x.x.</div>
 <ol class="s" start="3">
-<li><b>Bass.</b> Track 1, a round BASS sound: the root of each chord in syncopated eighths with a few ghost notes. LEN 64 so the progression spans four bars.</li>
-<li><b>Hook and harmony.</b> Track 2, KEYS or STAB: loop Bm7, D, F♯m7, E, one chord a bar. Turn CHORD on in SEL and add a STRUM of 10–20 ms.</li>
+<li><b>Track 1 · Bass.</b> Choose <b>BASS</b> → <kbd>BASS GTR</kbd>. Set <b>LEN 64</b> at <b>DIV 16ths</b> for four bars. Build the bass on the chord roots, using syncopated eighths and a few ghost notes.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s6:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 2 · Rhythm chords.</b> Choose <b>PLUCK</b> → <kbd>MUTED GTR</kbd>. Use the guide’s one-chord-per-bar loop. Chord tones are <b>Bm7</b> (B, D, F♯, A), <b>D</b> (D, F♯, A), <b>F♯m7</b> (F♯, A, C♯, E), and <b>E</b> (E, G♯, B). For live chord stabs, select the matching chord on SEL and set STRUM to 10–20 ms.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s6:2" aria-label="Track 2 Keys sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 3 · Lead.</b> Choose <b>LEAD</b> → <kbd>TALKBOX</kbd>. Add a vocal-style lead in pattern 3 and send a little of it to the delay.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s6:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li><b>Arrange.</b> Pattern 1 = drums and bass, pattern 2 = add the chords, pattern 3 = add a vocal-style lead on track 3. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
 <li><b>Mix and record.</b> Add a touch of SWING (main screen, KNOB 1) for the relaxed feel. Send the lead to the delay. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
 <p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 1–3 · 4 bars · LEN 64 at 16ths. The guide uses the chord roots as a pitch reference. The syncopated hits are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s6:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Keys</th><td>Patterns 2–3 · The guide uses Bm7 (B, D, F♯, A), D (D, F♯, A), F♯m7 (F♯, A, C♯, E), E (E, G♯, B).
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s6:2" aria-label="Track 2 Keys sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3<br>Lead</th><td>Pattern 3 · Reserve this track for a vocal-style lead. Pitch and timing are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s6:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 4</th><td class="unused">Unused in this arrangement.</td></tr>
-</tbody></table>
 <p class="catalog">MIDI edition at <a href="https://midifiles.com/en/multipiste/daft-punk-pharrell-williams/get-lucky">Midifiles.com</a>.</p>
-</div>
 <ul class="chk"><h4>Checklist</h4>
 <label><input type="checkbox"><span>Drum loop plays at 116 BPM in B minor</span></label>
 <label><input type="checkbox"><span>Bass and hook fit together</span></label>
@@ -305,30 +252,22 @@ hat   x.x.x.x.x.x.x.x.</div>
 <p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
 <ol class="s">
 <li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 169 BPM (or use TAP). On SEL set ROOT A and SCL MAJOR.</li>
-<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<li><b>Track 5 · Drums.</b> Switch to track 5 with <kbd>ALGORITHM</kbd> and choose <b>KIT</b> → <kbd>80S</kbd>. Open the DRUMS grid with <kbd>SEQ</kbd>. Pick the sound with a black key and use the white keys for the steps shown below.</li></ol>
 <div class="grid">step  1...5...9...13..
 kick  x...x...x...x...
 snare ....x.......x...
 hat   x.x.x.x.x.x.x.x.</div>
 <ol class="s" start="3">
-<li><b>Bass.</b> Track 1, a driving BASS: straight eighths on chord roots over a loop of A, E, F♯m, D to start (check the sections by ear).</li>
-<li><b>Hook and harmony.</b> Track 2, a bright LEAD: the keyboard hook as a 16th-note figure over two bars (LEN 32). At this tempo, enter it step by step in NOTES at zoom 16 rather than playing it live.</li>
+<li><b>Track 1 · Bass.</b> Choose <b>BASS</b> → <kbd>MONO BASS</kbd>. Use straight eighths and the guide’s chord-root references <b>A, E, F♯, D</b>.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s7:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 2 · Keyboard lead.</b> Choose <b>LEAD</b> → <kbd>PWM LEAD</kbd>. Set <b>LEN 32</b> and <b>DIV 16ths</b> for the two-bar lead. Use NOTES at zoom 16 to enter it step by step.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s7:2" aria-label="Track 2 Keyboard lead sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 3 · Chorus keys.</b> Choose <b>STAB</b> → <kbd>80S POLY</kbd>. Add chorus keys in pattern 3. The tutorial uses <b>A</b> (A, C♯, E), <b>E</b> (E, G♯, B), <b>F♯m</b> (F♯, A, C♯), and <b>D</b> (D, F♯, A) as chord references.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s7:3" aria-label="Track 3 Chorus keys sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li><b>Arrange.</b> Pattern 1 = drums and bass, pattern 2 = add the hook, pattern 3 = chorus with chords on track 3. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
 <li><b>Mix and record.</b> Tap TAP in MIX to double-check the tempo. Keep the hook bright with FILTER open on its track. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
 <p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 1–3 · The guide uses straight eighths and gives A, E, F♯ and D as root references.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s7:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Keyboard lead</th><td>Patterns 2–3 · 2 bars · LEN 32 at 16ths. Enter the lead with NOTES. The pitches are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s7:2" aria-label="Track 2 Keyboard lead sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3<br>Chorus keys</th><td>Pattern 3 · The guide uses A (A, C♯, E), E (E, G♯, B), F♯m (F♯, A, C♯), D (D, F♯, A).
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s7:3" aria-label="Track 3 Chorus keys sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 4</th><td class="unused">Unused in this arrangement.</td></tr>
-</tbody></table>
 <p class="catalog">MIDI edition at <a href="https://www.midi.com.au/aha/take-on-me-midi/">Hit Trax</a>.</p>
-</div>
 <ul class="chk"><h4>Checklist</h4>
 <label><input type="checkbox"><span>Drum loop plays at 169 BPM in A major</span></label>
 <label><input type="checkbox"><span>Bass and hook fit together</span></label>
@@ -338,30 +277,22 @@ hat   x.x.x.x.x.x.x.x.</div>
 <p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
 <ol class="s">
 <li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 130 BPM (or use TAP). On SEL set ROOT F and SCL MINOR.</li>
-<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<li><b>Track 5 · Drums.</b> Switch to track 5 with <kbd>ALGORITHM</kbd> and choose <b>KIT</b> → <kbd>ELECTRO</kbd>. Use RATCHET on the last kick hits for the roll. Open the DRUMS grid with <kbd>SEQ</kbd>. Pick the sound with a black key and use the white keys for the steps shown below.</li></ol>
 <div class="grid">step  1...5...9...13..
 kick  x...x...x...x.xx
 snare ....x.......x...
 hat   ..x...x...x...x.</div>
 <ol class="s" start="3">
-<li><b>Bass.</b> Track 1, a bass that runs in steady 16ths on F with octave jumps. Enter it in NOTES at zoom 16, or hold one note and let ARP at 16th RATE repeat it.</li>
-<li><b>Hook and harmony.</b> Track 2, a bright synth for the chord stabs and the melody on track 3. The kick’s rolls at the end of the bar come from RATCHET on the last hits.</li>
+<li><b>Track 1 · Bass.</b> Choose <b>BASS</b> → <kbd>MONO BASS</kbd>. Repeat low <b>F</b> on each 16th-note step as the starting pulse. Use NOTES at zoom 16 or hold the note with ARP set to a 16th-note rate. Add octave jumps once the pulse is in place.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s8:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 2 · Chord stabs.</b> Choose <b>STAB</b> → <kbd>80S POLY</kbd>. Use short hits to keep the chord stabs clear of the lead.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s8:2" aria-label="Track 2 Chord stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 3 · Lead.</b> Choose <b>LEAD</b> → <kbd>SQR LEAD</kbd>. Add the melody in pattern 3.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s8:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li><b>Arrange.</b> Pattern 1 = kick and bass, pattern 2 = add hats and clap, pattern 3 = add the melody. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
 <li><b>Mix and record.</b> Hold FX + a key for a punch-in effect to build tension before the clap enters. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
 <p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 1–3 · For the guide exercise, repeat low F on every 16th-note step. The octave jumps are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s8:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Chord stabs</th><td>Bright synth stabs. The original arrangement gives no entrance or hit positions for this track.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s8:2" aria-label="Track 2 Chord stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3<br>Lead</th><td>Pattern 3 · Add the melody here. Pitch and timing are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s8:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 4</th><td class="unused">Unused in this arrangement.</td></tr>
-</tbody></table>
 <p class="catalog">MIDI edition at <a href="https://www.midi.com.au/new-order/blue-monday-midi/">Hit Trax</a>.</p>
-</div>
 <ul class="chk"><h4>Checklist</h4>
 <label><input type="checkbox"><span>Drum loop plays at 130 BPM in F minor</span></label>
 <label><input type="checkbox"><span>Bass and hook fit together</span></label>
@@ -371,30 +302,22 @@ hat   ..x...x...x...x.</div>
 <p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
 <ol class="s">
 <li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 113 BPM (or use TAP). On SEL set ROOT A♭ and SCL MAJOR.</li>
-<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<li><b>Track 5 · Drums.</b> Switch to track 5 with <kbd>ALGORITHM</kbd> and choose <b>KIT</b> → <kbd>80S</kbd>. Open the DRUMS grid with <kbd>SEQ</kbd>. Pick the sound with a black key and use the white keys for the steps shown below.</li></ol>
 <div class="grid">step  1...5...9...13..
 kick  x...x...x...x...
 snare ....x.......x...
 hat   x.x.x.x.x.x.x.x.</div>
 <ol class="s" start="3">
-<li><b>Bass.</b> Track 1, a warm BASS: rolling eighths on chord roots in A♭ major. Put SLIDE on one note for a swoop.</li>
-<li><b>Hook and harmony.</b> Track 2, a PAD or KEYS: one sustained chord per bar with CHORD on in SEL; find the progression by ear. Record the vocal melody on track 3 as a free take (empty pattern, REC, play freely).</li>
+<li><b>Track 1 · Bass.</b> Choose <b>BASS</b> → <kbd>ROUND BASS</kbd>. Play rolling eighths on the chord roots in A♭ major. Try SLIDE on one note.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s9:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 2 · Sustained keys.</b> Choose <b>PAD</b> → <kbd>SOFT PAD</kbd>. Use one held chord per bar, starting in pattern 2. Use SEL chord mode if you want to trigger each chord from one key.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s9:2" aria-label="Track 2 Sustained keys sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 3 · Lead.</b> Choose <b>LEAD</b> → <kbd>FAT LEAD</kbd>. In pattern 3, start on an empty track pattern, record the lead as a free take, then clean it up in NOTES.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s9:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li><b>Arrange.</b> Pattern 1 = drums and bass, pattern 2 = add the chords, pattern 3 = add the melody. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
 <li><b>Mix and record.</b> Send the pad to REV and the melody to DLY in MIX. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
 <p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 1–3 · Use an eighth-note feel in A♭ major. The chord roots and hit positions are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s9:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Sustained keys</th><td>Patterns 2–3 · Hold one chord per bar. The guide leaves the progression open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s9:2" aria-label="Track 2 Sustained keys sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3<br>Lead</th><td>Pattern 3 · Use a free take before editing in NOTES. Pitch and timing are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s9:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 4</th><td class="unused">Unused in this arrangement.</td></tr>
-</tbody></table>
 <p class="catalog">MIDI edition at <a href="https://www.midi.com.au/rick-astley/never-gonna-give-you-up-midi/">Hit Trax</a>.</p>
-</div>
 <ul class="chk"><h4>Checklist</h4>
 <label><input type="checkbox"><span>Drum loop plays at 113 BPM in A♭ major</span></label>
 <label><input type="checkbox"><span>Bass and hook fit together</span></label>
@@ -404,30 +327,22 @@ hat   x.x.x.x.x.x.x.x.</div>
 <p class="goal">Goal: a looping arrangement of three patterns and a short song.</p>
 <ol class="s">
 <li><b>Set up.</b> <kbd>SAVE</kbd>, <kbd>SAVE</kbd>, <kbd>KNOB 2</kbd> NEW. <kbd>GLO</kbd> > GLOBAL, <kbd>KNOB 1</kbd> to 118 BPM (or use TAP). On SEL set ROOT A and SCL MINOR.</li>
-<li><b>Drums.</b> <kbd>ALGORITHM</kbd> to track 5, <kbd>SEQ</kbd> to the DRUMS grid (black key = sound, white keys = steps):</li></ol>
+<li><b>Track 5 · Drums.</b> Switch to track 5 with <kbd>ALGORITHM</kbd> and choose <b>KIT</b> → <kbd>BRIGHT</kbd>. Open the DRUMS grid with <kbd>SEQ</kbd>. Pick the sound with a black key and use the white keys for the steps shown below.</li></ol>
 <div class="grid">step  1...5...9...13..
 kick  x...x...x...x...
 snare ....x.......x...
 hat   x.x.x.x.x.x.x.x.</div>
 <ol class="s" start="3">
-<li><b>Bass.</b> Track 1, a punchy BASS: the driving riff in A minor, built on 16ths. Record it with QUANT ON, then thin it out in NOTES.</li>
-<li><b>Hook and harmony.</b> Track 2, STAB or strings: sharp hits on the off-beats. Track 3: the lead hook once the bass is settled.</li>
+<li><b>Track 1 · Bass.</b> Choose <b>BASS</b> → <kbd>FM BASS</kbd>. Use a 16th-note grid. Record with QUANT ON, then shorten the notes and leave space between hits in NOTES.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s10:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 2 · String stabs.</b> Choose <b>STAB</b> → <kbd>STRING STB</kbd>. Add short offbeat hits in pattern 2. Keep the single hit described in the pattern 3 breakdown.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s10:2" aria-label="Track 2 Stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
+<li><b>Track 3 · Lead.</b> Choose <b>LEAD</b> → <kbd>SYNC LEAD</kbd>. Build the lead hook once the bass is in place.
+<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s10:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></li>
 <li><b>Arrange.</b> Pattern 1 = drums and bass, pattern 2 = add the stabs, pattern 3 = a breakdown with only the bass and one hit. Save each with <kbd>SAVE</kbd> + its key held 1.5 s. On SONG 2/3 set one line per pattern; hold <kbd>SAVE</kbd> + key 13 to play it.</li>
 <li><b>Mix and record.</b> Use SWG on the PATTERN page for a slight swing, then a FILL condition for a fill before the breakdown. Capture a WAV with <b>Record the set</b> in the editor’s LIVE tab.</li></ol>
 <p class="tip">The tempo and key are from my memory of the record. Confirm them by ear, and treat the patterns as a skeleton to finish by ear.</p>
-<div class="note-sequences">
-<h3>Non-drum sequences</h3>
-<table aria-label="Non-drum tracks"><thead><tr><th scope="col">Track</th><th scope="col">Note and step guide</th></tr></thead><tbody>
-<tr><th scope="row">Track 1<br>Bass</th><td>Patterns 1–3 · Use a 16th-note grid with short notes. Pitch and timing are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s10:1" aria-label="Track 1 Bass sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 2<br>Stabs</th><td>Patterns 2–3 · Add short, offbeat hits, with a single hit in pattern 3. The voicings and positions are open.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s10:2" aria-label="Track 2 Stabs sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 3<br>Lead</th><td>The guide assigns the hook to track 3. Pick its entrance and add the notes for that section.
-<details class="sequence-entry"><summary>My sequence</summary><textarea rows="3" data-sequence="s10:3" aria-label="Track 3 Lead sequence" spellcheck="false"></textarea><small role="status"></small></details></td></tr>
-<tr><th scope="row">Track 4</th><td class="unused">Unused in this arrangement.</td></tr>
-</tbody></table>
 <p class="catalog">MIDI edition at <a href="https://www.midi.com.au/michael-jackson/smooth-criminal-midi/">Hit Trax</a>.</p>
-</div>
 <ul class="chk"><h4>Checklist</h4>
 <label><input type="checkbox"><span>Drum loop plays at 118 BPM in A minor</span></label>
 <label><input type="checkbox"><span>Bass and hook fit together</span></label>
