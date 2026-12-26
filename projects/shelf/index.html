@@ -18,6 +18,7 @@
         <button data-view="library" aria-pressed="true">Library</button>
         <button data-view="diary" aria-pressed="false">Diary</button>
         <button data-view="watchlist" aria-pressed="false">Watchlist</button>
+        <button data-view="next" aria-pressed="false">What next?</button>
       </nav>
       <label class="search"><span class="sr">Search the shelf</span><input id="search" type="search" placeholder="Search title, creator or genre"></label>
       <button class="add" id="add">Add link</button>
@@ -36,6 +37,36 @@
     </div>
     <div class="info"><p id="account">Opening Shelf…</p><a id="signin" href="../../index.html#workspace-account" hidden>Sign in on Alex OS</a><button type="button" class="link" id="exports" hidden>Historical exports</button></div>
     <p id="notice" role="status" hidden></p>
+    <section id="next" aria-label="What next?" hidden>
+      <div id="next-filters">
+        <label id="next-group-field" hidden>Who’s watching?
+          <select id="next-group"><option value="">Entire watchlist</option></select>
+        </label>
+        <fieldset><legend>What do you want to pick?</legend>
+          <div class="next-options">
+            <label><input type="radio" name="next-kind" value="screen" checked><span>Film or series</span></label>
+            <label><input type="radio" name="next-kind" value="book"><span>Book</span></label>
+            <label><input type="radio" name="next-kind" value="any"><span>Either</span></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>How much time do you have?</legend><div class="next-options" id="next-times"></div></fieldset>
+        <fieldset><legend>What are you in the mood for?</legend><div class="next-options next-moods" id="next-moods"></div></fieldset>
+        <div id="next-streaming">
+          <label class="next-check"><input type="checkbox" id="next-only" checked>Only on my streaming services</label>
+          <details>
+            <summary>My streaming services</summary>
+            <form id="next-services" class="next-settings">
+              <label>Services, separated by commas<input id="next-service-names" type="text" maxlength="400" placeholder="Netflix, Filmin"></label>
+              <p class="hint">Saved in this browser. Add services to individual titles in their Shelf entries.</p>
+              <button type="submit" class="outline">Save services</button>
+              <p id="next-service-status" class="hint" role="status" hidden></p>
+            </form>
+          </details>
+        </div>
+      </div>
+      <div id="next-result"></div>
+      <p class="sr" id="next-announcement" role="status"></p>
+    </section>
     <section id="items" aria-label="Shelf entries"></section>
     <section id="empty" hidden><h2 id="empty-title"></h2><p id="empty-text"></p><button class="primary" id="empty-add">Add your first link</button></section>
     <button class="outline" type="button" id="more" hidden>Show more</button>
@@ -68,6 +99,29 @@
         </div>
       </div>
       <p id="genres" class="hint" hidden></p>
+      <details id="entry-cover">
+        <summary>Change cover</summary>
+        <div class="next-settings">
+          <label>Cover or catalog link<input id="cover-link" type="text" inputmode="url" maxlength="2000" placeholder="https://…"></label>
+          <p class="hint">Use an image URL or a listing from Open Library, Goodreads, Amazon books, Letterboxd or JustWatch.</p>
+          <div class="actions">
+            <button type="button" class="outline" id="use-cover">Preview cover</button>
+            <a id="cover-source" target="_blank" rel="noopener noreferrer" hidden>Cover source</a>
+          </div>
+          <p id="cover-status" role="status" hidden></p>
+        </div>
+      </details>
+      <details id="entry-recommendation">
+        <summary>What next? settings</summary>
+        <fieldset>
+          <legend>Mood tags</legend>
+          <div class="next-options" id="entry-moods"></div>
+          <p class="hint">Shelf uses the title’s genres when you leave mood tags blank.</p>
+        </fieldset>
+        <label id="entry-services-field">Streaming services<input name="next_services" maxlength="400" placeholder="Netflix, Filmin"></label>
+        <label>Watch groups<input name="next_groups" maxlength="400" placeholder="Family, Film club"></label>
+        <p class="hint">Separate names with commas.</p>
+      </details>
       <details id="summary" hidden><summary>Description</summary><p id="description"></p></details>
       <p id="history" class="hint" hidden></p>
       <label>Note<textarea name="note" maxlength="4000" rows="3"></textarea></label>

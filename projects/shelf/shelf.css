@@ -78,3 +78,42 @@ details p{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:720px){.top{flex-wrap:wrap;gap:6px 10px;padding-block:9px 14px}.brand{margin-right:1px}.brand h1{font-size:34px}.top nav button{padding-inline:6px}.search{margin:0;order:5;width:100%}.add{margin-left:auto}.wrap{padding-inline:14px}.shelf{--cover-width:clamp(64px,25vw,110px);--cover-height:calc(var(--cover-width) * 1.5);grid-template-columns:repeat(3,minmax(0,1fr));row-gap:17px}.filters{margin-top:16px}.info{gap:4px 10px}.detail{grid-template-columns:minmax(80px,115px) 1fr;gap:10px}}
 @media(max-width:385px){.top nav{order:6}.fields{grid-template-columns:1fr}.dialog-body{padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+.top nav{flex-wrap:wrap}
+.top nav button{white-space:nowrap}
+#next{display:grid;grid-template-columns:minmax(240px,350px) minmax(0,1fr);align-items:start;gap:32px clamp(24px,5vw,68px);padding-bottom:44px}
+#next-filters fieldset,#entry-recommendation fieldset{margin:0 0 20px;padding:0;border:0}
+#next-filters legend,#next-group-field{font-size:18px;font-weight:700}
+#next-filters legend,#entry-recommendation legend{margin-bottom:7px;padding:0}
+#next-group-field{display:grid;gap:7px;margin-bottom:20px}
+.next-options{display:flex;flex-wrap:wrap;gap:7px}
+.next-moods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.next-options label{display:block;position:relative;cursor:pointer}
+.next-options input{position:absolute;width:1px;height:1px;min-height:0;opacity:0}
+.next-options span{display:flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:24px;color:var(--ink);font-weight:650;line-height:1.2}
+.next-options input:checked + span{background:var(--ink);color:var(--wall)}
+.next-options input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
+.next-moods span{background:var(--mood,var(--field));color:var(--mood-ink,var(--ink));border-color:transparent;border-radius:6px;min-height:55px}
+.next-moods input:checked + span{background:var(--mood,var(--field));color:var(--mood-ink,var(--ink));outline:2px solid var(--ink);outline-offset:1px}
+.next-moods input:focus-visible + span{outline:3px dashed var(--ink);outline-offset:2px}
+.next-check{display:flex;align-items:center;gap:8px;min-height:34px}
+.next-check input{width:18px;height:18px;min-height:0;accent-color:var(--band)}
+.next-settings{padding-top:8px}
+.next-settings p,#entry-recommendation p{margin:6px 0 10px}
+.next-stage{--cover-width:clamp(115px,20vw,230px);--cover-height:calc(var(--cover-width)*1.5);display:grid;grid-template-columns:var(--cover-width) minmax(0,1fr);align-items:end;gap:clamp(12px,3vw,30px);border-bottom:4px solid var(--ledge)}
+.next-stage .stand{border:0;height:var(--cover-height)}
+.next-pick{padding-bottom:14px}
+.next-pick h2,.next-empty h2{margin:0;font:400 clamp(27px,4vw,47px)/1.07 "DM Serif Display",Georgia,serif;overflow-wrap:anywhere}
+.next-pick p{margin:6px 0 0;color:var(--soft)}
+.next-reasons{padding-left:20px;margin:12px 0 0;display:grid;gap:6px;overflow-wrap:anywhere}
+.next-note{background:var(--field);margin:0 0 18px;padding:10px 12px;border-radius:6px}
+.next-actions a{display:inline-flex;align-items:center;min-height:44px;padding-inline:13px;border-radius:6px;text-decoration:none}
+.next-count{color:var(--soft)}
+#next-result h3{margin:25px 0 10px}
+#next-result .shelf{--cover-width:min(100%,115px);--cover-height:auto;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 -4px 20px}
+#next-result .cell{padding-inline:4px}
+#next-result .cell .stand{height:auto;min-height:0}
+#next-result .cell .cover{aspect-ratio:2/3}
+#entry-recommendation > label{margin-top:8px}
+#entry-recommendation[open] summary{margin-bottom:9px}
+@media(max-width:850px){#next{grid-template-columns:1fr}}
+@media(max-width:520px){.top nav{order:6;width:100%}.top nav button{padding-inline:7px}.next-stage{--cover-width:clamp(96px,27vw,140px);align-items:start}.next-pick{padding-bottom:10px}.next-stage .stand{align-self:end}.next-reasons{font-size:14px}.next-pick p{font-size:14px}}
