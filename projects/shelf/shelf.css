@@ -188,8 +188,18 @@ details p{white-space:pre-wrap;overflow-wrap:anywhere}
   #next-result .shelf{--cover-width:min(100%,125px);margin-bottom:0}
 }
 @media(min-width:1050px) and (max-height:820px){
-  #next-result .next-stage{--cover-width:clamp(130px,12vw,180px)}
-  #next-result .shelf{--cover-width:min(100%,94px)}
+  #next{padding-bottom:12px}
+  #next-filters{gap:12px 16px}
+  #next-group-field{grid-template-columns:auto minmax(0,1fr);align-items:center;justify-content:start;max-width:455px;gap:10px}
+  #next-kind-field,#next-time-field{grid-column:1/-1}
+  #next-filters legend{font-size:17px;margin-bottom:5px}
+  #next-filters .next-moods{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #next-filters .next-moods span{min-height:44px;padding-inline:9px;font-size:15px}
+  #next-filters .next-import p{display:none}
+  #next-result .next-stage{--cover-width:clamp(125px,11vw,168px)}
+  #next-result .next-actions{margin-top:12px}
+  #next-result h3{margin:16px 0 8px}
+  #next-result .shelf{--cover-width:min(100%,82px)}
 }
 @media(max-width:720px){
   .top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand action" "nav nav" "search search";gap:7px 10px;padding-block:9px 10px}
