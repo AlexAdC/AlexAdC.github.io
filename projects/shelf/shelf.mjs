@@ -1,10 +1,11 @@
 import { cloudConfig, connectAlexOs } from "../../assets/quick-notes-cloud-config.mjs";
-import { fold, moods, names, rankWatchlist, recommendation, times } from "./whats-next.mjs";
+import { availableServices, fold, moods, names, rankWatchlist, recommendation, serviceNames, streamingServices, times, watchGroups } from "./whats-next.mjs";
+import { defaultListRole, listRoles, planJustWatch, readJustWatch } from "./justwatch.mjs";
 
 const metadataKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtwc3dxbHlkem12dGhsZnRhYXl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTM3NzAsImV4cCI6MjExMjY2OTc3MH0.Szr_uFpTB9Az-pmBMPTEp3yuNvOMcjrITniB-g1C8To";
 const browserKey = "alex-os.shelf.browser-v1";
 const typeNames = { book: "Book", film: "Film", series: "Series" };
-const statusNames = { library: "Library", watchlist: "Watchlist", diary: "Diary", in_progress: "In progress" };
+const statusNames = { library: "In library", watchlist: "Watchlist", diary: "Finished", in_progress: "In progress" };
 const editable = ["kind","title","creator","release_year","length_minutes","pages","genres","description",
   "cover_url","source_url","source_key","status","completed_on","rating","note"];
 const pageSize = 72;
@@ -14,7 +15,10 @@ const field = name => form.elements.namedItem(name);
 let client, owner = null, loadVersion = 0, lookupRequest, entries = [], current, fresh;
 let view = "library", kind = "", shown = pageSize, storageReady = false, writeBusy = false;
 let deleteId = null, coverRequest;
-let myServices = [], nextPosition = 0;
+let myServices = [], serviceDraft = [], editedServices = [], nextPosition = 0;
+let readingImport, importBatch, importRoles, importPage = 0, importing = false;
+let editorPanel = "entry-notes";
+const filterIds = ["filter-status", "filter-genre", "filter-year", "filter-rating", "filter-service", "filter-group"];
 const nextServiceKey = () => "alex-os.shelf.services-v1." + (owner || "browser");
 
 function announce(id, message) {
@@ -66,7 +70,8 @@ function card(entry) {
   button.append(entryCover(entry));
   const caption = element("span", "caption");
   caption.append(element("strong", "", entry.title));
-  const info = [entry.creator, entry.release_year, entry.rating ? entry.rating + " ★" : ""].filter(Boolean).join(" · ");
+  const info = [entry.creator, entry.release_year, entry.rating ? entry.rating + " ★" : "",
+    view === "library" && !$("filter-status").value ? statusNames[entry.status] : ""].filter(Boolean).join(" · ");
   if (info) caption.append(element("small", "", info));
   button.append(caption);
   return button;
@@ -74,12 +79,61 @@ function card(entry) {
 function orderDate(entry) {
   return entry.completed_on || entry.started_on || entry.imported_on || entry.created_at || "";
 }
+function updateOptions(select, options, selected = select.value) {
+  const serialized = JSON.stringify(options);
+  if (select.dataset.options !== serialized) {
+    select.replaceChildren(...options.map(([value, name]) => new Option(name, value)));
+    select.dataset.options = serialized;
+  }
+  select.value = options.some(([value]) => value === selected) ? selected : options[0][0];
+}
+function labelOptions(values) {
+  return names(values).sort((a, b) => a.localeCompare(b)).map(name => [fold(name), name]);
+}
+function fillFilters(scope) {
+  updateOptions($("filter-genre"), [["", "All genres"], ...labelOptions(scope.flatMap(entry => entry.genres || []))]);
+  const years = [...new Set(scope.map(entry => entry.release_year).filter(Boolean))].sort((a, b) => b - a);
+  updateOptions($("filter-year"), [["", "Any year"], ...years.map(year => [String(year), String(year)])]);
+  const services = labelOptions(scope.flatMap(availableServices));
+  const groups = labelOptions(scope.flatMap(watchGroups));
+  updateOptions($("filter-service"), [["", "All services"], ...services]);
+  updateOptions($("filter-group"), [["", "All groups"], ...groups]);
+  $("filter-status-field").hidden = view === "watchlist";
+  $("filter-service-field").hidden = !services.length;
+  $("filter-group-field").hidden = !groups.length;
+}
+function clearFilters() {
+  for (const id of filterIds) $(id).value = "";
+  kind = "";
+  $("search").value = "";
+  $("sort").value = "recent";
+}
+function sortEntries(rows, sort, finishedOnly) {
+  const titleOrder = (a, b) => a.title.localeCompare(b.title);
+  const recent = (a, b) => orderDate(b).localeCompare(orderDate(a));
+  const finished = (a, b) => (b.completed_on || "").localeCompare(a.completed_on || "");
+  const added = (a, b) => (b.created_at || b.imported_on || "").localeCompare(a.created_at || a.imported_on || "");
+  const methods = {
+    recent: finishedOnly ? finished : recent,
+    oldest: (a, b) => recent(b, a),
+    finished,
+    added,
+    title: titleOrder,
+    "title-desc": (a, b) => titleOrder(b, a),
+    rating: (a, b) => (b.rating || 0) - (a.rating || 0),
+    year: (a, b) => (b.release_year || 0) - (a.release_year || 0),
+    "year-old": (a, b) => (a.release_year || Infinity) - (b.release_year || Infinity),
+    creator: (a, b) => Number(!a.creator) - Number(!b.creator) || (a.creator || "").localeCompare(b.creator || ""),
+  };
+  return rows.sort((a, b) => methods[sort](a, b) || titleOrder(a, b));
+}
 function render() {
   const recommending = view === "next";
   document.querySelector(".filters").hidden = recommending;
   document.querySelector(".search").hidden = recommending;
   $("items").hidden = recommending;
   $("next").hidden = !recommending;
+  $("result-count").hidden = recommending || !storageReady;
   document.documentElement.dataset.kind = recommending ? "" : kind;
   for (const b of document.querySelectorAll("[data-kind]")) b.setAttribute("aria-pressed", String(b.dataset.kind === kind));
   for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
@@ -89,35 +143,38 @@ function render() {
     renderNext();
     return;
   }
-  const sort = $("sort").value;
-  const query = fold($("search").value).trim().split(/\s+/).filter(Boolean);
-  const filtered = entries.filter(entry => {
-    if (kind && entry.kind !== kind || view !== "library" && entry.status !== view) return false;
+  const scope = entries.filter(entry => (!kind || entry.kind === kind) && (view !== "watchlist" || entry.status === "watchlist"));
+  fillFilters(scope);
+  const status = view === "library" ? $("filter-status").value : "";
+  const genre = $("filter-genre").value, year = $("filter-year").value, rating = $("filter-rating").value;
+  const service = $("filter-service").value, group = $("filter-group").value, sort = $("sort").value;
+  const query = fold($("search").value).split(/\s+/).filter(Boolean);
+  const filtered = scope.filter(entry => {
+    if (status && entry.status !== status || year && String(entry.release_year) !== year) return false;
+    if (genre && !(entry.genres || []).some(name => fold(name) === genre)) return false;
+    if (rating === "unrated" && entry.rating || rating === "liked" && !entry.historical?.liked
+      || Number(rating) > 0 && Number(entry.rating) < Number(rating)) return false;
+    if (service && !availableServices(entry).some(name => fold(name) === service)) return false;
+    if (group && !watchGroups(entry).some(name => fold(name) === group)) return false;
     const searchable = fold([entry.title, entry.creator, entry.release_year, ...(entry.genres || [])].join(" "));
     return query.every(word => searchable.includes(word));
   });
-  const titleOrder = (a,b) => a.title.localeCompare(b.title);
-  filtered.sort((a,b) => sort === "title" ? titleOrder(a,b)
-    : sort === "rating" ? (b.rating || 0) - (a.rating || 0) || titleOrder(a,b)
-    : orderDate(b).localeCompare(orderDate(a)) || titleOrder(a,b));
+  const finishedOnly = status === "diary";
+  sortEntries(filtered, sort, finishedOnly);
   const root = $("items");
   root.replaceChildren();
   const shelf = element("div", "shelf");
   let previous = null;
-  const groupFor = entry => view === "diary" && sort === "recent"
-    ? (entry.completed_on ? entry.completed_on.slice(0,4) : "Undated") : "";
+  const groupFor = entry => finishedOnly && ["recent", "finished"].includes(sort)
+    ? (entry.completed_on ? entry.completed_on.slice(0, 4) : "Undated") : "";
   const counts = new Map();
   for (const entry of filtered) counts.set(groupFor(entry), (counts.get(groupFor(entry)) || 0) + 1);
-  // A dated diary shows each year together, followed by entries with no viewing/reading date.
-  if (view === "diary" && sort === "recent") {
-    filtered.sort((a,b) => (b.completed_on || "").localeCompare(a.completed_on || ""));
-  }
   for (const entry of filtered.slice(0, shown)) {
     const group = groupFor(entry);
     if (group && group !== previous) {
       const divider = element("h2", "divider stand");
-      const folder = element("span","folder",group);
-      folder.append(element("small","",String(counts.get(group))));
+      const folder = element("span", "folder", group);
+      folder.append(element("small", "", String(counts.get(group))));
       divider.append(folder);
       shelf.append(divider);
       previous = group;
@@ -125,23 +182,40 @@ function render() {
     shelf.append(card(entry));
   }
   if (filtered.length) root.append(shelf);
+  $("result-count").textContent = filtered.length.toLocaleString() + (filtered.length === 1 ? " title" : " titles");
   $("more").hidden = filtered.length <= shown;
   $("empty").hidden = !storageReady || filtered.length > 0;
-  $("empty-title").textContent = entries.length ? "No matching entries" : "Your shelf is empty";
-  $("empty-text").textContent = entries.length ? "Change your filters or search." : "Paste a book or film link to find its cover and details.";
-  $("empty-add").hidden = entries.length > 0;
+  const baseEmpty = !entries.some(entry => view !== "watchlist" || entry.status === "watchlist");
+  $("empty-title").textContent = baseEmpty ? (view === "watchlist" ? "Your watchlist is empty" : "Your shelf is empty") : "No matching entries";
+  $("empty-text").textContent = baseEmpty ? "Paste a book, film or series link to get started." : "Change your filters or search.";
+  $("empty-add").hidden = !baseEmpty;
+  $("clear-filters").hidden = !kind && !query.length && sort === "recent" && !filterIds.some(id => $(id).value);
 }
 function resetView() { shown = pageSize; render(); }
 function setView(value) {
   if (value !== view && value === "next") nextPosition = 0;
+  if (value === "watchlist") $("filter-status").value = "";
   view = value;
   resetView();
+}
+async function cloudRows(version) {
+  const rows = [];
+  const size = 250;
+  for (let offset = 0; ; offset += size) {
+    const { data, error } = await client.from("shelf_entries").select("*").order("id").range(offset, offset + size - 1);
+    if (version !== loadVersion) return null;
+    if (error) throw Error("Your Shelf couldn’t be loaded. Reload to try again.");
+    rows.push(...data);
+    if (data.length < size) return rows;
+  }
 }
 async function useAccount(nextOwner) {
   if (storageReady && nextOwner === owner) return;
   const version = ++loadVersion;
   if (owner !== nextOwner) {
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    readingImport = importBatch = null;
+    announce("import-file-status", "");
     entries = [];
   }
   owner = nextOwner;
@@ -149,7 +223,9 @@ async function useAccount(nextOwner) {
   $("next-group").value = "";
   try { myServices = names(JSON.parse(localStorage.getItem(nextServiceKey()) || "[]")); }
   catch { myServices = []; }
-  $("next-service-names").value = myServices.join(", ");
+  myServices = serviceNames(myServices);
+  serviceDraft = [...myServices];
+  renderServicePicker("next");
   $("next-only").checked = true;
   announce("next-service-status", "");
   storageReady = false;
@@ -161,25 +237,51 @@ async function useAccount(nextOwner) {
   if (!owner) {
     entries = browserEntries();
   } else {
-    const rows = [];
-    const size = 250;
-    for (let offset = 0; ; offset += size) {
-      const { data, error } = await client.from("shelf_entries").select("*").order("id").range(offset, offset + size - 1);
-      if (version !== loadVersion) return;
-      if (error) {
-        $("account").textContent = "Private shelf unavailable";
-        announce("notice","Your Shelf couldn’t be loaded. Reload to try again.");
-        if (view === "next") renderNext();
-        return;
-      }
-      rows.push(...data);
-      if (data.length < size) break;
+    try {
+      const rows = await cloudRows(version);
+      if (!rows) return;
+      entries = rows;
+    } catch (error) {
+      $("account").textContent = "Private shelf unavailable";
+      announce("notice", error.message);
+      if (view === "next") renderNext();
+      return;
     }
-    entries = rows;
     $("account").textContent = "Private Supabase shelf";
   }
   storageReady = true;
+  renderServicePicker("next");
   resetView();
+}
+function renderServicePicker(which) {
+  const values = which === "entry" ? editedServices : serviceDraft;
+  const picker = $(which + "-service-pick");
+  const selected = new Set(values.map(fold));
+  const alternatives = serviceNames([...streamingServices, ...myServices, ...values, ...entries.flatMap(availableServices)])
+    .filter(name => !selected.has(fold(name))).sort((a, b) => a.localeCompare(b));
+  updateOptions(picker, [["", "Select a service…"], ...alternatives.map(name => [name, name])], "");
+  const chips = $(which + "-service-chips");
+  chips.replaceChildren(...values.map(name => {
+    const chip = element("button", "", name);
+    chip.type = "button";
+    chip.dataset.removeService = name;
+    chip.setAttribute("aria-label", "Remove " + name);
+    const cross = element("span", "", "×");
+    cross.setAttribute("aria-hidden", "true");
+    chip.append(cross);
+    return chip;
+  }));
+}
+function changeService(which, name, remove) {
+  if (!name) return;
+  const values = which === "entry" ? editedServices : serviceDraft;
+  const next = remove ? values.filter(value => fold(value) !== fold(name)) : serviceNames([...values, name]);
+  if (which === "entry") editedServices = next;
+  else {
+    serviceDraft = next;
+    announce("next-service-status", "");
+  }
+  renderServicePicker(which);
 }
 function optionChip(name, value, label, type, color, ink) {
   const option = element("label");
@@ -225,7 +327,8 @@ function nextReasons(pick) {
   }
   if (entry.kind !== "book") {
     const listed = onMyServices.length ? onMyServices : services;
-    reasons.push(listed.length ? "Listed on " + listed.join(", ") : "No streaming services listed");
+    reasons.push(listed.length ? "Listed on " + listed.slice(0, 5).join(", ")
+      : entry.historical?.justwatch_availability || "No streaming services listed");
   }
   if (similar) {
     const rating = Number(similar.rating);
@@ -237,15 +340,10 @@ function nextReasons(pick) {
 }
 function renderNext() {
   const selector = $("next-group");
-  const groups = names(entries.filter(entry => entry.status === "watchlist").flatMap(entry => recommendation(entry).groups))
+  const groups = names(entries.filter(entry => entry.status === "watchlist").flatMap(watchGroups))
     .sort((a, b) => a.localeCompare(b));
   const options = [["", "Entire watchlist"], ...groups.map(group => [fold(group), group])];
-  if (JSON.stringify(options) !== selector.dataset.options) {
-    const previous = selector.value;
-    selector.replaceChildren(...options.map(([value, name]) => new Option(name, value)));
-    selector.value = options.some(([value]) => value === previous) ? previous : "";
-    selector.dataset.options = JSON.stringify(options);
-  }
+  updateOptions(selector, options);
   $("next-group-field").hidden = !groups.length;
   const selected = name => document.querySelector('input[name="' + name + '"]:checked')?.value;
   const selectedKind = selected("next-kind");
@@ -292,7 +390,7 @@ function renderNext() {
   content.append(stage);
 
   const actions = element("div", "actions next-actions");
-  const sources = [entry.historical?.catalog_url, entry.source_url].map(safeURL).filter(Boolean);
+  const sources = [entry.historical?.justwatch_url, entry.historical?.catalog_url, entry.source_url].map(safeURL).filter(Boolean);
   const justWatch = sources.find(url => new URL(url).hostname.replace(/^www\./, "") === "justwatch.com");
   const source = justWatch || sources[0];
   if (source) {
@@ -356,14 +454,71 @@ function showDetails(entry, isNew, alreadySaved = false) {
   field("length").value = (entry.kind === "book" ? entry.pages : entry.length_minutes) ?? "";
   const settings = recommendation(entry);
   for (const input of $("entry-moods").querySelectorAll("input")) input.checked = settings.moods.includes(input.value);
-  field("next_services").value = settings.services.join(", ");
+  editedServices = [...settings.services];
+  renderServicePicker("entry");
   field("next_groups").value = settings.groups.join(", ");
-  $("entry-cover").open = $("entry-recommendation").open = false;
+  setEditorPanel("entry-notes");
+  const importedServices = serviceNames(entry.historical?.justwatch_services);
+  const importedGroups = names(entry.historical?.justwatch_groups);
+  showImportedList("entry-imported-services", importedServices);
+  showImportedList("entry-imported-groups", importedGroups);
   $("cover-link").value = "";
   announce("cover-status", "");
   announce("edit-status", alreadySaved ? "This title is already on your shelf." : "");
   updateDetails();
   if (!$("edit-dialog").open) $("edit-dialog").showModal();
+}
+function showImportedList(id, values) {
+  const summary = values.slice(0, 5).join(", ") + (values.length > 5 ? " and " + (values.length - 5) + " more" : "");
+  announce(id, summary ? "From JustWatch: " + summary : "");
+}
+function setEditorPanel(id) {
+  editorPanel = id;
+  for (const button of form.querySelectorAll("[data-panel]")) {
+    const active = button.dataset.panel === id;
+    button.setAttribute("aria-pressed", String(active));
+    $(button.dataset.panel).hidden = !active;
+  }
+}
+function setReader(id, value) {
+  const button = form.querySelector('[data-panel="' + id + '"]');
+  button.hidden = !value;
+  if (!value && editorPanel === id) setEditorPanel("entry-notes");
+  const target = id === "summary" ? $("description") : $("review-text");
+  const words = String(value || "").match(/\S{1,80}|[^\S\r\n]+|\r?\n/g) || [];
+  const pages = [];
+  const capacity = window.innerWidth <= 560 ? 430 : 850;
+  let page = "", size = 0;
+  for (const word of words) {
+    const weight = word.length + (word.match(/\n/g)?.length || 0) * 55;
+    if (size > 0 && size + weight > capacity) {
+      if (page.trim()) pages.push(page.trim());
+      page = "";
+      size = 0;
+    }
+    page += word;
+    size += weight;
+  }
+  if (page.trim()) pages.push(page.trim());
+  let index = 0;
+  const copy = element("p", "reader-copy");
+  const pager = element("div", "pagination");
+  const previous = element("button", "outline", "Previous page");
+  const count = element("span");
+  const next = element("button", "outline", "Next page");
+  previous.type = next.type = "button";
+  function show() {
+    copy.textContent = pages[index] || "";
+    count.textContent = (index + 1) + " of " + pages.length;
+    previous.disabled = index === 0;
+    next.disabled = index >= pages.length - 1;
+  }
+  previous.onclick = () => { index--; show(); };
+  next.onclick = () => { index++; show(); };
+  pager.hidden = pages.length < 2;
+  pager.append(previous, count, next);
+  target.replaceChildren(copy, pager);
+  show();
 }
 function updateLabels() {
   const kind = field("kind").value;
@@ -385,8 +540,7 @@ function updateDetails() {
   const genres = current.genres?.join(" · ") || "";
   $("genres").textContent = genres;
   $("genres").hidden = !genres;
-  $("summary").hidden = !current.description;
-  $("description").textContent = current.description || "";
+  setReader("summary", current.description);
   const historic = current.historical || {};
   const coverSource = $("cover-source");
   const coverSourceURL = safeURL(historic.cover_source_url);
@@ -394,18 +548,17 @@ function updateDetails() {
   if (coverSourceURL) coverSource.href = coverSourceURL;
   else coverSource.removeAttribute("href");
   const catalog = $("catalog");
-  const catalogURL = safeURL(historic.catalog_url);
+  const catalogURL = safeURL(historic.catalog_url) || safeURL(historic.justwatch_url);
   catalog.hidden = !catalogURL;
   if (catalogURL) {
     catalog.href = catalogURL;
-    catalog.textContent = historic.catalog_provider || "Catalog";
+    catalog.textContent = historic.catalog_provider || (historic.justwatch_url ? "JustWatch" : "Catalog");
   } else catalog.removeAttribute("href");
   const history = [historic.publisher, historic.collection, historic.rewatch ? "Rewatch" : "", historic.liked ? "Liked" : "",
     historic.tags, current.started_on ? "Started " + current.started_on : "", current.imported_on ? "Logged " + current.imported_on : ""].filter(Boolean);
   $("history").hidden = !history.length;
   $("history").textContent = history.join(" · ");
-  $("review").hidden = !historic.review;
-  $("review-text").textContent = historic.review || "";
+  setReader("review", historic.review);
 }
 function isCatalogLink(url) {
   const { hostname, pathname } = new URL(url);
@@ -512,7 +665,7 @@ async function save(event) {
   next.completed_on = field("completed_on").value || null;
   const settings = {
     moods: [...$("entry-moods").querySelectorAll("input:checked")].map(input => input.value),
-    services: next.kind === "book" ? [] : names(field("next_services").value.split(",")),
+    services: next.kind === "book" ? [] : editedServices,
     groups: names(field("next_groups").value.split(",")),
   };
   const existing = entries.find(entry => entry.id === current.id);
@@ -554,7 +707,9 @@ async function save(event) {
       render();
       focusNextResult();
     } else {
-      setView(statusNames[saved.status] && ["diary","watchlist"].includes(saved.status) ? saved.status : "library");
+      const filteredStatus = $("filter-status").value;
+      if (filteredStatus && filteredStatus !== saved.status) $("filter-status").value = "";
+      setView(view === "watchlist" && saved.status === "watchlist" ? "watchlist" : "library");
     }
     announce("notice", saved.title + " saved.");
   } catch (error) {
@@ -613,6 +768,159 @@ async function enrich() {
   } catch (error) { announce("edit-status",error.message); }
   finally { writeBusy = false; busy(form,false); }
 }
+function summarizeImport() {
+  const { inserts, updates, ambiguous, finished, unchanged } = planJustWatch(entries, importBatch.items, importRoles);
+  const counts = [
+    inserts.length ? inserts.length + " new" : "",
+    updates.length ? updates.length + " to update" : "",
+    finished ? finished + " moving to Finished" : "",
+    unchanged ? unchanged + " already up to date" : "",
+    ambiguous ? ambiguous + " skipped because they match multiple entries" : "",
+  ].filter(Boolean);
+  $("import-summary").textContent = counts.length ? counts.join(" · ") : "No changes for the selected lists.";
+  $("import-confirm").disabled = importing || !inserts.length && !updates.length;
+}
+
+function renderImportLists() {
+  const size = 6;
+  const total = Math.ceil(importBatch.lists.length / size);
+  const controls = importBatch.lists.slice(importPage * size, (importPage + 1) * size).map(name => {
+    const label = element("label", "", name);
+    const select = element("select");
+    const id = fold(name);
+    updateOptions(select, listRoles, importRoles.get(id));
+    select.onchange = () => { importRoles.set(id, select.value); summarizeImport(); };
+    label.append(select);
+    return label;
+  });
+  $("import-lists").replaceChildren(...controls);
+  $("import-pages").hidden = total < 2;
+  $("import-list-page").textContent = (importPage + 1) + " of " + total;
+  $("import-prev").disabled = importPage === 0;
+  $("import-next").disabled = importPage >= total - 1;
+  summarizeImport();
+}
+
+async function prepareImport() {
+  const input = $("import-files");
+  const files = [...input.files];
+  input.value = "";
+  if (!files.length) return;
+  if (!storageReady || importing) {
+    announce("import-file-status", "Wait for Shelf to finish loading, then try again.");
+    return;
+  }
+  const request = {};
+  readingImport = request;
+  const version = loadVersion;
+  announce("import-file-status", "Reading your JustWatch export…");
+  try {
+    if (files.reduce((sum, file) => sum + file.size, 0) > 10 * 1024 * 1024) throw Error("Choose CSV files totaling 10 MB or less.");
+    const parsed = readJustWatch(await Promise.all(files.map(file => file.text())));
+    if (version !== loadVersion || readingImport !== request) return;
+    if (document.querySelector("dialog[open]")) throw Error("Close the open dialog, then select your CSV files again.");
+    importBatch = parsed;
+    importRoles = new Map(parsed.lists.map(list => [fold(list), defaultListRole(list)]));
+    importPage = 0;
+    const skipped = parsed.skipped ? " " + parsed.skipped.toLocaleString() + " rows without a title, list, or media type were skipped." : "";
+    $("import-overview").textContent = parsed.items.length.toLocaleString() + " titles across "
+      + parsed.lists.length.toLocaleString() + " lists. Choose how to import each list." + skipped;
+    announce("import-status", "");
+    announce("import-file-status", "");
+    renderImportLists();
+    $("import-dialog").showModal();
+  } catch (error) {
+    if (version === loadVersion && readingImport === request) announce("import-file-status", error.message);
+  }
+}
+
+async function writeCloudImport(plan, version, account, progress) {
+  for (let offset = 0; offset < plan.inserts.length; offset += 80) {
+    if (version !== loadVersion) return;
+    const rows = plan.inserts.slice(offset, offset + 80).map(entry => ({ ...entry, owner_id: account }));
+    const { data, error } = await client.from("shelf_entries")
+      .upsert(rows, { onConflict: "owner_id,source_key", ignoreDuplicates: true }).select("id");
+    if (version !== loadVersion) return;
+    if (error) throw Error("Shelf couldn’t add these JustWatch titles.");
+    progress(data.length);
+    if (data.length !== rows.length) throw Error("The shelf changed while importing.");
+  }
+  for (let offset = 0; offset < plan.updates.length; offset += 6) {
+    if (version !== loadVersion) return;
+    const replies = await Promise.allSettled(plan.updates.slice(offset, offset + 6).map(async ({ entry, changes }) => {
+      let update = client.from("shelf_entries").update(changes)
+        .eq("owner_id", account).eq("id", entry.id).eq("status", entry.status);
+      update = entry.historical == null ? update.is("historical", null)
+        : update.eq("historical", JSON.stringify(entry.historical));
+      const { data, error } = await update.select("id").maybeSingle();
+      if (error || !data) throw Error("Shelf couldn’t update a title or the shelf changed while importing.");
+    }));
+    if (version !== loadVersion) return;
+    progress(replies.filter(reply => reply.status === "fulfilled").length);
+    if (replies.some(reply => reply.status === "rejected")) throw Error("Shelf couldn’t update a title or the shelf changed while importing.");
+  }
+}
+
+async function commitImport(event) {
+  event.preventDefault();
+  if (!importBatch || importing || writeBusy || !storageReady) return;
+  const version = loadVersion, account = owner;
+  const original = account ? entries : browserEntries();
+  const plan = planJustWatch(original, importBatch.items, importRoles);
+  const total = plan.inserts.length + plan.updates.length;
+  if (!total) return;
+  const review = $("import-review");
+  let saved = 0;
+  importing = writeBusy = true;
+  for (const control of review.querySelectorAll("button,select")) control.disabled = true;
+  $("import-dialog").querySelector(".close").disabled = true;
+  function progress(count) {
+    saved += count;
+    announce("import-status", "Saving " + saved.toLocaleString() + " of " + total.toLocaleString() + " changes…");
+  }
+  progress(0);
+  let error;
+  try {
+    if (account) {
+      await writeCloudImport(plan, version, account, progress);
+    } else {
+      const updates = new Map(plan.updates.map(({ entry, changes }) => [entry.id, changes]));
+      const additions = plan.inserts.map(entry => ({ ...entry, id: crypto.randomUUID(), created_at: new Date().toISOString() }));
+      const rows = [...original.map(entry => updates.has(entry.id) ? { ...entry, ...updates.get(entry.id) } : entry), ...additions];
+      localStorage.setItem(browserKey, JSON.stringify(rows));
+      entries = rows;
+      progress(total);
+    }
+  } catch (failure) {
+    error = failure;
+  }
+  try {
+    if (account && version === loadVersion) {
+      const rows = await cloudRows(version);
+      if (rows) entries = rows;
+    }
+  } catch (failure) {
+    error ||= failure;
+  } finally {
+    importing = writeBusy = false;
+    $("import-dialog").querySelector(".close").disabled = false;
+    for (const control of review.querySelectorAll("button,select")) control.disabled = false;
+  }
+  if (version !== loadVersion) return;
+  renderServicePicker("next");
+  nextPosition = 0;
+  resetView();
+  if (error) {
+    renderImportLists();
+    announce("import-status", (saved ? saved.toLocaleString() + " changes saved. " : "") + error.message
+      + " Review the remaining changes before retrying.");
+  } else {
+    $("import-dialog").close();
+    announce("notice", "JustWatch import saved " + saved.toLocaleString() + (saved === 1 ? " change." : " changes."));
+    $("choose-import").focus({ preventScroll: true });
+  }
+}
+
 async function download(button) {
   if (!owner) return;
   button.disabled = true;
@@ -640,17 +948,17 @@ $("next-moods").append(...moods.map(([value, label, color, ink]) => optionChip("
   optionChip("next-mood", "any", "Any mood", "radio"));
 $("entry-moods").append(...moods.map(([value, label]) => optionChip("entry-mood", value, label, "checkbox")));
 $("next-filters").addEventListener("change", event => {
-  if (event.target === $("next-service-names")) return;
+  if (event.target.matches("[data-service-picker], [type=file]")) return;
   nextPosition = 0;
   renderNext();
 });
 $("next-services").onsubmit = event => {
   event.preventDefault();
-  const values = names($("next-service-names").value.split(","));
+  const values = [...serviceDraft];
   try {
     localStorage.setItem(nextServiceKey(), JSON.stringify(values));
     myServices = values;
-    $("next-service-names").value = values.join(", ");
+    renderServicePicker("next");
     announce("next-service-status", "Services saved.");
     nextPosition = 0;
     renderNext();
@@ -686,11 +994,32 @@ $("next-result").onclick = event => {
     }
   }
 };
+$("choose-import").onclick = () => $("import-files").click();
+$("import-files").onchange = prepareImport;
+$("import-review").onsubmit = commitImport;
+$("import-prev").onclick = () => { importPage--; renderImportLists(); };
+$("import-next").onclick = () => { importPage++; renderImportLists(); };
+$("import-dialog").addEventListener("cancel", event => { if (importing) event.preventDefault(); });
 $("use-cover").onclick = previewCover;
 for (let n = 0.5; n <= 5; n += 0.5) field("rating").add(new Option(String(n) + " of 5",String(n)));
 $("add").onclick = $("empty-add").onclick = showLookup;
 $("more").onclick = () => { shown += pageSize; render(); };
 $("sort").onchange = $("search").oninput = resetView;
+for (const id of filterIds) $(id).onchange = resetView;
+$("clear-filters").onclick = () => { clearFilters(); resetView(); };
+for (const which of ["entry", "next"]) {
+  const picker = $(which + "-service-pick");
+  picker.onchange = () => changeService(which, picker.value, false);
+  $(which + "-service-chips").onclick = event => {
+    const target = event.target.closest("[data-remove-service]");
+    if (!target) return;
+    changeService(which, target.dataset.removeService, true);
+    picker.focus();
+  };
+}
+for (const button of form.querySelectorAll("[data-panel]")) {
+  button.onclick = () => setEditorPanel(button.dataset.panel);
+}
 $("lookup").onsubmit = lookup;
 $("add-dialog").addEventListener("close", () => lookupRequest?.abort());
 $("edit-dialog").addEventListener("close", () => {

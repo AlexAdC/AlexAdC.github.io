@@ -35,13 +35,40 @@ export function names(values) {
   return [...unique.values()];
 }
 
+export const streamingServices = [
+  "Netflix", "Prime Video", "HBO Max", "Disney+", "Filmin", "Movistar Plus+",
+  "Movistar Ficción Total", "Apple TV", "SkyShowtime", "MUBI", "fuboTV", "FlixOlé",
+  "Rakuten TV", "Acontra Plus", "JustWatch TV", "Plex", "RTVE Play", "3Cat",
+  "Lionsgate+", "Diamond Films Plus", "MGM+", "Artiflix",
+];
+
+const aliases = new Map([
+  ["amazon prime video", "Prime Video"], ["disney plus", "Disney+"], ["max", "HBO Max"],
+  ["movistar plus+ ficcion total", "Movistar Ficción Total"], ["rtve", "RTVE Play"],
+  ["apple tv+", "Apple TV"], ["justwatch tv free", "JustWatch TV"],
+  ["sky showtime", "SkyShowtime"], ["sky showtime amazon channel", "SkyShowtime Amazon Channel"],
+]);
+
+export function serviceNames(values) {
+  return names(names(values).map(value => value.replace(/ (?:standard )?with ads$/i, ""))
+    .map(value => aliases.get(fold(value)) || streamingServices.find(service => fold(service) === fold(value)) || value));
+}
+
 export function recommendation(entry) {
   const saved = entry.historical?.what_next;
   return {
     moods: names(saved?.moods).filter(mood => knownMoods.has(mood)),
-    services: names(saved?.services),
+    services: serviceNames(saved?.services),
     groups: names(saved?.groups),
   };
+}
+
+export function availableServices(entry) {
+  return serviceNames([...recommendation(entry).services, ...names(entry.historical?.justwatch_services)]);
+}
+
+export function watchGroups(entry) {
+  return names([...recommendation(entry).groups, ...names(entry.historical?.justwatch_groups)]);
 }
 
 function length(entry) {
@@ -84,13 +111,14 @@ export function rankWatchlist(entries, { kind, mood, minutes, group, services, o
     if (entry.status !== "watchlist" || !["book", "film", "series"].includes(entry.kind)) continue;
     if (kind !== "any" && (entry.kind === "book") !== (kind === "book")) continue;
     const settings = recommendation(entry);
-    if (group && !settings.groups.some(name => fold(name) === group)) continue;
+    if (group && !watchGroups(entry).some(name => fold(name) === group)) continue;
     const categories = genres(entry);
     const genreText = categories.map(({ key }) => key).join(" ");
     if (mood && mood !== "any" && !(settings.moods.length
       ? settings.moods.includes(mood) : byGenre[mood]?.test(genreText))) continue;
     const duration = length(entry);
-    const onMyServices = entry.kind === "book" ? [] : settings.services.filter(name => favoriteServices.has(fold(name)));
+    const listedServices = availableServices(entry);
+    const onMyServices = entry.kind === "book" ? [] : listedServices.filter(name => favoriteServices.has(fold(name)));
     const similar = (byCreator.get(fold(entry.creator)) || [])
       .filter(previous => fold(previous.title) !== fold(entry.title))
       .sort((a, b) => (Number(b.rating) || 4) - (Number(a.rating) || 4))[0];
@@ -104,7 +132,7 @@ export function rankWatchlist(entries, { kind, mood, minutes, group, services, o
       + (favoriteGenre?.bonus || 0) * 2 + (onMyServices.length ? 1.5 : 0)
       + Math.min(daysWaiting / 365, 1)
       + (duration ? Math.min(duration / Math.min(minutes, 240), 1) : 0);
-    pool.push({ entry, duration, onMyServices, services: settings.services, similar, favoriteGenre, daysWaiting, score });
+    pool.push({ entry, duration, onMyServices, services: listedServices, similar, favoriteGenre, daysWaiting, score });
   }
   function distinct(picks) {
     const seen = new Set();

@@ -16,7 +16,6 @@
       <div class="brand"><a href="../../index.html">Alex OS</a><h1>Shelf</h1></div>
       <nav aria-label="Shelf views">
         <button data-view="library" aria-pressed="true">Library</button>
-        <button data-view="diary" aria-pressed="false">Diary</button>
         <button data-view="watchlist" aria-pressed="false">Watchlist</button>
         <button data-view="next" aria-pressed="false">What next?</button>
       </nav>
@@ -25,17 +24,25 @@
     </div>
   </header>
   <main class="wrap" id="main">
-    <div class="filters">
+    <div class="filters" aria-label="Shelf filters">
       <div class="types" role="group" aria-label="Media type">
         <button data-kind="" aria-pressed="true">All</button>
         <button data-kind="book" aria-pressed="false">Books</button>
         <button data-kind="film" aria-pressed="false">Films</button>
         <button data-kind="series" aria-pressed="false">Series</button>
       </div>
-      <label class="sr" for="sort">Sort by</label>
-      <select id="sort"><option value="recent">Newest first</option><option value="title">Title</option><option value="rating">Top rated</option></select>
+      <div class="filter-options">
+        <label id="filter-status-field">Status<select id="filter-status"><option value="">All statuses</option><option value="library">In library</option><option value="diary">Finished</option><option value="watchlist">Watchlist</option><option value="in_progress">In progress</option></select></label>
+        <label>Genre<select id="filter-genre"><option value="">All genres</option></select></label>
+        <label>Release year<select id="filter-year"><option value="">Any year</option></select></label>
+        <label>Rating<select id="filter-rating"><option value="">Any rating</option><option value="4.5">4.5+ stars</option><option value="4">4+ stars</option><option value="3">3+ stars</option><option value="liked">Liked</option><option value="unrated">Unrated</option></select></label>
+        <label id="filter-service-field" hidden>Service<select id="filter-service"><option value="">All services</option></select></label>
+        <label id="filter-group-field" hidden>Group<select id="filter-group"><option value="">All groups</option></select></label>
+        <label>Sort by<select id="sort"><option value="recent">Recent activity</option><option value="oldest">Oldest activity</option><option value="finished">Recently finished</option><option value="added">Recently added</option><option value="title">Title A–Z</option><option value="title-desc">Title Z–A</option><option value="rating">Top rated</option><option value="year">Newest release</option><option value="year-old">Oldest release</option><option value="creator">Creator A–Z</option></select></label>
+        <button class="link filter-clear" type="button" id="clear-filters" hidden>Clear filters</button>
+      </div>
     </div>
-    <div class="info"><p id="account">Opening Shelf…</p><a id="signin" href="../../index.html#workspace-account" hidden>Sign in on Alex OS</a><button type="button" class="link" id="exports" hidden>Historical exports</button></div>
+    <div class="info"><p id="account">Opening Shelf…</p><p id="result-count" aria-live="polite"></p><a id="signin" href="../../index.html#workspace-account" hidden>Sign in on Alex OS</a><button type="button" class="link" id="exports" hidden>Historical exports</button></div>
     <p id="notice" role="status" hidden></p>
     <section id="next" aria-label="What next?" hidden>
       <div id="next-filters">
@@ -56,12 +63,19 @@
           <details>
             <summary>My streaming services</summary>
             <form id="next-services" class="next-settings">
-              <label>Services, separated by commas<input id="next-service-names" type="text" maxlength="400" placeholder="Netflix, Filmin"></label>
-              <p class="hint">Saved in this browser. Add services to individual titles in their Shelf entries.</p>
+              <label>Choose a service<select id="next-service-pick" data-service-picker></select></label>
+              <div id="next-service-chips" class="service-chips" aria-label="Selected streaming services"></div>
+              <p class="hint">Your selection is saved in this browser.</p>
               <button type="submit" class="outline">Save services</button>
               <p id="next-service-status" class="hint" role="status" hidden></p>
             </form>
           </details>
+        </div>
+        <div class="next-import">
+          <button type="button" class="outline" id="choose-import">Import JustWatch CSV</button>
+          <input type="file" id="import-files" accept=".csv,text/csv" multiple hidden>
+          <p class="hint">Update your watchlist and streaming availability from an export.</p>
+          <p id="import-file-status" role="status" hidden></p>
         </div>
       </div>
       <div id="next-result"></div>
@@ -82,9 +96,10 @@
     </form>
   </dialog>
 
-  <dialog id="edit-dialog" aria-labelledby="edit-title">
+  <dialog class="wide-dialog" id="edit-dialog" aria-labelledby="edit-title">
     <div class="dialog-top"><h2 id="edit-title">Shelf entry</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
     <form id="edit" class="dialog-body">
+      <div class="edit-layout">
       <div class="detail">
         <div id="preview"></div>
         <div class="fields">
@@ -98,10 +113,20 @@
           <label>Finished on<input name="completed_on" type="date"></label>
         </div>
       </div>
-      <p id="genres" class="hint" hidden></p>
-      <details id="entry-cover">
-        <summary>Change cover</summary>
-        <div class="next-settings">
+      <div class="edit-side">
+        <div class="edit-panels" role="group" aria-label="Entry details">
+          <button type="button" data-panel="entry-notes" aria-pressed="true">Notes</button>
+          <button type="button" data-panel="entry-cover" aria-pressed="false">Change cover</button>
+          <button type="button" data-panel="entry-recommendation" aria-pressed="false">What next?</button>
+          <button type="button" data-panel="summary" aria-pressed="false" hidden>Description</button>
+          <button type="button" data-panel="review" aria-pressed="false" hidden>Original review</button>
+        </div>
+        <div class="edit-pane" id="entry-notes">
+          <label>Note<textarea name="note" maxlength="4000" rows="5"></textarea></label>
+          <p id="genres" class="hint" hidden></p>
+          <p id="history" class="hint" hidden></p>
+        </div>
+        <div class="edit-pane" id="entry-cover" hidden>
           <label>Cover or catalog link<input id="cover-link" type="text" inputmode="url" maxlength="2000" placeholder="https://…"></label>
           <p class="hint">Use an image URL or a listing from Open Library, Goodreads, Amazon books, Letterboxd or JustWatch.</p>
           <div class="actions">
@@ -110,22 +135,28 @@
           </div>
           <p id="cover-status" role="status" hidden></p>
         </div>
-      </details>
-      <details id="entry-recommendation">
-        <summary>What next? settings</summary>
-        <fieldset>
-          <legend>Mood tags</legend>
-          <div class="next-options" id="entry-moods"></div>
-          <p class="hint">Shelf uses the title’s genres when you leave mood tags blank.</p>
-        </fieldset>
-        <label id="entry-services-field">Streaming services<input name="next_services" maxlength="400" placeholder="Netflix, Filmin"></label>
-        <label>Watch groups<input name="next_groups" maxlength="400" placeholder="Family, Film club"></label>
-        <p class="hint">Separate names with commas.</p>
-      </details>
-      <details id="summary" hidden><summary>Description</summary><p id="description"></p></details>
-      <p id="history" class="hint" hidden></p>
-      <label>Note<textarea name="note" maxlength="4000" rows="3"></textarea></label>
-      <details id="review" hidden><summary>Original Letterboxd review</summary><p id="review-text"></p></details>
+        <div class="edit-pane" id="entry-recommendation" hidden>
+          <fieldset>
+            <legend>Mood tags</legend>
+            <div class="next-options" id="entry-moods"></div>
+            <p class="hint">Shelf uses the title’s genres when you leave mood tags blank.</p>
+          </fieldset>
+          <div id="entry-services-field">
+            <label>Add a streaming service<select id="entry-service-pick" data-service-picker></select></label>
+            <div id="entry-service-chips" class="service-chips" aria-label="Selected streaming services"></div>
+            <p class="hint" id="entry-imported-services" hidden></p>
+          </div>
+          <label>Watch groups<input name="next_groups" maxlength="400" placeholder="Family, Film club"></label>
+          <p class="hint" id="entry-imported-groups" hidden></p>
+        </div>
+        <div class="edit-pane reader" id="summary" hidden>
+          <h3>Description</h3><div id="description"></div>
+        </div>
+        <div class="edit-pane reader" id="review" hidden>
+          <h3>Original Letterboxd review</h3><div id="review-text"></div>
+        </div>
+      </div>
+      </div>
       <div class="actions">
         <button class="primary" type="submit">Save entry</button>
         <button class="outline" type="button" id="enrich" hidden>Look up cover and details</button>
@@ -143,6 +174,19 @@
       <div class="actions"><button type="button" class="outline" data-export="libib-library.csv">Download Libib CSV</button><button type="button" class="outline" data-export="letterboxd-history.zip">Download Letterboxd ZIP</button></div>
       <p id="export-status" role="status" hidden></p>
     </div>
+  </dialog>
+  <dialog class="wide-dialog" id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-top"><h2 id="import-title">Import from JustWatch</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <form id="import-review" class="dialog-body">
+      <p id="import-overview"></p>
+      <div id="import-lists" class="import-lists"></div>
+      <div class="pagination" id="import-pages" hidden>
+        <button type="button" class="outline" id="import-prev">Previous lists</button><span id="import-list-page"></span><button type="button" class="outline" id="import-next">Next lists</button>
+      </div>
+      <p class="hint" id="import-summary" aria-live="polite"></p>
+      <div class="actions"><button type="submit" class="primary" id="import-confirm">Import titles</button><button type="button" class="outline" data-close>Cancel</button></div>
+      <p id="import-status" role="status" hidden></p>
+    </form>
   </dialog>
   <noscript><p class="wrap">Enable JavaScript to use Shelf.</p></noscript>
 </body>
