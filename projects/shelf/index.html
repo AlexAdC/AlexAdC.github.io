@@ -31,8 +31,10 @@
         <button data-kind="film" aria-pressed="false">Films</button>
         <button data-kind="series" aria-pressed="false">Series</button>
       </div>
-      <div class="filter-options">
-        <label id="filter-status-field">Status<select id="filter-status"><option value="">All statuses</option><option value="library">In library</option><option value="diary">Finished</option><option value="watchlist">Watchlist</option><option value="in_progress">In progress</option></select></label>
+      <details class="filter-menu" id="filter-menu" open>
+        <summary>Filters and sort<span id="active-filters" hidden></span></summary>
+        <div class="filter-options">
+        <label id="filter-status-field">Status<select id="filter-status"><option value="">All statuses</option><option value="library">In library</option><option value="diary">Finished</option><option value="in_progress">In progress</option></select></label>
         <label>Genre<select id="filter-genre"><option value="">All genres</option></select></label>
         <label>Release year<select id="filter-year"><option value="">Any year</option></select></label>
         <label>Rating<select id="filter-rating"><option value="">Any rating</option><option value="4.5">4.5+ stars</option><option value="4">4+ stars</option><option value="3">3+ stars</option><option value="liked">Liked</option><option value="unrated">Unrated</option></select></label>
@@ -40,24 +42,31 @@
         <label id="filter-group-field" hidden>Group<select id="filter-group"><option value="">All groups</option></select></label>
         <label>Sort by<select id="sort"><option value="recent">Recent activity</option><option value="oldest">Oldest activity</option><option value="finished">Recently finished</option><option value="added">Recently added</option><option value="title">Title A–Z</option><option value="title-desc">Title Z–A</option><option value="rating">Top rated</option><option value="year">Newest release</option><option value="year-old">Oldest release</option><option value="creator">Creator A–Z</option></select></label>
         <button class="link filter-clear" type="button" id="clear-filters" hidden>Clear filters</button>
-      </div>
+        </div>
+      </details>
     </div>
     <div class="info"><p id="account">Opening Shelf…</p><p id="result-count" aria-live="polite"></p><a id="signin" href="../../index.html#workspace-account" hidden>Sign in on Alex OS</a><button type="button" class="link" id="exports" hidden>Historical exports</button></div>
     <p id="notice" role="status" hidden></p>
+    <p id="import-file-status" role="status" hidden></p>
     <section id="next" aria-label="What next?" hidden>
+      <button type="button" class="outline" id="next-filter-toggle" aria-controls="next-criteria" aria-expanded="true" hidden>
+        <span>Change filters</span><small id="next-filter-mood"></small>
+      </button>
       <div id="next-filters">
+        <div id="next-criteria">
         <label id="next-group-field" hidden>Who’s watching?
           <select id="next-group"><option value="">Entire watchlist</option></select>
         </label>
-        <fieldset><legend>What do you want to pick?</legend>
+        <fieldset id="next-kind-field"><legend>What do you want to pick?</legend>
           <div class="next-options">
             <label><input type="radio" name="next-kind" value="screen" checked><span>Film or series</span></label>
             <label><input type="radio" name="next-kind" value="book"><span>Book</span></label>
             <label><input type="radio" name="next-kind" value="any"><span>Either</span></label>
           </div>
         </fieldset>
-        <fieldset><legend>How much time do you have?</legend><div class="next-options" id="next-times"></div></fieldset>
-        <fieldset><legend>What are you in the mood for?</legend><div class="next-options next-moods" id="next-moods"></div></fieldset>
+        <fieldset id="next-time-field"><legend id="next-time-label">How much time do you have?</legend><div class="next-options" id="next-times"></div></fieldset>
+        <fieldset id="next-mood-field"><legend>What are you in the mood for?</legend><div class="next-options next-moods" id="next-moods"></div></fieldset>
+        </div>
         <div id="next-streaming">
           <label class="next-check"><input type="checkbox" id="next-only" checked>Only on my streaming services</label>
           <details>
@@ -75,7 +84,6 @@
           <button type="button" class="outline" id="choose-import">Import JustWatch CSV</button>
           <input type="file" id="import-files" accept=".csv,text/csv" multiple hidden>
           <p class="hint">Update your watchlist and streaming availability from an export.</p>
-          <p id="import-file-status" role="status" hidden></p>
         </div>
       </div>
       <div id="next-result"></div>
@@ -109,7 +117,7 @@
           <label>Type<select name="kind"><option value="book">Book</option><option value="film">Film</option><option value="series">Series</option></select></label>
           <label><span id="length-label">Length</span><input name="length" type="number" min="1" max="100000"></label>
           <label>Rating<select name="rating"><option value="">Unrated</option></select></label>
-          <label>Status<select name="status"><option value="watchlist">Watchlist</option><option value="diary">Finished</option><option value="library">In library</option><option value="in_progress">In progress</option></select></label>
+          <label>Status<select name="status"><option value="diary">Finished</option><option value="library">In library</option><option value="in_progress">In progress</option></select></label>
           <label>Finished on<input name="completed_on" type="date"></label>
         </div>
       </div>
@@ -157,14 +165,19 @@
         </div>
       </div>
       </div>
-      <div class="actions">
+      <div class="edit-footer">
         <button class="primary" type="submit">Save entry</button>
-        <button class="outline" type="button" id="enrich" hidden>Look up cover and details</button>
-        <a id="source" target="_blank" rel="noopener noreferrer" hidden>Source</a>
-        <a id="catalog" target="_blank" rel="noopener noreferrer" hidden>Catalog</a>
-        <button class="delete" type="button" id="delete" hidden>Delete</button>
+        <details id="entry-actions-more" open>
+          <summary>More actions</summary>
+          <div class="actions">
+            <button class="outline" type="button" id="enrich" hidden>Look up cover and details</button>
+            <a id="source" target="_blank" rel="noopener noreferrer" hidden>Source</a>
+            <a id="catalog" target="_blank" rel="noopener noreferrer" hidden>Catalog</a>
+            <button class="delete" type="button" id="delete" hidden>Delete</button>
+          </div>
+        </details>
+        <p id="edit-status" role="status" hidden></p>
       </div>
-      <p id="edit-status" role="status" hidden></p>
     </form>
   </dialog>
   <dialog id="exports-dialog" aria-labelledby="exports-title">

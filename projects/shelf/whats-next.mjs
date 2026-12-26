@@ -72,8 +72,8 @@ export function watchGroups(entry) {
 }
 
 function length(entry) {
-  // Estimate reading time at 40 pages an hour.
-  const value = entry.kind === "book" ? Math.ceil(Number(entry.pages) * 1.5) : Number(entry.length_minutes);
+  if (entry.kind === "book") return null;
+  const value = Number(entry.length_minutes);
   return value > 0 && Number.isFinite(value) ? value : null;
 }
 
@@ -83,6 +83,11 @@ function genres(entry) {
 
 function average(numbers) {
   return numbers.reduce((sum, number) => sum + number, 0) / numbers.length;
+}
+
+export function nextCandidate(entry, kind) {
+  if (entry.kind === "book") return kind !== "screen" && ["watchlist", "library", "in_progress"].includes(entry.status);
+  return kind !== "book" && entry.status === "watchlist" && ["film", "series"].includes(entry.kind);
 }
 
 export function rankWatchlist(entries, { kind, mood, minutes, group, services, onlyMyServices }, now = Date.now()) {
@@ -108,10 +113,9 @@ export function rankWatchlist(entries, { kind, mood, minutes, group, services, o
   const serviceFilter = onlyMyServices && favoriteServices.size > 0;
   const pool = [];
   for (const entry of entries) {
-    if (entry.status !== "watchlist" || !["book", "film", "series"].includes(entry.kind)) continue;
-    if (kind !== "any" && (entry.kind === "book") !== (kind === "book")) continue;
+    if (!nextCandidate(entry, kind)) continue;
     const settings = recommendation(entry);
-    if (group && !watchGroups(entry).some(name => fold(name) === group)) continue;
+    if (group && entry.kind !== "book" && !watchGroups(entry).some(name => fold(name) === group)) continue;
     const categories = genres(entry);
     const genreText = categories.map(({ key }) => key).join(" ");
     if (mood && mood !== "any" && !(settings.moods.length
@@ -145,7 +149,8 @@ export function rankWatchlist(entries, { kind, mood, minutes, group, services, o
   }
   const candidates = pool.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title));
   const onService = item => !serviceFilter || item.entry.kind === "book" || item.onMyServices.length > 0;
-  const withinTime = item => minutes === Infinity || (item.duration !== null && item.duration <= minutes);
+  const withinTime = item => item.entry.kind === "book" || minutes === Infinity
+    || (item.duration !== null && item.duration <= minutes);
   const fits = candidates.filter(withinTime);
   const matches = fits.filter(onService);
   if (matches.length || !candidates.length) return { picks: distinct(matches) };
