@@ -15,21 +15,22 @@ textarea{resize:vertical}
 .wrap{width:min(1536px,100%);margin-inline:auto;padding-inline:28px}
 header{background:var(--band);color:var(--white);transition:background .2s}
 .top{display:flex;align-items:center;gap:15px;min-height:76px}
-.brand{padding-block:8px;margin-right:12px}
-.brand a{color:inherit;font-size:13px;font-weight:700}
+.brand{display:grid;justify-items:start;gap:3px;padding-block:8px;margin-right:12px}
+.brand a{color:inherit;font-size:13px;font-weight:700;line-height:1.15}
 h1{font-family:"DM Serif Display",Georgia,serif;font-size:45px;font-weight:400;line-height:.95;margin:0}
 .top nav{display:flex;gap:3px}
-.top nav button{border-radius:0;border-bottom:3px solid transparent;padding-inline:10px}
-.top nav [aria-pressed=true]{border-bottom-color:currentColor}
+.top nav button{position:relative;display:grid;place-items:center;border-radius:0;padding-inline:10px}
+.top nav [aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:currentColor}
 .top :focus-visible{outline-color:#fff}
 .search{width:min(35%,420px);margin-left:auto}
 .search input,.add{background:#fff;color:#23252e}
+.search input{display:block}
 .add{white-space:nowrap}
 .filters,.info{display:flex;align-items:center;gap:10px}
 .filters{justify-content:flex-start;align-items:end;column-gap:22px;margin-top:18px;flex-wrap:wrap}
 .types{display:flex;gap:6px;flex-wrap:wrap}
 .types button,.outline{border:1px solid var(--line)}
-.types button{border-radius:50px;min-height:40px}
+.types button{border-radius:50px}
 .types [aria-pressed=true]{background:var(--ink);color:var(--wall)}
 .filters select{width:auto}
 .info{min-height:50px;font-size:14px;flex-wrap:wrap;color:var(--soft)}
@@ -119,8 +120,8 @@ details p{white-space:pre-wrap;overflow-wrap:anywhere}
 
 .filter-options{display:flex;flex-wrap:wrap;align-items:end;gap:8px 10px}
 .filter-options label{display:grid;gap:3px;font-size:13px;font-weight:650;color:var(--soft)}
-.filter-options select{min-width:105px;max-width:175px;padding-block:5px;min-height:39px;font-size:15px;color:var(--ink)}
-.filter-clear{font-size:14px;text-decoration:underline;text-underline-offset:.2em;min-height:39px}
+.filter-options select{min-width:105px;max-width:175px;padding-block:5px;font-size:15px;color:var(--ink)}
+.filter-clear{font-size:14px;text-decoration:underline;text-underline-offset:.2em}
 #result-count:not(:empty)::before{content:"·";padding-right:10px}
 .next-import{margin-top:16px}
 .next-import p{margin:5px 0 0}
@@ -170,6 +171,7 @@ details p{white-space:pre-wrap;overflow-wrap:anywhere}
 
 :root[data-shelf-view=next] .wrap{width:100%;padding-inline:clamp(14px,2.4vw,48px)}
 #import-file-status{background:var(--field);margin:0 0 16px;padding:10px 12px;border-radius:6px}
+.filter-menu{margin:0}
 .filter-menu > summary{list-style:none}
 .filter-menu > summary::-webkit-details-marker{display:none}
 #next-result{min-width:0}
@@ -208,7 +210,6 @@ details p{white-space:pre-wrap;overflow-wrap:anywhere}
   .top nav{grid-area:nav;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:3px}
   .top nav button{min-height:44px;padding-inline:5px;font-size:16px}
   .top .search{grid-area:search}
-  .types button{min-height:44px}
   .filters{display:grid;gap:8px;margin-top:12px}
   .filter-menu > summary{min-height:44px;display:flex;align-items:center;gap:4px;padding:6px 12px;border:1px solid var(--line);border-radius:7px;cursor:pointer}
   .filter-menu > summary::after{content:"＋";margin-left:auto}
@@ -216,7 +217,7 @@ details p{white-space:pre-wrap;overflow-wrap:anywhere}
   .filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding-block:8px}
   .filter-options label{font-size:14px}
   .filter-options select{min-width:0;max-width:none;min-height:44px;font-size:16px}
-  .filter-options .filter-clear{text-align:left;min-height:44px}
+  .filter-options .filter-clear{text-align:left}
   .info{min-height:45px;padding-block:5px}
   #next{display:flex;flex-direction:column;gap:12px;padding-bottom:24px}
   #next-filters{display:contents}
