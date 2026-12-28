@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koala song tutorials</title>
+<meta name="claude:search" content="Step-by-step song production tutorials for the Koala Sampler app on iPhone and iPad: a nine-part French house track built from disco samples, an eight-part recreation of the production of New Order's Blue Monday using an M-VAVE FM-1 synth running Xfer Shrub recorded through an audio interface, an eight-part synthwave track built with free presets and drum samples, and five quick songs. Each part has a tickable checklist, pad plans and arrangement maps, and progress lights up a board of sampler pads. Laid out for a landscape iPad with a sidebar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1eb,#2a2b30);--side:light-dark(#e8e3da,#222327);--card:light-dark(#fffdf9,#33343a);--ink:light-dark(#25262b,#f1eee8);--mute:light-dark(#65646a,#b3b1ad);--line:light-dark(#d9d3c8,#45464d);--acc:#ff6f5e;--accink:light-dark(#c8402f,#ff8f80);--m1:#ff8a7a;--m2:#ffc857;--m3:#6fd3b8;--m4:#79b8f2;--m5:#b99cff;--m7:#7f9bff;--bm:#ff9f43;--sw:#ff5fa2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,"Nunito Sans",sans-serif;font-weight:600;line-height:1.08;margin:0}
+a{color:var(--accink)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.k{font-weight:800;font-size:.86em;letter-spacing:.01em;background:color-mix(in srgb,var(--ink) 9%,transparent);padding:1px 6px;border-radius:6px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);height:100%}
+nav{background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:22px 14px 40px}
+nav .brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px;font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;text-decoration:none;color:var(--ink)}
+nav .brand svg{flex:none}
+.tot{margin:0 8px 18px}
+.tot .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.tot .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.tot small{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.mh{font-size:14px;font-weight:800;color:var(--mute);margin:16px 8px 4px;display:flex;align-items:center;gap:8px}
+.mh b{width:10px;height:10px;border-radius:3px;flex:none}
+nav a.l{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:15.5px;line-height:1.25}
+nav a.l:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+nav a.l[aria-current]{background:var(--card);box-shadow:0 1px 0 var(--line)}
+nav a.l .n{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+nav a.l.done .n{background:var(--c);color:#26272b}
+nav a.l .f{margin-left:auto;font-size:13px;color:var(--mute);flex:none}
+nav .extra{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+main{overflow-y:auto;padding:36px max(4vw,20px) 80px}
+.view{display:none;max-width:1040px;margin:0 auto}
+.view.on{display:block}
+@media (max-width:820px){.app{grid-template-columns:1fr;height:auto}nav{border-right:0;border-bottom:1px solid var(--line);padding:14px 10px;display:flex;gap:6px;overflow-x:auto;align-items:center}nav .brand{padding:0 8px;flex:none}nav .tot,nav .mh,nav .extra{display:none}nav a.l{flex:none}nav a.l .t,nav a.l .f{display:none}main{overflow:visible}}
+</style>
+<div class="app">
+<nav id="nav" aria-label="Song tutorials">
+ <a class="brand" href="#home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="15" height="15" rx="4" fill="var(--m7)"/><rect x="18" y="1" width="15" height="15" rx="4" fill="var(--bm)"/><rect x="1" y="18" width="15" height="15" rx="4" fill="var(--m3)"/><rect x="18" y="18" width="15" height="15" rx="4" fill="var(--sw)"/></svg>Koala songs</a>
+ <div class="tot"><div class="bar"><i id="totbar"></i></div><small id="tottxt">0 of 0 steps done</small></div>
+ <div id="navlist"></div>
+ <div class="extra"><a class="l" href="./Koala%20Sampler%20course.html"><span class="n">↗</span><span class="t">Koala course (lessons 1–20)</span></a></div>
+</nav>
+<main id="main">
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;margin-bottom:44px}
+.hero h1{font-size:clamp(34px,4.4vw,50px);margin-bottom:16px}
+.hero p{margin:0 0 14px;max-width:62ch}
+.hero .go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--acc);color:#26272b;font-weight:800;text-decoration:none;margin-top:6px}
+.board{background:light-dark(#3a3b41,#1d1e22);border-radius:26px;padding:18px;box-shadow:0 18px 40px -18px rgba(20,20,30,.5)}
+.board .top{display:flex;justify-content:space-between;color:#d9d6cf;font-size:13px;padding:0 4px 12px}
+.pads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pad{aspect-ratio:1;border:0;border-radius:14px;background:#4a4b52;color:#e9e6df;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:9px;text-align:left;text-decoration:none;font-size:12.5px;line-height:1.15;position:relative;overflow:hidden;transition:transform .12s}
+.pad:active{transform:scale(.96)}
+.pad b{font-size:15px;font-family:Fredoka,sans-serif}
+.pad i{position:absolute;left:0;bottom:0;height:5px;background:var(--c);width:0}
+.pad.done{background:var(--c);color:#26272b}
+.pad.done i{display:none}
+.board .legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:#d9d6cf;font-size:13px;padding:14px 4px 0}
+.board .legend span{display:flex;align-items:center;gap:6px}
+.board .legend b{width:10px;height:10px;border-radius:3px}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.info h2{font-size:26px;margin-bottom:12px}
+.info ul{padding-left:20px;margin:0}
+.info li{margin-bottom:6px}
+.reset{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;grid-column:1/-1}
+.reset button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.reset button.danger{background:var(--acc);color:#26272b;border-color:transparent;font-weight:800}
+@media (max-width:1000px){.hero,.info{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-home">
+ <div class="hero">
+  <div>
+   <h1>Build real tracks in Koala</h1>
+   <p>Four projects, each split into short parts with a checklist: a French house track made from disco samples, the production of New Order’s Blue Monday rebuilt with Koala and your FM-1 running Shrub, a synthwave track built from free presets and drums, and five quick songs from sounds you record yourself.</p>
+   <p>Every kit or preset pack named here is free, with its download link on the part that uses it. Every pad on the board is one part. It fills with colour as you tick its steps; tap one to jump in.</p>
+   <a class="go" id="resume" href="#fh-1">Start French house</a>
+  </div>
+  <div class="board" aria-label="Progress board">
+   <div class="top"><span>BANK B · songs</span><span id="boardpct">0%</span></div>
+   <div class="pads" id="pads"></div>
+   <div class="legend" id="legend"></div>
+  </div>
+ </div>
+ <div class="info">
+  <div>
+   <h2>Your setup</h2>
+   <ul>
+    <li>Koala Sampler with SAMURAI and MIXER, so every step here uses the full app with no workarounds.</li>
+    <li>An M-VAVE FM-1 running Xfer’s Shrub firmware, with your Serum 1 presets, for the Blue Monday synth parts.</li>
+    <li>An audio interface with a 3.5 mm to dual jack cable from the FM-1, plus headphones.</li>
+   </ul>
+  </div>
+  <div>
+   <h2>New to Koala?</h2>
+   <p style="margin:0">The basics (recording, the editor, sequencing, effects, mixer) are in the <a href="./Koala%20Sampler%20course.html">Koala course</a>. The quick songs link to the lessons they use.</p>
+  </div>
+  <div class="reset"><button id="rs1" type="button">Reset all progress</button><span id="rsq" hidden>Clear every tick? <button class="danger" id="rsy" type="button">Yes, clear</button> <button id="rsn" type="button">Cancel</button></span></div>
+ </div>
+</section>
+
+<style>
+.lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-size:15px;margin-bottom:10px}
+.lhead .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.lhead .chip b{width:10px;height:10px;border-radius:3px}
+.lesson h1{font-size:clamp(32px,4vw,46px);margin-bottom:14px}
+.lesson .intro{max-width:70ch;margin:0 0 22px;font-size:18px}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.steps li{border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps label{display:flex;gap:14px;align-items:flex-start;padding:13px 16px;min-height:52px;cursor:pointer}
+.steps input{appearance:none;flex:none;width:26px;height:26px;margin:1px 0 0;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+.steps input:checked{background:var(--c);border-color:var(--c)}
+.steps input:checked::after{content:"";width:11px;height:6px;border-left:3px solid #26272b;border-bottom:3px solid #26272b;transform:rotate(-45deg) translate(1px,-1px)}
+.steps input:checked+span{color:var(--mute)}
+.lprog{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:15px;color:var(--mute)}
+.lprog .bar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.lprog .bar i{display:block;height:100%;background:var(--c);width:0;transition:width .3s}
+.lprog button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 12px;font-size:14px}
+aside.side{display:grid;gap:16px}
+.box{border-radius:18px;padding:18px 20px;background:var(--card);border:1px solid var(--line)}
+.box h3{font-size:20px;margin-bottom:6px}
+.box p{margin:0}
+.box.test{background:color-mix(in srgb,var(--c) 26%,var(--card));border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+.box.src{font-size:14.5px;color:var(--mute)}
+.patch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px;margin-top:6px}
+.patch dt{font-weight:800}
+.patch dd{margin:0}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:30px}
+.pn a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);max-width:48%}
+.pn a small{color:var(--mute);font-size:13px}
+.pn a.next{margin-left:auto;text-align:right}
+@media (max-width:1000px){.lgrid{grid-template-columns:1fr}}
+.pp{list-style:none;margin:6px 0 0;padding:0;font-size:15px}
+.pp li{padding:7px 0;border-top:1px solid var(--line);line-height:1.4}
+.pp li:first-child{border-top:0}
+.arr{display:grid;gap:10px;margin-top:8px}
+.arr div{font-size:14.5px;line-height:1.35}
+.arr .bh{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.arr .bh span{color:var(--mute);font-weight:600}
+.arr i{display:block;height:12px;border-radius:5px;background:var(--c);margin:4px 0}
+.arr small{color:var(--mute);font-size:13.5px}
+.uses{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.uses a{display:inline-grid;place-items:center;min-width:44px;min-height:40px;padding:0 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);text-decoration:none;font-weight:800;font-size:14px}
+</style>
+<div id="lessons"></div>
+
+</main>
+</div>
+
+<script>
+{
+const COURSE="./Koala%20Sampler%20course.html";
+const MAN=[["Koala manual (mobile)","https://metawork-studio.github.io/koala-documentation/mobile"]];
+const VIDS=[["Part 1","t6jLV6-etI8"],["Part 2 (Colossus)","AqPLrbEd7fg"],["Part 3","pZC7ktEwslw"],["Part 4","T8QEctqxo28"],["Part 6","ItlQWkPTCZ8"],["Part 7 (Vertigo)","FGGQKacckpU"],["Part 8 (La Mouche)","CWYCUsgVnKQ"],["Part 9 (Fresh)","RuW9CIt9oFw"]];
+const DL={cas909:["Cassette 909 by Bedroom Producers Blog: free TR-909 one-shots, WAV","https://bedroomproducersblog.com/2014/04/24/roland-tr-909-samples/"],dmx:["Drum Machine Hits – Oberheim DMX on SampleFocus: free, royalty-free one-shots","https://samplefocus.com/collections/drum-machine-hits-oberheim-dmx"],linn:["Retouched Linn Drum Samples by BVKER: free, royalty-free, 49 WAVs","https://bvker.com/?p=23290"],swserum:["Free Synthwave Serum Presets by BVKER: 20 presets","https://bvker.com/free-synthwave-serum-presets/"],orbiter:["Orbiter Serum Synthwave Presets by ModeAudio: free taster presets","https://modeaudio.com/product/orbiter-serum-synthwave-presets"]};
+const SWSRC=[["Mubert: synthwave history and how to make it","https://mubert.com/blog/synthwave-history-how-to-make-it"],["EDMProd: how to make synthwave","https://www.edmprod.com/how-to-make-synthwave/"],["MusicRadar: an 80s-style synth track","https://www.musicradar.com/how-to/how-to-make-an-80s-style-synth-track-in-your-daw"],["Delamar: synthwave tutorial (German)","https://www.delamar.de/producing/synthwave-tutorial-56802"],["MusicTech: retro drums like Com Truise","https://www.musictech.com/guides/essential-guide/produce-dreamy-synths-retro-drums-like-com-truise/"],["ModeAudio: synthwave production essentials","https://modeaudio.com/magazine/synthwave-5-production-essentials"],["Beat: synthwave à la Timecop1983","https://www.pressreader.com/germany/beat-english/20211006/282437057290505"]];
+const BMSRC=[["Wikipedia: Blue Monday","https://en.wikipedia.org/wiki/Blue_Monday_(New_Order_song)"],["MusicRadar: the Moog Source bass patch","https://www.musicradar.com/news/blue-monday-synth-sound"],["Gearnews: how to sound like New Order","https://www.gearnews.com/?p=147546"],["Music Technology archive: Order of the Day","https://www.muzines.co.uk/articles/order-of-the-day/9015"],["Bedroom Producers Blog: Shrub","https://bedroomproducersblog.com/2026/11/15/xfer-records-shrub/"],["Synth Anatomy: Shrub 1.49","https://synthanatomy.com/2026/12/xfer-records-shrub-serum-for-m-vave-fm-1-before-gta-6.html"]];
+const FH=[
+{t:"The French house recipe: pick the sample",m:8,v:[0,2,3,4],i:"French house is one or two short disco samples, looped and re-edited, pumped with sidechain, squashed with compression and swept with filters over 909-style drums. In every video the producer stresses that picking the sample, and the bars you loop, matters most. Practise with any record you own; before releasing anything, clear the sample or replay the part yourself.",s:["MENU › NEW, SAVE AS “French House”, and set 126 BPM (the videos work between about 124 and 131)","Import a disco, funk or boogie record you own, or record your own guitar or keys riff in that style","Listen through and find 3–4 sections: a 1–2 bar instrumental hook, a short bass phrase and one or two vocal snippets","Prefer bars with a clear groove, guitar, strings or horns, and no lead vocal over the hook","Put each section on its own pad and trim it roughly in the editor","LABEL the hooks S1–S4 and the vocals V1–V2; COLOR hooks blue and vocals green, as the producer does","Loop each candidate for 30 seconds; keep the one you don’t tire of"],x:"Find two hooks and one vocal snippet you could happily loop for three minutes."},
+{t:"Pitch up and lock to the bar",m:8,tag:"SAMURAI for stretch",v:[0,2,6,7],i:"French producers often pitched samples up one or two semitones for brightness and energy. The loop must also start and end exactly on the bar, or it clicks and drifts. In Ableton that is warping; in Koala it is trimming and time stretch.",s:["In GENERAL settings, switch PITCH to whole semitones","Raise PITCH on each hook by +1, then +2; keep whichever sounds brighter without sounding chipmunky","In the editor, tap STRETCH and set each hook to exactly 1 or 2 bars in BEATS mode","Try REPITCH for the vintage move: speed and pitch rise together, like a sped-up record","In the wave editor, set SNAP to 1 BEAT and start each loop exactly on a kick","Add a very short ATTACK and RELEASE if you hear a click at the loop point","Loop the hook in a sequence for 8 bars and listen for drift or clicks"],f:"Without stretch, Koala’s PITCH also changes speed, like a record. Each semitone up is about 6% faster, so a 116 BPM loop pitched up 2 semitones runs at about 130 BPM: set that as the song tempo.",x:"A hook pitched up and looping for 8 bars with no clicks or drift."},
+{t:"Chop and re-edit the loop",m:10,tag:"SAMURAI for auto-chop",v:[1,2,3,4,6,7],i:"The French touch is in the edit: one bar repeated, the end of a phrase looped twice, halves swapped, and a stuttering ending before the next phrase.",s:["Slice the main hook into halves or quarters with AUTO-CHOP › EQUAL","Set ONE SHOT on every slice and put them all in one CHOKE group, so each new hit cuts off the last","Sequence the classic edit: S1 three times, then its last bar repeated twice","Swap the halves so the second half plays first, and listen for a new hook","End a 4-bar phrase on a vocal snippet in place of the last beat","Build a stutter ending: repeat a short slice 4, 6 or 7 times in the final bar, with QUANTIZE at 1/8 or 1/16","Try the Chopper’s NEXT trigger mode to step through slices from one pad","Copy the 4-bar sequence into new slots and change only the ending in each"],f:"Copy the hook pad several times by dragging and set a different start and end on each copy.",x:"Three 4-bar versions of the same loop that differ only in their endings."},
+{t:"Bass layering",m:8,tag:"MIXER for bus effects",v:[3,4,5,6,7],i:"Almost every video splits the sample in two: one layer with only the lows, boosted, and one with only the mids and highs. That way you can push the bass without muddying the hook.",s:["Print your edit: MENU › Resample Loop on your best 4-bar sequence, onto a new pad","Drag that pad to a free pad to copy it: one copy is the top layer, the other the bass layer","On the bass copy, slide TONE fully left, or drag the EQ’s right pole to the bottom for a low-pass","On the top copy, slide TONE right, or drag the EQ’s left pole to the bottom to cut the lows","COLOR the bass copy red so you can spot it in the grid","Sequence both pads together on the same bar lines","With MIXER, route the bass pad to BUS B and add EQ (boost the lows), then DRIVE or CLIPPER for weight, then HI-CUT to keep mids out","Solo each layer, then play both, and compare with the original pad on headphones and the phone speaker"],f:"Without MIXER, balance the two pads with VOL and give the bass pad a little more level.",x:"The sample sounds bigger with the bass layer on, while the mids stay clear."},
+{t:"909-style drums",m:10,dl:["cas909"],v:[0,1,2,3,4,5,6,7],i:"Daft Punk and other French producers leaned on the Roland TR-909. The videos stack a four-on-the-floor kick, off-beat open hats, a clap, swung hats and a crunchy percussion loop.",s:["Download the free Cassette 909 pack (link under Free downloads) and load its kick, hats, clap and snare","Kick on every beat for 4 bars; add DRIVE or tune it until it punches","Layer a short, clicky “top kick” on the same beats for extra attack","Open hat on every off-beat, a little quieter than the kick","Clap, or snare plus clap, on beats 2 and 4","A busier second hat pattern with SWING in the TEMPO MENU, or with a few hats dragged late in the grid","A crunchy percussion or hat loop, panned slightly right","REVERSE a crash and place it so it ends on the downbeat of the next section","A snare roll in the last beat of every 4 or 8 bars, using NOTE REPEAT","A filtered kick for the bar before the drop: a copy of the kick with TONE right"],x:"An 8-bar drum loop that grooves on its own before the sample comes in."},
+{t:"Sidechain pump and squash",m:8,tag:"MIXER",v:[0,1,2,3,4,5,6,7],i:"Sidechaining ducks the sample every time the kick hits. It makes room for the kick and gives the pumping feel every video calls essential. The sample is then squashed with compression for that pushed 90s sound.",s:["On PERFORM, play the loop and crank COMPRESSOR: Koala’s own tip is that this gives a ducking, almost sidechained effect","With MIXER, route the sample pads to BUS A and B and add SIDECHAIN to each; tap INFO to see its controls","Adjust SIDECHAIN until the sample dips on every kick and swells back before the next","Compare depths: subtle for intros, heavy for drops","Put a crowd or ambience loop on a sidechained bus too (the producer pumps a live crowd sound this way)","Add COMPRESSOR after SIDECHAIN and push it to squash the sample, standing in for multiband compression","Try a touch of CLIPPER or DRIVE for crunch","Save the bus chain as a preset from the effect menu so every track starts with it"],f:"Fake it for free: chop the loop into quarter-note slices and give each a short ATTACK so every beat swells in, or resample the loop while holding COMPRESSOR.",x:"Kick and sample stop fighting, and the loop breathes on every beat."},
+{t:"French filtering",m:10,v:[0,1,2,3,4,5,6,7],i:"Filtering is the signature: low cut to take the bottom out of intros, high cut for moody breakdowns, resonance up, and sweeps that build. The videos use filter boxes with LFO presets; in Koala you play the filters by hand or record them.",s:["On PERFORM, hold FILTER and slide up from the middle for a resonant high-pass; slide down for a low-pass","Sweep from fully filtered to open over 8 bars, landing on the downbeat","Press HOLD to leave a filter in place while you play other effects","For “filter box” movement, layer FILTER with VIBROFLANGE (wobble below the middle) or TALKBOX’s vowel sweeps","Add CUTTER on top of FILTER for a rhythmic, LFO-like gate","With MIXER, put FILTER, LO-CUT and HI-CUT on the sample bus to filter the sample but not the drums","With SAMURAI, record a filter sweep into a sequence as automation so it repeats exactly","Make a fixed filtered version of the loop on a copied pad with TONE, for intros"],f:"Record filter moves live with RECORD SONG, and practise until each sweep lands on the downbeat.",x:"An 8-bar intro with the bottom end filtered out that opens into the full loop on the drop."},
+{t:"Ear candy: phaser, wash-outs and risers",m:8,v:[0,2,6,7],i:"Small effects carry the transitions: a phaser that grows over the last bars of a phrase, a reverb wash as the filter closes, echoes at the end of the intro, risers, and crowd or ocean sounds.",s:["With MIXER, add PHASER to the sample bus and bring it up over the last 2 bars of an 8-bar phrase, or ride VIBROFLANGE live","Hold REVERB while a filter sweep happens for the wash-out, then let go on the drop","Hold DUB or TEMPO DELAY on the last beat of the intro so the echoes spill into the drop","Make a short riser: resample a “shhh” or QUOKKA noise through a FILTER sweep","Pull a crowd or ocean sound from a video with IMPORT VIDEO and loop it quietly under the intro","Add a held note or chord stab cut from your sample, with a long RELEASE","With SAMURAI, make a squelchy synth: QUOKKA saw, high RES, MOD envelope on the cutoff"],x:"Every 8-bar phrase ends on a different transition."},
+{t:"Arrange a French house track",m:10,dl:["cas909"],v:[0,1,2,3,4,5,6,7],i:"Put it together the way the videos do: a filtered intro, drums coming in, two drops with a breakdown between, all in 8-bar blocks.",
+pads:["A1–A4 Hook slices S1–S4: pitched up, ONE SHOT, one CHOKE group","A5–A6 Vocal snippets V1–V2","A7 Top layer: printed edit, lows cut","A8 Bass layer: printed edit, low-pass, boosted (BUS B with MIXER)","B1 Kick and B2 top kick","B3 Open hat, B4 swung hat, B5 crunchy loop panned right","B6 Clap, B7 snare for rolls","B8 Reverse crash","C1 Riser, C2 crowd or ocean loop"],
+secs:[["Intro",8,"Sample only, lows filtered out, reverb"],["Drums in",8,"Kick and hats join, top of the sample filtered"],["Drop 1",16,"Everything: bass layer, sidechain, clap"],["Breakdown",8,"Kick and hats, sample low-passed, filter wobble"],["Drop 2",16,"Vocal snippets and stutter endings"],["Outro",8,"Drums drop out, sample filters away"]],
+s:["Slot 1, Intro: the top layer only, high-passed, with reverb","Slot 2: kick and hats come in, the sample still filtered","Slot 3, Drop 1: full sample, bass layer, all drums, sidechain on","Slot 4, Breakdown: kick and hats only, sample low-passed","Slot 5, Drop 2: add vocal snippets and the stutter endings from Part 3","Slot 6, Outro: drums fall away while the sample filters out","Rehearse the transitions: riser and reverse crash into each drop, filtered kick in the bar before","RECORD SONG and perform it, sweeping FILTER into every section","Export a 24-bit WAV mix and STEMS"],x:"A two-minute French house track performed in one take."}
+];
+const BM=[
+{t:"Connect the FM-1 and load your Serum presets",m:8,src:[4,5],i:"Shrub’s sound goes from the FM-1’s 3.5 mm output into your audio interface, and Koala records it onto pads. Koala can also play the FM-1 over MIDI from a pad, so a sequenced part comes back already in time. This recreates the record’s production, not the record: no samples of it and no lyrics. Learn the parts by ear from your own copy.",
+patch:[["Tempo","130 BPM"],["Key","D minor (often analysed as D Dorian)"],["Original length","7:29 (12-inch)"],["Original gear","Oberheim DMX, Moog Source, a home-built sequencer, Emulator 1"]],
+s:["Run a 3.5 mm stereo cable from the FM-1’s audio output to two inputs on your audio interface (a 3.5 mm to dual jack cable for inputs 1 and 2), set to line level","Connect the interface to your iPhone or iPad, using a powered hub if the interface needs more power than the device gives","MENU › NEW, SAVE AS “Blue Monday”, set 130 BPM and 4 beats per bar","On a computer, open Shrub’s browser editor and import the Serum 1 presets you want (bass, choir, poly, pluck); check each one, because Shrub translates them to its smaller engine","Save four patches you can recall quickly: Sequenced bass, Background bass, Choir and Picked lead","Set Koala’s input source to the interface, put headphones on the interface and turn on Monitor in Koala","Play the FM-1 and set the interface gain so the loudest notes stay clear of clipping; keep the FM-1’s MASTER knob fairly high and fixed","Loop-record 2 bars of the FM-1 onto an empty pad and check the level and that it starts on the beat; if it lands late, nudge the start point in the editor","For MIDI from Koala: connect the FM-1’s USB-C to the same hub as the interface (or use Bluetooth MIDI if Koala lists it), set Shrub’s MIDI IN channel, then drag MIDI-OUT from SAMPLES › MORE onto pad D16 with the FM-1 as DEVICE and the same channel","Open KEYBOARD on D16 and play a few notes; you should hear Shrub through the interface"],
+x:"You can record the FM-1 onto a pad in time through the interface, and pad D16 plays it from Koala."},
+{t:"The DMX drums and the kick-roll intro",m:10,dl:["dmx"],src:[0,2],i:"The song opens on a kick drum playing straight sixteenth notes, recorded through a studio monitor to pick up the room. The rest is a dry, punchy early-80s drum machine pattern with fast fills.",
+s:["Download the free Oberheim DMX hits from SampleFocus (link under Free downloads) and load kick, snare, closed hat, open hat, two toms, clap and crash onto A1–A8","Set QUALITY to CLASSIC and lower the sample rate a little for early-80s grit","Route the kick to BUS A and add PLATE REVERB with a short, roomy setting to stand in for the speaker-in-a-room recording","Slot 1, the intro: hold the kick in NOTE REPEAT at 1/16 for 4 bars","Edit the intro in the grid: shape the 16ths with VEL so some hits push and others sit back","Slot 2, the groove: kick on every beat, snare on 2 and 4, 16th closed hats with accents","Add 16th-note tom and snare fills at the ends of 4- and 8-bar phrases, using NOTE REPEAT","Add the open hat sparingly on off-beats","Put snare and hats on BUS C with COMPRESSOR for that tight machine feel","Play slots 1 and 2 back to back and listen to the switch from roll to groove"],
+x:"An intro of 16th-note kicks that drops into an 8-bar groove with a fill at the end."},
+{t:"The sequenced bass: a Moog Source patch in Shrub",m:10,src:[1,0,3],i:"The famous bassline was a Moog Source driven by a sequencer, so every note is the same length and velocity. You rebuild the patch in Shrub and drive it from Koala’s piano roll.",
+patch:[["Oscillators","Both saw; a touch of detune on the second"],["Filter","24 dB low-pass, cutoff about a third open, resonance about a quarter"],["Filter env","Attack 0, short decay, sustain about a third, short release; high amount"],["Amp env","Full sustain, short release"],["Voices","Mono, no glide, effects off"]],
+s:["In Shrub, start from an init patch or a Serum 1 mono-bass preset","Set both oscillators to saw and detune the second slightly, like the Source’s two oscillators","Choose a 24 dB low-pass and set the cutoff low, about a third open","Route an envelope to the cutoff with a high amount: attack 0, short decay, sustain about a third, short release","Add resonance to about a quarter so the filter snaps","Amp envelope: full sustain, short release; set the patch to mono and turn the effects off","Save it as “Sequenced bass”","In Koala, open the piano roll on pad D16 and write a 2-bar pattern of steady 16ths in D minor, jumping between octaves; work out the original’s notes by ear","Keep every note the same length and velocity, like a hardware sequencer","Loop-record 4 bars of the FM-1 onto pad B2 while the sequence plays"],
+x:"A 2-bar 16th-note bass pattern that pulses in time and sits under the drums."},
+{t:"The out-of-sync sequencer line",m:7,src:[0],i:"Gillian Gilbert entered the sequence by hand, an extra rest slipped in, and the line drifted against the beat. The band liked it and kept it. In Koala you rebuild that drift with a loop that is one sixteenth longer than 2 bars.",
+s:["Write a melodic sequencer phrase for pad D16 in the piano roll: 2 bars of 16ths, higher than the bass","Loop-record 3 bars of it onto an empty pad, stopping the MIDI after 2 bars so the third bar is silent","In the editor, set LOOP on and set the selection to start on the first note and end exactly 2 bars plus one 16th later (pinch to zoom, use the grid)","With LOOP on, ONE SHOT becomes HOLD: tap the pad once to start it and once to stop it","In a 16-bar slot, start the pad on bar 1 and listen to it slip a 16th later on every pass","Keep an in-time copy of the same phrase on the next pad, so you can choose drift or lock per section","Route both to BUS B with the sequenced bass, and add a little TAPE DELAY"],
+x:"A phrase that starts on the beat and audibly drifts against the drums over 16 bars."},
+{t:"The choir and Emulator grit",m:8,src:[0,2],i:"The voices were sampled on an Emulator 1, an 8-bit, 27 kHz sampler with no envelope to shape sounds. Rough, abrupt choir stabs are part of the sound, so you record a clean choir and then dirty it up in Koala.",
+s:["In Shrub, load a choir, “aah” or vox-pad preset from your Serum 1 presets or Serum’s factory set","Play long chords on the FM-1 keys and loop-record 4 bars per chord onto B5–B7","Or record your own voices: sing “aah” on each note into the mic and layer two or three takes","Set QUALITY to RETRO and drop the sample rate for 8-bit grit","Set ATTACK and RELEASE to 0 so notes start and stop abruptly, like the Emulator","Copy one choir pad to B8 and trim it into a short stab","Play the stabs in KEYBOARD mode and record a rhythmic part on the off-beats","Route the choir to BUS D with PLATE REVERB and a little LO-CUT"],
+x:"Choir chords that sound gritty and cut off abruptly, and a stab part that answers the drums."},
+{t:"The high bass melody, background bass and stabs",m:8,src:[0,3,5],i:"Peter Hook played a melodic line high up on a six-string bass, and a second, quieter bass line ran on a Sequential synth in the background. Shrub covers both, plus poly stabs now that it plays more voices.",
+s:["In Shrub, load a plucked or picked bass preset and save it as “Picked lead”","Learn the high bass melody by ear from your own copy and play it on the FM-1 keys an octave above the sequenced bass","Loop-record several takes onto C1–C4","Comp the best phrases: AUTO-CHOP › LAZY on the takes, then re-sequence the keepers","Load the “Background bass” patch and record a simple, quieter root-note part onto B4","Load a Serum 1 poly synth preset and record short chord stabs onto C5 (Shrub 1.49 plays up to 16 voices)","Route the melody to its own bus with a little TAPE DELAY and COMPRESSOR so it cuts through","Balance the layers: drums, sequenced bass, background bass, choir and melody"],
+x:"The melody sits on top of the bass without clashing, and the background bass is felt more than heard."},
+{t:"Sound effects, vocals and the breakdown",m:7,src:[0],i:"The original has no standard verse-chorus form: sound effects separate the third verse, then a short breakdown leads to a long outro. Bernard Sumner also used a vocoder.",
+s:["Make a sweep: Shrub’s noise oscillator through a slow filter sweep, recorded onto C6","Make a second effect by resampling the drums through STUTTER and REVERSE onto C7","Record your own vocal lines, or keep the track instrumental","Give the vocal a robotic edge with the Robot input effect or TALKBOX on PERFORM, standing in for a vocoder","Build an 8-bar effects slot: sweeps and the drifting line, no drums","Build an 8-bar breakdown slot: kick, choir and the sequencer line only","Ride FILTER into the breakdown and open it back up on the next verse"],
+x:"An 8-bar effects passage and an 8-bar breakdown that lead naturally back into the groove."},
+{t:"Arrange and record the track",m:10,dl:["dmx"],src:[0],i:"Put it together as a long, building 12-inch-style track: a drum intro, the sequencer drifting in, verses that run together, the effects passage, a breakdown and an extended outro.",
+pads:["A1 Kick (BUS A with PLATE REVERB), A2 Snare, A3 Closed hat, A4 Open hat","A5–A6 Toms, A7 Clap, A8 Crash","B2 Sequenced bass in time, B3 Drifting sequencer loop","B4 Background bass","B5–B7 Choir chords, B8 Choir stab","C1–C4 High bass melody phrases","C5 Poly stabs, C6 Noise sweep, C7 Drum FX","D16 MIDI-OUT to the FM-1"],
+secs:[["Intro",16,"16th kicks, then the drum groove"],["Sequencer",16,"Bass and drifting line enter"],["Choir",8,"Choir chords and stabs join"],["Verse 1",16,"Melody and vocals"],["Verse 2",16,"Runs straight on from verse 1"],["Effects",8,"Sweeps and the drifting line"],["Breakdown",8,"Kick, choir and sequencer"],["Verse 3",16,"Everything back in"],["Outro",32,"Layers drop out one by one"]],
+s:["Slot 1: the 16th-note kick intro, then the groove","Slot 2: add the sequenced bass and start the drifting loop","Slot 3: add the choir chords and stabs","Slots 4–5: verses with the melody and vocals, running into each other","Slot 6: the effects passage; slot 7: the breakdown","Slot 8: verse 3 with everything","Slot 9: a long outro where layers drop out one at a time","Rehearse the switches, then MENU › RECORD SONG and perform the whole track","Export a 24-bit WAV mix and STEMS"],
+x:"A four-minute track performed in one take, with the sequencer drifting where you want it."}
+];
+const SW=[
+{t:"The synthwave recipe and your sounds",m:8,dl:["linn","swserum","orbiter"],srcs:[0,1],i:"Most synthwave rests on four parts: a chorused polysynth pad, an arpeggio, gated drums and a steady bass. Everything else is decoration. You write four minor-key chords, then build every part over them with free presets in Shrub and a free LinnDrum kit in Koala.",
+patch:[["Tempo","About 100–110 BPM for a driving track; around 85 for a slower, dreamier one"],["Key","A minor, or any minor key"],["Chords","Am – F – C – G, one bar each"],["Parts","Pad, arpeggio, bass, gated drums, then a lead on top"]],
+s:["Download the free LinnDrum kit and the free synthwave Serum presets (links under Free downloads)","On a computer, import the presets into Shrub through its browser editor and audition each one, since Shrub adapts Serum 1 presets to its smaller engine","Pick and save five patches: Pad, Arp, Bass, Lead and Stab","MENU › NEW, SAVE AS “Synthwave”, set 105 BPM","Load the Linn kick, snare, clap, closed hat, open hat and three toms onto A1–A8","Set Koala’s input to your audio interface and check the FM-1 level, as in Blue Monday part 1","If the FM-1’s MIDI goes through a hub, load MIDI-OUT onto D16 so Koala can play Shrub","Play Am, F, C and G on the FM-1 with the Pad patch, one bar each, and get a feel for the mood"],
+x:"Five Shrub patches saved, a Linn kit on bank A, and the four chords sounding right."},
+{t:"Gated drums",m:10,dl:["linn"],srcs:[1,4,5],i:"The beat is dead straight: kick on every beat, snare on 2 and 4. The 80s character comes from gated reverb, a big reverb whose tail is cut off suddenly. Koala’s mixer has no gate after its reverb, so you print the reverb onto a pad and cut the tail by hand.",
+s:["Slot 1, 2 bars: kick on every beat, snare and clap on 2 and 4, closed hats on 8ths","Keep it machine-straight, or add a touch of SWING if it feels stiff","Route the snare to BUS C and add PLATE REVERB with a big, bright setting","RESAMPLE : BUS C and record one snare hit with its full reverb onto B1","In the editor, trim the end so the tail stops dead about a quarter note after the hit, and set RELEASE to 0","Swap the dry snare for B1 in the sequence; repeat the trick for the toms if you like","Tom fill at the end of each 4 bars: PAN the high tom hard left, the mid tom hard right and the low tom slightly less","Route the drums to BUS A with COMPRESSOR for punch"],
+x:"A 2-bar straight beat where the snare booms and then stops dead, plus a panned tom fill."},
+{t:"Pads and chords",m:8,dl:["swserum","orbiter"],srcs:[0,2],i:"The pad carries the mood. A slow attack and a long release make the chords swell in and hang in the air, and chorus or unison gives them width.",
+s:["Load the Pad patch in Shrub; lengthen the amp attack and release, and keep any chorus or unison width from the preset","Play Am – F – C – G, one bar each, and loop-record all 4 bars onto B2 through the interface (or sequence the chords from D16)","Shrub 1.49 plays up to 16 voices, so full chords hold without notes cutting off","Record a brighter pass an octave higher onto B3 for the choruses","Make a stab part: with the Stab patch, play one long and three short chord hits per bar, and record it onto B4","Route the pads to BUS B with PLATE REVERB and a LO-CUT so they stay clear of the bass","Trigger B2 on bar 1 of a 4-bar sequence and check that it loops cleanly"],
+x:"Four bars of pad chords that swell and hang, plus a stab version for the big sections."},
+{t:"The driving bass",m:8,dl:["swserum"],srcs:[3,2],i:"Synthwave bass usually pulses in straight 16th notes on the root of each chord, often jumping octaves, and never takes a break.",
+s:["Load the Bass patch: saw or square, low-pass filter with a short filter envelope, mono","Play or sequence straight 16ths on the roots A, F, C and G, one bar each","Add octave jumps, with every other 16th an octave up, for the galloping bass","Loop-record 4 bars onto B5 and nudge the start if it lands late","Route the bass to BUS D and add SIDECHAIN so it ducks under the kick, then COMPRESSOR","Balance against the kick: the kick punches through, the bass fills between the hits"],
+x:"A bass that drives under the drums and ducks out of the kick’s way on every beat."},
+{t:"The arpeggio",m:8,dl:["swserum","orbiter"],srcs:[0,2,6],i:"The arpeggio does the driving. A four-note pattern climbs through each chord in 16ths, usually with delay, and pumps against the kick like the bass.",
+s:["Write four-note versions of each chord: A–C–E–A for Am, F–A–C–F for F, C–E–G–C for C, G–B–D–G for G","Load the Arp patch, a plucky saw or square with a short decay","In the piano roll on D16, write ascending 16ths through each chord, one bar each, or play it by hand on the FM-1","Loop-record 4 bars onto B6","Route the arp to BUS D with the bass so the same SIDECHAIN pumps both against the kick","Add TAPE DELAY on the bus for shimmer between the notes","Try a variation on B7: an up-down pattern, or skip the top note every other bar"],
+x:"An arpeggio that ties the chords together and pumps with the kick."},
+{t:"Lead and ear candy",m:8,srcs:[0,2],i:"Leads are usually mono melodies that sit far above the drums and bass. Then come the decorations: tape hiss, risers, delay throws and a vocoder-style voice if you want one.",
+s:["Load the Lead patch; set it to mono with a touch of glide","Write a simple 4-bar melody from notes in the chords, starting with long notes","Record two takes onto C1 and C2 and keep the best","Print the delay: RESAMPLE FROM APP while holding TEMPO DELAY on PERFORM, onto C3","Make tape hiss: record a fan or Shrub’s noise oscillator, loop it with CROSSFADE on C4 and keep it very quiet","Make a riser: Shrub noise with a rising filter sweep, recorded onto C5","Optional: hold TALKBOX over the chords for a vocoder-style colour"],
+x:"A lead melody that sits above everything, plus hiss and a riser ready for the arrangement."},
+{t:"Mix the track",m:8,srcs:[1,5],i:"Keep the four pillars clear: kick and snare on top, bass underneath, pad wide behind, arp and lead in between.",
+s:["Set levels in order: drums, then bass, pad, arp, lead","Use LO-CUT on pads, arp and lead so only kick and bass own the low end","Check the SIDECHAIN depth on the bass and arp bus: obvious pumping, but no gaps","On MAIN, add EQ then a gentle LIMITER","For VHS character, try QUALITY CLASSIC on the pads or a light VIBROFLANGE while you play","Listen on headphones and on the phone speaker, then fix anything that disappears"],
+x:"Every part is audible on the phone speaker, and nothing fights the kick."},
+{t:"Arrange and record",m:10,dl:["linn","swserum"],srcs:[0],i:"Build it like a drive at night: a filtered intro, the arp and kick arriving, verse and chorus blocks, a drumless break, a final chorus and a fade.",
+pads:["A1 Kick, A2 Snare (dry), A3 Clap, A4 Closed hat, A5 Open hat","A6–A8 Toms, panned left, right and centre","B1 Gated snare","B2 Pad chords, B3 High pad, B4 Chord stabs","B5 Bass, B6–B7 Arpeggios","C1–C2 Lead takes, C3 Lead with delay","C4 Tape hiss, C5 Riser","D16 MIDI-OUT to the FM-1"],
+secs:[["Intro",8,"Pad and hiss, filtered"],["Build",8,"Arp and kick join"],["Verse",16,"Drums, bass, pad, arp"],["Chorus",16,"Lead and stabs on top"],["Break",8,"Pad and arp, no drums"],["Chorus",16,"Everything"],["Outro",8,"Pad and arp fade"]],
+s:["Slot 1: intro with pad and hiss, low-passed with FILTER","Slot 2: add the arp and a four-on-the-floor kick","Slot 3: the verse with the full beat, bass, pad and arp","Slot 4: the chorus with the high pad, stabs and lead","Slot 5: a drumless break with pad and arp, riser on its last bar","Slot 6: the final chorus with everything; slot 7: the outro","Rehearse the switches, then MENU › RECORD SONG and perform it","Export a 24-bit WAV mix and STEMS"],
+x:"A three-minute synthwave track performed in one take."}
+];
+const QS=[
+{t:"Kitchen Table Boom Bap",g:"Boom bap hip-hop",bpm:90,m:40,c:"var(--m1)",i:"Every sound comes from your kitchen through the phone mic. Heavy swing, a layered snare and a dusty filter make it sound like an old record.",
+pads:["A1 Kick: knuckle knock on a wooden table; PITCH down, TONE left, ONE SHOT on","A2–A3 Snare layers: a flat-hand slap on the counter and a clap","A4 Closed hat: shaken keys, trimmed short, CHOKE 1","A5 Open hat: the same keys, longer, CHOKE 1","A6 Bass: one low hummed note through the Bass Synth input effect","A7 Snare: A2 and A3 resampled together into one pad","A8 Texture: a running tap or boiling kettle, LOOP with CROSSFADE, low volume"],
+secs:[["Intro",4,"Texture and hats"],["Verse",8,"Full beat and bassline"],["Break",4,"Kick and texture, filtered"],["Verse",8,"Full beat and bassline"],["Outro",4,"Texture fades out"]],
+s:["MENU › NEW, SAVE AS “Kitchen Boom Bap”, set 90 BPM with QUANTIZE on","Record A1–A6 following the pad plan","RESAMPLE FROM APP: play A2 and A3 together onto A7 to make one fat snare","Put both hats in CHOKE group 1 and check the closed hat cuts the open one","Slot 1 (2 bars): kick on beat 1 and the “and” of 2, snare on 2 and 4, hats on every 8th","Open the grid, lower the velocity of every second hat, then add swing in the TEMPO MENU","Slot 2: record a bassline on A6 in KEYBOARD mode that follows the kick","Drag slot 2 onto slot 1 and choose MIX to make the verse","Copy slots for the intro (hats and A8 only) and the break (kick and A8 only)","RECORD SONG: hold FILTER low-pass through the break and add DUB on the last bar of each verse","Export a 24-bit WAV mix"],
+x:"Swap one sound for something only your home has, such as a door, a pet bowl or a squeaky chair.",uses:[2,3,5,6,10,11,12,14,17]},
+{t:"Dusty Loop Flip",g:"Lo-fi hip-hop",bpm:82,m:45,c:"var(--m2)",tag:"SAMURAI recommended",i:"Record a short chord loop yourself, slice it into eight pieces and replay the slices in a new order. Retro quality and a loose groove give it the lo-fi sound.",
+pads:["A1–A8 Chord slices: a 2-bar loop you played (piano app, guitar or humming), chopped EQUAL into 8, ONESHOT on","B1 Kick: a soft thump on a cushion or closed book","B2 Snare: a pencil tap on a mug, with a little Reverb input effect","B3 Hat: a short “ts” from your mouth, TONE right","B4 Hiss: a fan or an untuned radio, looped, TONE left","B5 Bass: a hummed root note, played in KEYBOARD mode","C1–C8 Reversed slices: copies of A1–A8 with REVERSE on"],
+secs:[["Intro",4,"Slices and hiss, filtered"],["Main A",8,"Slices in new order, drums, bass"],["Main B",8,"A second slice order"],["Outro",4,"Reversed slices and hiss"]],
+s:["MENU › NEW, SAVE AS “Dusty Loop Flip”, set 82 BPM","Record or import a 2-bar chord loop that you made","STRETCH it to exactly 2 bars in RETRO mode (free: set the tempo to match the loop instead)","TOOLS › AUTO-CHOP › EQUAL with 8 slices onto A1–A8, ONESHOT on (free: copy the pad 8 times and set start and end by hand)","Hold EDIT, select A1–A8, set QUALITY to RETRO and lower the sample rate on all of them","Copy A1–A8 to bank C and turn on REVERSE for the copies","Slot 1: play the slices in a new order over 2 bars; slot 2: a different order","Add drums with heavy swing; leave QUANTIZE off on the hats for a loose feel","Loop the hiss on B4 under everything at low volume","Build the intro and outro slots, using bank C for the outro","RECORD SONG with a touch of CRUSH and TEMPO DELAY tails, then export"],
+x:"Resample the finished beat through CRUSH onto one pad, chop that and build a second version from it.",uses:[3,4,6,7,8,10,11,13,14]},
+{t:"Voice Memo House",g:"House",bpm:124,m:45,c:"var(--m3)",i:"A sung or spoken phrase pulled from one of your own videos becomes the hook. Four-on-the-floor drums, an off-beat bass and filter sweeps do the rest.",
+pads:["A1 Kick: a deep tap on a cardboard box or your chest; PITCH down, ATTACK at zero","A2 Clap: real claps recorded with the Reverb input effect","A3 Hat: a short “ts”, TONE right for a high-pass","A4 Vocal hook: 1–2 seconds cut from your own video","A5 Vocal stab: a copy of A4 with PITCH up 5 or 7 semitones","A6 Bass: a hum through 8ve Down or Bass Synth, played in KEYBOARD mode","A7 Riser: a long “shhh” resampled while sweeping FILTER"],
+secs:[["Intro",8,"Kick and hats"],["Build",8,"Clap, vocal hook, riser"],["Drop",16,"Everything"],["Break",8,"Vocal with reverb"],["Drop",16,"Everything, vocal stabs"]],
+s:["MENU › NEW, SAVE AS “Voice Memo House”, set 124 BPM","MENU › IMPORT VIDEO, choose a clip you filmed and tap USE","In the editor, trim the best 1–2 second phrase onto A4","Drag A4 to A5 to copy it, then raise PITCH on A5","Record A1–A3 and A6 following the pad plan","Slot 1: kick on every beat, hats on the off-beats, clap on 2 and 4","Slot 2: an off-beat bassline in KEYBOARD mode; MIX it into slot 1","Add vocal stabs from A4 and A5, then DOUBLE UP to make 16 bars","Make the riser: RESAMPLE FROM APP while holding a “shhh” pad and sweeping FILTER","Build intro, build, drop and break slots","RECORD SONG: hold COMPRESSOR for pumping in the drops and a high-pass FILTER in the build, then export"],
+x:"Make every sound from videos filmed on the same day.",uses:[2,3,4,5,6,10,12,13,14,16,17]},
+{t:"Field Recording Ambient",g:"Ambient",bpm:70,m:40,c:"var(--m4)",i:"Slow, spacious music built from sounds caught on a walk. Long loops, soft fades, reversed bells and plenty of reverb.",
+pads:["A1 Drone: wind, traffic or a fridge hum; LOOP with CROSSFADE, long ATTACK and RELEASE","A2 Pad: one long hummed note, PING PONG loop, played as chords in KEYBOARD mode","A3 Bell: a tapped glass, recorded with the Reverb input effect","A4 Reversed bell: a copy of A3 with REVERSE on","A5 Pulse: a footstep trimmed short as a soft kick","A6 Air: birds or distant voices, TONE right"],
+secs:[["Open",8,"Drone alone"],["Rise",8,"Pad chords join"],["Middle",16,"Bells, pulse, air"],["Fade",8,"Drone and reversed bells"]],
+s:["Take a 10-minute walk and record 4–6 sounds into a new song, using HOLD for longer takes","SAVE AS “Field Ambient” and set 70 BPM","Shape A1 and A2 with long loops, CROSSFADE or PING PONG, and slow ATTACK and RELEASE","Copy A3 to A4 and reverse it","Slot 1: 8 bars of drone only","Slot 2: play a slow 4-chord progression on A2 in KEYBOARD mode, one chord per 2 bars","Slot 3: sparse bells at low velocity, a footstep on beat 1, air in the background","Slot 4: drone with reversed bells leading into each bar","Use the grid to lengthen notes so sounds overlap","RECORD SONG for at least 2 minutes with REVERB and DUB on HOLD and gentle VIBROFLANGE","Switch to an empty slot and let the tails ring before stopping, then export a 24-bit WAV"],
+x:"Make each section sound like a different place on your walk.",uses:[2,6,10,11,12,13,14,17,18]},
+{t:"Resampled Jungle",g:"Jungle / drum and bass",bpm:170,m:60,c:"var(--m5)",tag:"SAMURAI",i:"Turn one of your own slow beats into a fast break, chop it, rearrange it and push it through resampling. A Quokka sub bass holds it down.",
+pads:["A1–A8 Break slices: your own beat, resampled, stretched with CYCLIC and chopped by TRANSIENTS","B1 Sub: QUOKKA with MONO and GLIDE, smooth SHAPE, low OCTAVE","B2 Growl: QUOKKA saw with FILTER DRIVE and an LFO on cutoff","B3 Stab: a hummed chord with long RELEASE","B4 Fill: the break resampled through STUTTER","B5 Rewind: a fill resampled through REVERSE and PITCH"],
+secs:[["Intro",8,"Stab and filtered break"],["Drop",16,"Break edits and sub"],["Switch",8,"New chop order, fills"],["Drop",16,"Growl joins"],["Outro",8,"Stab and rewind"]],
+s:["Open your Kitchen Boom Bap song (or any beat of yours) and use MENU › Resample Loop on a 2-bar drum slot","Load that pad into a new song, SAVE AS “Resampled Jungle”, set 170 BPM","STRETCH the loop with CYCLIC mode to fit 2 bars","TOOLS › AUTO-CHOP › TRANSIENTS into 8 slices with CHOKE GROUP on","Slot 1: rearrange the slices; use NOTE REPEAT on the snare for rolls","Load QUOKKA onto B1, design a sub and record a bassline in KEYBOARD mode","Record a cutoff movement on B2 into the sequence as automation","Resample the break through STUTTER onto B4 and through REVERSE and PITCH onto B5","Build intro, drop, switch and outro slots","RECORD SONG, then export it as STEMS and as a mix"],
+x:"Resample the first drop, chop it again and use the result as the second drop.",uses:[3,7,8,10,12,13,14,16,19]}
+];
+const GROUPS=[
+{id:"fh",p:"F",t:"French house",sub:"9 parts",c:"var(--m7)",L:FH},
+{id:"bm",p:"B",t:"Blue Monday",sub:"8 parts",c:"var(--bm)",L:BM},
+{id:"sw",p:"W",t:"Synthwave",sub:"8 parts",c:"var(--sw)",L:SW},
+{id:"qs",p:"S",t:"Quick songs",sub:"5 songs",c:"var(--m3)",L:QS}
+];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const fmt=s=>esc(s).replace(/\b[A-Z][A-Z0-9-]+(?: [A-Z][A-Z0-9-]+)*\b/g,w=>w.length<2?w:`<span class="k">${w}</span>`);
+const all=[];
+GROUPS.forEach(G=>G.L.forEach((L,k)=>all.push({...L,G,k:k+1,n:G.p+(k+1),id:G.id+"-"+(k+1),c:L.c||G.c})));
+const lab=L=>(L.G.id==="qs"?"Song ":"Part ")+L.k;
+const key=(L,i)=>L.id+"-"+i;
+let done={};
+try{done=JSON.parse(localStorage.getItem("koala-songs-v1")||"{}")||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem("koala-songs-v1",JSON.stringify(done))}catch(e){}};
+const cnt=L=>L.s.filter((_,i)=>done[key(L,i)]).length;
+
+document.getElementById("navlist").innerHTML=GROUPS.map(G=>`<div class="mh"><b style="background:${G.c}"></b>${esc(G.t)} · ${G.sub}</div>`+all.filter(L=>L.G===G).map(L=>`<a class="l" href="#${L.id}" data-id="${L.id}" style="--c:${L.c}"><span class="n">${L.n}</span><span class="t">${esc(L.t)}</span><span class="f"></span></a>`).join("")).join("");
+document.getElementById("pads").innerHTML=all.map(L=>`<a class="pad" href="#${L.id}" data-id="${L.id}" style="--c:${L.c}"><b>${L.n}</b><span>${esc(L.t)}</span><i></i></a>`).join("");
+document.getElementById("legend").innerHTML=GROUPS.map(G=>`<span><b style="background:${G.c}"></b>${esc(G.t)}</span>`).join("");
+
+const srcBox=L=>{
+ const parts=[];
+ if(L.v)parts.push(`Based on Super Disco Club’s “How to make French disco house” videos (Ableton): ${L.v.map(i=>`<a href="https://www.youtube.com/watch?v=${VIDS[i][1]}">${VIDS[i][0]}</a>`).join(", ")}.`);
+ if(L.srcs)parts.push(`Sources: ${L.srcs.map(i=>`<a href="${SWSRC[i][1]}">${esc(SWSRC[i][0])}</a>`).join(", ")}.`);
+ if(L.src)parts.push(`Sources: ${L.src.map(i=>`<a href="${BMSRC[i][1]}">${esc(BMSRC[i][0])}</a>`).join(", ")}.`);
+ parts.push(`Manual: <a href="${MAN[0][1]}">${MAN[0][0]}</a>.`);
+ return `<div class="box src">${parts.join(" ")}</div>`;
+};
+document.getElementById("lessons").innerHTML=all.map((L,ix)=>{
+ const p=all[ix-1],x=all[ix+1],G=L.G;
+ return `<section class="view lesson" id="v-${L.id}" style="--c:${L.c}">
+ <div class="lhead"><span class="chip"><b style="background:${G.c}"></b>${esc(G.t)} · ${lab(L)}</span>${L.g?`<span class="chip">${esc(L.g)}</span>`:""}${L.bpm?`<span class="chip">${L.bpm} BPM</span>`:""}<span class="chip">${G.id==="qs"?"About ":""}${L.m} min</span></div>
+ <h1>${esc(L.t)}</h1>
+ <p class="intro">${fmt(L.i)}</p>
+ <div class="lgrid"><div>
+  <div class="lprog"><div class="bar"><i></i></div><span class="pc"></span><button type="button" class="clr">Clear</button></div>
+  <ul class="steps">${L.s.map((s,i)=>`<li><label><input type="checkbox" id="${key(L,i)}" data-k="${key(L,i)}"><span>${fmt(s)}</span></label></li>`).join("")}</ul>
+ </div><aside class="side">
+  ${L.patch?`<div class="box"><h3>${L.k===1?"At a glance":"Patch sheet"}</h3><dl class="patch">${L.patch.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>`:""}
+  ${L.pads?`<div class="box"><h3>Pad plan</h3><ul class="pp">${L.pads.map(q=>`<li>${fmt(q)}</li>`).join("")}</ul></div>
+  <div class="box"><h3>Arrangement · ${L.secs.reduce((a,b)=>a+b[1],0)} bars</h3><div class="arr">${(mx=>L.secs.map(([nm,b,w])=>`<div><div class="bh">${esc(nm)}<span>${b} bars</span></div><i style="width:${b/mx*100}%"></i><small>${esc(w)}</small></div>`).join(""))(Math.max(...L.secs.map(s=>s[1])))}</div></div>`:""}
+  ${L.dl?`<div class="box"><h3>Free downloads</h3><ul class="pp">${L.dl.map(d=>`<li><a href="${DL[d][1]}">${esc(DL[d][0])}</a></li>`).join("")}</ul></div>`:""}
+  <div class="box test"><h3>${G.id==="qs"?"Make it yours":"Test it"}</h3><p>${fmt(L.x)}</p></div>
+  ${L.uses?`<div class="box"><h3>Course lessons it uses</h3><div class="uses">${L.uses.map(u=>`<a href="${COURSE}#lesson-${u}" aria-label="Course lesson ${u}">${u}</a>`).join("")}</div></div>`:""}
+  ${srcBox(L)}
+ </aside></div>
+ <div class="pn">${p?`<a href="#${p.id}"><small>Previous</small>${esc(p.t)}</a>`:`<a href="#home"><small>Back</small>Home</a>`}${x?`<a class="next" href="#${x.id}"><small>Next</small>${esc(x.t)}</a>`:`<a class="next" href="#home"><small>Back to</small>Home</a>`}</div>
+</section>`}).join("");
+
+const paint=()=>{
+ let tot=0,dn=0,first=null;
+ all.forEach(L=>{
+  const c=cnt(L),t=L.s.length,pct=Math.round(c/t*100);tot+=t;dn+=c;
+  if(!first&&c<t)first=L;
+  const v=document.getElementById("v-"+L.id);
+  v.querySelector(".lprog i").style.width=pct+"%";
+  v.querySelector(".pc").textContent=c+" of "+t;
+  L.s.forEach((_,i)=>{document.getElementById(key(L,i)).checked=!!done[key(L,i)]});
+  document.querySelectorAll(`[data-id="${L.id}"]`).forEach(a=>{
+   a.classList.toggle("done",c===t);
+   const f=a.querySelector(".f");if(f)f.textContent=c===t?"Done":c?c+"/"+t:"";
+   const bar=a.querySelector("i");if(bar)bar.style.width=pct+"%";
+  });
+ });
+ const p=Math.round(dn/tot*100);
+ document.getElementById("totbar").style.width=p+"%";
+ document.getElementById("tottxt").textContent=dn+" of "+tot+" steps done";
+ document.getElementById("boardpct").textContent=p+"%";
+ const r=document.getElementById("resume");
+ if(!first){r.href="#home";r.textContent="All songs done"}
+ else{r.href="#"+first.id;r.textContent=dn?"Continue: "+first.G.t+", "+lab(first).toLowerCase():"Start French house"}
+};
+const route=()=>{
+ const h=location.hash.slice(1)||"home";
+ const id=document.getElementById("v-"+h)?h:"home";
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));
+ document.querySelectorAll("nav a.l").forEach(a=>a.toggleAttribute("aria-current",a.dataset.id===id));
+ document.getElementById("main").scrollTop=0;try{window.scrollTo(0,0)}catch(e){}
+ const cur=document.querySelector(`nav a.l[data-id="${id}"]`);if(cur&&innerWidth<=820)cur.scrollIntoView({inline:"center",block:"nearest"});
+};
+document.getElementById("lessons").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=true;else delete done[k];save();paint()});
+document.getElementById("lessons").addEventListener("click",e=>{if(!e.target.classList.contains("clr"))return;const v=e.target.closest(".lesson");v.querySelectorAll("input[data-k]").forEach(c=>delete done[c.dataset.k]);save();paint()});
+const rsq=document.getElementById("rsq");
+document.getElementById("rs1").onclick=()=>{rsq.hidden=false};
+document.getElementById("rsn").onclick=()=>{rsq.hidden=true};
+document.getElementById("rsy").onclick=()=>{done={};save();paint();rsq.hidden=true};
+addEventListener("hashchange",route);
+addEventListener("keydown",e=>{if(e.target.closest("input,button"))return;const cur=location.hash.slice(1);const ix=all.findIndex(L=>L.id===cur);if(ix<0)return;if(e.key==="ArrowRight"&&all[ix+1])location.hash=all[ix+1].id;if(e.key==="ArrowLeft")location.hash=ix?all[ix-1].id:"home"});
+addEventListener("claude:export",e=>e.detail.setRows("#lessons",all.flatMap(L=>L.s.map((s,i)=>({Project:L.G.t,Part:lab(L)+": "+L.t,Minutes:String(L.m),Step:s,Done:done[key(L,i)]?"Yes":"No",Test:L.x})))));
+const start=d=>{if(d&&d.done&&!Object.keys(done).length)done=d.done;paint();route()};
+window.claude?.hot?.snapshot?.(()=>({done}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
