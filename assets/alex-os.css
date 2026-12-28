@@ -244,6 +244,8 @@ h1 {
 .item-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .items-large .item-link { min-height: 52px; }
 .items-large .item-link > span:first-child { font-weight: 600; }
+.item-with-icon { display: flex; align-items: center; gap: 10px; }
+.item-with-icon img { flex: none; border-radius: 8px; }
 .item-detail { display: block; color: var(--muted); font-size: .9rem; font-weight: 400; }
 .route-panel { max-width: 760px; margin-top: 25px; }
 .empty { padding: 20px; color: var(--muted); }

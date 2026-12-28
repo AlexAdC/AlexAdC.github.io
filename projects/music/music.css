@@ -10,16 +10,11 @@
 
 .music-heading h1 { font-size: clamp(2.6rem, 7vw, 4.65rem); }
 
-.music-heading-art {
-  display: grid;
-  flex: 0 0 98px;
-  place-items: center;
-  height: 98px;
-  border: 1px solid #d9deef;
-  border-radius: 22px;
-  background: var(--wash);
-  color: var(--accent);
-  transform: rotate(7deg);
+.music-app-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(58px, 11vw, 98px);
+  height: auto;
 }
 
 .record-icon {
@@ -30,8 +25,6 @@
   border-radius: 50%;
   background: radial-gradient(circle, currentColor 0 6%, transparent 7% 22%, currentColor 23% 26%, transparent 27% 43%, currentColor 44% 47%, transparent 48%);
 }
-
-.music-heading-art .record-icon { width: 62px; }
 
 .album-form { padding: 18px 20px 15px; }
 
@@ -246,8 +239,7 @@
 .music-footer { flex-wrap: wrap; gap: 4px 16px; padding-top: 12px; }
 
 @media (max-width: 560px) {
-  .music-heading { margin-block: 19px 22px; }
-  .music-heading-art { display: none; }
+  .music-heading { gap: 12px; margin-block: 19px 22px; }
   .album-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .album-fields button { justify-self: start; }
   .album-form, .album-import, .list-heading, .album-filters, .album-undo { padding-inline: 14px; }
