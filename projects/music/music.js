@@ -2,6 +2,9 @@
 
 const storageKey = "alex-os.listening-list";
 const musicBrainzOrigin = "https://musicbrainz.org";
+const entry = document.querySelector("#album-entry");
+const addToggle = document.querySelector("#open-add-album");
+const filters = document.querySelector("#album-filters");
 const form = document.querySelector("#album-form");
 const titleField = document.querySelector("#album-title");
 const artistField = document.querySelector("#album-artist");
@@ -12,6 +15,7 @@ const importStatus = document.querySelector("#import-status");
 const list = document.querySelector("#album-list");
 const rowTemplate = document.querySelector("#album-row");
 const empty = document.querySelector("#album-empty");
+const emptyMessage = document.querySelector("#album-empty-message");
 const count = document.querySelector("#list-count");
 const status = document.querySelector("#album-status");
 const storageNotice = document.querySelector("#storage-notice");
@@ -19,6 +23,13 @@ const undoBox = document.querySelector("#album-undo");
 const undoButton = document.querySelector("#undo-remove");
 const removedAlbum = document.querySelector("#removed-album");
 const coverIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+const filterModes = {
+  all: { matches: () => true, empty: "Your listening list is empty." },
+  pending: { matches: album => !album.listened, empty: "No albums left to listen to." },
+  listened: { matches: album => album.listened, empty: "No albums marked as listened to yet." },
+  liked: { matches: album => album.liked, empty: "No liked albums yet." },
+};
 
 let albums = [];
 let lastRemoval = null;
@@ -40,9 +51,34 @@ function saveAlbums() {
   }
 }
 
-function updateListSummary() {
-  empty.hidden = albums.length > 0;
-  count.textContent = `${albums.filter(album => album.listened).length} of ${albums.length} listened`;
+function selectedFilter() {
+  return filters.querySelector("input:checked");
+}
+
+function updateAlbumList() {
+  const mode = filterModes[selectedFilter().value];
+  let shown = 0;
+  let listened = 0;
+
+  albums.forEach((album, index) => {
+    const visible = Boolean(mode.matches(album));
+    list.children[index].hidden = !visible;
+    if (visible) shown += 1;
+    if (album.listened) listened += 1;
+  });
+
+  empty.hidden = shown > 0;
+  emptyMessage.textContent = albums.length ? mode.empty : filterModes.all.empty;
+  const summary = listened + " of " + albums.length + " listened";
+  if (count.textContent !== summary) count.textContent = summary;
+  return shown;
+}
+
+function revealAlbum(album) {
+  if (!filterModes[selectedFilter().value].matches(album)) {
+    filters.querySelector('[value="all"]').checked = true;
+  }
+  updateAlbumList();
 }
 
 function showCover(row, album) {
@@ -63,7 +99,9 @@ function showCover(row, album) {
 function removeAlbum(album, row) {
   const index = albums.indexOf(album);
   const followingRow = row.nextElementSibling;
-  const nextRow = followingRow ?? row.previousElementSibling;
+  const visibleRows = Array.from(list.children).filter(item => !item.hidden);
+  const visibleIndex = visibleRows.indexOf(row);
+  const nextRow = visibleRows[visibleIndex + 1] ?? visibleRows[visibleIndex - 1];
   albums.splice(index, 1);
   row.remove();
   lastRemoval = { album, row, followingRow };
@@ -72,7 +110,7 @@ function removeAlbum(album, row) {
   status.textContent = removedAlbum.textContent;
   (nextRow?.querySelector(".album-remove") ?? undoButton).focus();
   saveAlbums();
-  updateListSummary();
+  updateAlbumList();
 }
 
 function createAlbumRow(album) {
@@ -80,6 +118,7 @@ function createAlbumRow(album) {
   const checkbox = row.querySelector(".album-check");
   const label = row.querySelector(".album-label");
   const artistText = row.querySelector(".album-artist");
+  const like = row.querySelector(".album-like");
   const remove = row.querySelector(".album-remove");
   const name = album.artist ? `${album.title} by ${album.artist}` : album.title;
 
@@ -89,12 +128,23 @@ function createAlbumRow(album) {
   row.querySelector(".album-title").textContent = album.title;
   artistText.textContent = album.artist;
   artistText.hidden = !album.artist;
+  like.setAttribute("aria-label", "Like " + name);
+  like.setAttribute("aria-pressed", String(Boolean(album.liked)));
   remove.setAttribute("aria-label", `Remove ${name}`);
 
+  const saveRow = () => {
+    saveAlbums();
+    updateAlbumList();
+    if (row.hidden) selectedFilter().focus();
+  };
   checkbox.addEventListener("change", () => {
     album.listened = checkbox.checked;
-    saveAlbums();
-    updateListSummary();
+    saveRow();
+  });
+  like.addEventListener("click", () => {
+    album.liked = !album.liked;
+    like.setAttribute("aria-pressed", String(album.liked));
+    saveRow();
   });
   remove.addEventListener("click", () => removeAlbum(album, row));
   showCover(row, album);
@@ -153,12 +203,13 @@ function addAlbum(details) {
     ...details,
     id: crypto.getRandomValues(new Uint32Array(2)).join("-"),
     listened: false,
+    liked: false,
   };
   albums.unshift(album);
   const row = createAlbumRow(album);
   list.prepend(row);
   saveAlbums();
-  updateListSummary();
+  revealAlbum(album);
   return { album, row };
 }
 
@@ -179,7 +230,26 @@ function parseMusicBrainzLink(value) {
 }
 
 for (const album of albums) list.append(createAlbumRow(album));
-updateListSummary();
+updateAlbumList();
+
+function setAlbumEntryOpen(open) {
+  entry.hidden = !open;
+  addToggle.setAttribute("aria-expanded", String(open));
+  if (open) titleField.focus();
+}
+
+addToggle.addEventListener("click", () => setAlbumEntryOpen(entry.hidden));
+entry.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  event.preventDefault();
+  setAlbumEntryOpen(false);
+  addToggle.focus();
+});
+
+filters.addEventListener("change", () => {
+  const shown = updateAlbumList();
+  status.textContent = shown + (shown === 1 ? " album shown." : " albums shown.");
+});
 
 titleField.addEventListener("input", () => titleField.setCustomValidity(""));
 
@@ -263,7 +333,7 @@ undoButton.addEventListener("click", () => {
   undoBox.hidden = true;
   lastRemoval = null;
   saveAlbums();
-  updateListSummary();
+  revealAlbum(album);
   row.querySelector(".album-check").focus();
   status.textContent = `Restored “${album.title}”.`;
 });

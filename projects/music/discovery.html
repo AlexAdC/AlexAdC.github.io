@@ -7,8 +7,8 @@
   <meta name="description" content="Keep a list of albums you want to hear and check them off as you listen.">
   <title>Music Discovery · Alex OS</title>
   <link rel="stylesheet" href="../../assets/alex-os.css">
-  <link rel="stylesheet" href="./music.css">
-  <script src="./music.js" defer></script>
+  <link rel="stylesheet" href="./music.css?v=2">
+  <script src="./music.js?v=2" defer></script>
 </head>
 <body data-section="projects">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -29,46 +29,57 @@
       <div class="music-heading-art" aria-hidden="true"><span class="record-icon"></span></div>
     </header>
 
-    <div class="panel">
-      <form class="album-form" id="album-form">
-        <div class="album-fields">
-          <label for="album-title">Album title
-            <input id="album-title" name="title" placeholder="e.g. Blue" maxlength="160" required>
-          </label>
-          <label for="album-artist">Artist <span class="field-note">(optional)</span>
-            <input id="album-artist" name="artist" placeholder="e.g. Joni Mitchell" maxlength="160" aria-describedby="cover-hint">
-          </label>
-          <button class="button primary" type="submit"><span aria-hidden="true">+</span> Add album</button>
-        </div>
-        <p class="field-note" id="cover-hint">Add the artist to look up the cover automatically.</p>
-      </form>
-
-      <details class="album-import">
-        <summary>Add from a MusicBrainz link</summary>
-        <form id="album-import-form">
-          <div class="album-fields import-fields">
-            <label for="album-url">Album link
-              <input id="album-url" type="url" name="url" placeholder="https://musicbrainz.org/release-group/…" required aria-describedby="import-hint">
-            </label>
-            <button class="button primary" type="submit">Import album</button>
-          </div>
-          <p class="field-note" id="import-hint">Open an album on <a href="https://musicbrainz.org/" target="_blank" rel="noopener">MusicBrainz</a> and paste its page URL here.</p>
-          <p class="field-note" id="import-status" role="status"></p>
-        </form>
-      </details>
-    </div>
-
     <p class="storage-notice" id="storage-notice" role="status" hidden>Browser storage is unavailable. Changes may be lost when you leave this page.</p>
 
     <section class="panel listening-list" aria-labelledby="list-heading">
       <div class="list-heading">
-        <h2 class="panel-title" id="list-heading">Listening list</h2>
-        <p id="list-count" aria-live="polite">0 of 0 listened</p>
+        <div class="list-heading-info">
+          <h2 class="panel-title" id="list-heading">Listening list</h2>
+          <p id="list-count" aria-live="polite">0 of 0 listened</p>
+        </div>
+        <button class="button primary album-add-toggle" id="open-add-album" type="button" aria-expanded="false" aria-controls="album-entry">
+          <span aria-hidden="true">+</span> Add album
+        </button>
       </div>
+      <div class="album-entry" id="album-entry" hidden>
+        <form class="album-form" id="album-form">
+          <div class="album-fields">
+            <label for="album-title">Album title
+              <input id="album-title" name="title" placeholder="e.g. Blue" maxlength="160" required>
+            </label>
+            <label for="album-artist">Artist <span class="field-note">(optional)</span>
+              <input id="album-artist" name="artist" placeholder="e.g. Joni Mitchell" maxlength="160" aria-describedby="cover-hint">
+            </label>
+            <button class="button primary" type="submit">Save album</button>
+          </div>
+          <p class="field-note" id="cover-hint">Add the artist to look up the cover automatically.</p>
+        </form>
+
+        <details class="album-import">
+          <summary>Add from a MusicBrainz link</summary>
+          <form id="album-import-form">
+            <div class="album-fields import-fields">
+              <label for="album-url">Album link
+                <input id="album-url" type="url" name="url" placeholder="https://musicbrainz.org/release-group/…" required aria-describedby="import-hint">
+              </label>
+              <button class="button primary" type="submit">Import album</button>
+            </div>
+            <p class="field-note" id="import-hint">Open an album on <a href="https://musicbrainz.org/" target="_blank" rel="noopener">MusicBrainz</a> and paste its page URL here.</p>
+            <p class="field-note" id="import-status" role="status"></p>
+          </form>
+        </details>
+      </div>
+      <fieldset class="album-filters" id="album-filters">
+        <legend class="sr-only">Filter albums</legend>
+        <label><input class="sr-only" type="radio" name="album-filter" value="all" checked><span>All</span></label>
+        <label><input class="sr-only" type="radio" name="album-filter" value="pending"><span>To listen</span></label>
+        <label><input class="sr-only" type="radio" name="album-filter" value="listened"><span>Listened to</span></label>
+        <label><input class="sr-only" type="radio" name="album-filter" value="liked"><span>Liked</span></label>
+      </fieldset>
       <ul class="album-list" id="album-list"></ul>
       <div class="album-empty" id="album-empty">
         <span class="record-icon" aria-hidden="true"></span>
-        <p>Your listening list is empty.</p>
+        <p id="album-empty-message">Your listening list is empty.</p>
       </div>
       <div class="album-undo" id="album-undo" hidden>
         <span id="removed-album"></span>
@@ -94,7 +105,13 @@
           <span class="album-listened-tag" aria-hidden="true">Listened to</span>
         </span>
       </label>
-      <button class="album-remove" type="button"><span aria-hidden="true">×</span></button>
+      <div class="album-actions">
+        <button class="album-like" type="button" aria-pressed="false">
+          <span class="heart-outline" aria-hidden="true">♡</span>
+          <span class="heart-filled" aria-hidden="true">♥</span>
+        </button>
+        <button class="album-remove" type="button"><span aria-hidden="true">×</span></button>
+      </div>
     </li>
   </template>
 </body>

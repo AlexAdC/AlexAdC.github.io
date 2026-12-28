@@ -60,7 +60,6 @@
 
 .album-fields input::placeholder { color: #656a60; }
 .album-fields button { min-height: 44px; }
-.album-fields button span { font-size: 1.2em; }
 .field-note { color: var(--muted); font-size: .84rem; font-weight: 400; }
 .album-form > .field-note { margin-top: 9px; }
 
@@ -87,14 +86,44 @@
 .listening-list { margin-top: 18px; }
 
 .list-heading {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 12px;
+  gap: 10px 12px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--line);
 }
+
+.list-heading-info { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; }
+.album-add-toggle { min-height: 44px; }
+.album-add-toggle span { display: inline-block; font-size: 1.3em; line-height: 1; }
+.album-add-toggle[aria-expanded="true"] span { transform: rotate(45deg); }
+.album-entry { border-bottom: 1px solid var(--line); }
+
+.album-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.album-filters span {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.album-filters label:hover span { background: var(--paper); }
+.album-filters input:checked + span { background: var(--wash); color: var(--accent); }
+.album-filters input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 #list-count {
   padding: 3px 9px;
@@ -109,13 +138,13 @@
 
 .album-row {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 44px;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding-block: 10px;
 }
 
-.album-row + .album-row { border-top: 1px solid var(--line); }
+.album-row:not([hidden]) ~ .album-row:not([hidden]) { border-top: 1px solid var(--line); }
 
 .album-check {
   justify-self: center;
@@ -172,7 +201,9 @@
 
 .album-check:checked + .album-label .album-listened-tag { display: inline-block; }
 
-.album-remove {
+.album-actions { display: flex; }
+
+.album-like, .album-remove {
   width: 44px;
   height: 44px;
   padding: 0;
@@ -183,7 +214,11 @@
   font-size: 1.35rem;
 }
 
-.album-remove:hover { background: var(--paper); color: var(--ink); }
+.album-like:hover, .album-remove:hover { background: var(--paper); color: var(--ink); }
+.album-like { font: 1.4rem/1 "Segoe UI Symbol", Arial, sans-serif; }
+.album-like[aria-pressed="true"] { color: #a1314c; }
+.album-like[aria-pressed="false"] .heart-filled,
+.album-like[aria-pressed="true"] .heart-outline { display: none; }
 
 .album-empty {
   display: grid;
@@ -215,7 +250,10 @@
   .music-heading-art { display: none; }
   .album-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .album-fields button { justify-self: start; }
-  .album-form, .album-import, .list-heading, .album-undo { padding-inline: 14px; }
+  .album-form, .album-import, .list-heading, .album-filters, .album-undo { padding-inline: 14px; }
   .album-list { padding-inline: 12px; }
-  .album-row, .album-label { gap: 9px; }
+  .album-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .album-row, .album-label { gap: 8px; }
+  .album-label { min-height: 44px; }
+  .album-cover { flex-basis: 44px; height: 44px; }
 }
