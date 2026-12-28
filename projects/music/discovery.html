@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f1">
+  <meta name="description" content="Keep a list of albums you want to hear and check them off as you listen.">
+  <title>Music Discovery · Alex OS</title>
+  <link rel="stylesheet" href="../../assets/alex-os.css">
+  <link rel="stylesheet" href="./music.css">
+  <script src="./music.js" defer></script>
+</head>
+<body data-section="projects">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">A</span>Alex OS</a>
+      <a class="button" href="../../quick-notes/index.html">Quick Notes</a>
+    </div>
+  </header>
+  <main class="wrap page music-page" id="main">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../index.html">Home</a><span aria-hidden="true">/</span><a href="../index.html">Projects</a><span aria-hidden="true">/</span><a href="./index.html">Music</a><span aria-hidden="true">/</span><span aria-current="page">Music Discovery</span></nav>
+
+    <header class="music-heading">
+      <div>
+        <h1>Music Discovery</h1>
+        <p class="subheading">Save albums to hear and check them off as you listen.</p>
+      </div>
+      <div class="music-heading-art" aria-hidden="true"><span class="record-icon"></span></div>
+    </header>
+
+    <div class="panel">
+      <form class="album-form" id="album-form">
+        <div class="album-fields">
+          <label for="album-title">Album title
+            <input id="album-title" name="title" placeholder="e.g. Blue" maxlength="160" required>
+          </label>
+          <label for="album-artist">Artist <span class="field-note">(optional)</span>
+            <input id="album-artist" name="artist" placeholder="e.g. Joni Mitchell" maxlength="160" aria-describedby="cover-hint">
+          </label>
+          <button class="button primary" type="submit"><span aria-hidden="true">+</span> Add album</button>
+        </div>
+        <p class="field-note" id="cover-hint">Add the artist to look up the cover automatically.</p>
+      </form>
+
+      <details class="album-import">
+        <summary>Add from a MusicBrainz link</summary>
+        <form id="album-import-form">
+          <div class="album-fields import-fields">
+            <label for="album-url">Album link
+              <input id="album-url" type="url" name="url" placeholder="https://musicbrainz.org/release-group/…" required aria-describedby="import-hint">
+            </label>
+            <button class="button primary" type="submit">Import album</button>
+          </div>
+          <p class="field-note" id="import-hint">Open an album on <a href="https://musicbrainz.org/" target="_blank" rel="noopener">MusicBrainz</a> and paste its page URL here.</p>
+          <p class="field-note" id="import-status" role="status"></p>
+        </form>
+      </details>
+    </div>
+
+    <p class="storage-notice" id="storage-notice" role="status" hidden>Browser storage is unavailable. Changes may be lost when you leave this page.</p>
+
+    <section class="panel listening-list" aria-labelledby="list-heading">
+      <div class="list-heading">
+        <h2 class="panel-title" id="list-heading">Listening list</h2>
+        <p id="list-count" aria-live="polite">0 of 0 listened</p>
+      </div>
+      <ul class="album-list" id="album-list"></ul>
+      <div class="album-empty" id="album-empty">
+        <span class="record-icon" aria-hidden="true"></span>
+        <p>Your listening list is empty.</p>
+      </div>
+      <div class="album-undo" id="album-undo" hidden>
+        <span id="removed-album"></span>
+        <button class="button" type="button" id="undo-remove">Undo</button>
+      </div>
+    </section>
+    <p class="sr-only" id="album-status" role="status"></p>
+
+    <footer class="footbar music-footer">
+      <p>Saved in this browser.</p>
+      <p>Covers from <a href="https://coverartarchive.org/">Cover Art Archive</a>.</p>
+    </footer>
+  </main>
+
+  <template id="album-row">
+    <li class="album-row">
+      <input class="album-check" type="checkbox">
+      <label class="album-label">
+        <span class="album-cover" aria-hidden="true"><span class="record-icon"></span><img alt="" width="56" height="56" hidden></span>
+        <span class="album-details">
+          <span class="album-title"></span>
+          <span class="album-artist"></span>
+        </span>
+      </label>
+      <button class="album-remove" type="button"><span aria-hidden="true">×</span></button>
+    </li>
+  </template>
+</body>
+</html>

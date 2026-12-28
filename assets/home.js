@@ -10,7 +10,7 @@ search.addEventListener("input", () => {
   for (const panel of panels) {
     let panelMatches = 0;
     for (const item of panel.querySelectorAll("li")) {
-      const haystack = normalize(item.dataset.search ?? item.textContent);
+      const haystack = normalize(item.textContent + " " + (item.dataset.search ?? ""));
       item.hidden = !words.every(word => haystack.includes(word));
       if (!item.hidden) panelMatches += 1;
     }
