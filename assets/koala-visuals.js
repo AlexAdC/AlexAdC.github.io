@@ -247,12 +247,17 @@ const lessonGuides = {
 };
 
 const base = new URL("./koala-visuals/", document.currentScript.src);
+const tallGuides = new Set([
+  "overview", "banks", "record", "input", "pads", "padmove", "resample",
+  "sequence", "bars", "sections", "edit", "envelope", "tools",
+  "grid", "velocity", "perform", "hold"
+]);
 
-function graphic(id) {
+function graphic(id, extraClass = "") {
   const { title, caption, manual } = guides[id];
-  const url = new URL(id + ".webp?v=2", base);
-  return `<figure class="koala-guide">
-    <img src="${url}" width="720" height="515" loading="lazy" decoding="async" alt="Annotated Koala mobile layout: ${title}">
+  const url = new URL(id + ".webp?v=3", base);
+  return `<figure class="koala-guide${extraClass ? " " + extraClass : ""}">
+    <img src="${url}" width="720" height="${tallGuides.has(id) ? 600 : 515}" loading="lazy" decoding="async" alt="Annotated Koala mobile layout: ${title}">
     <figcaption>${caption}
       <a href="${url}" target="_blank" rel="noopener">Open full size</a>
       <a href="https://manual.koalasampler.com/mobile/${manual}/">Koala manual</a>
@@ -265,10 +270,7 @@ window.koalaVisuals = {
   step(lesson, index) {
     const id = lessonGuides[lesson]?.[index];
     if (!guides[id]) return "";
-    return `<details class="koala-step-guide">
-      <summary>Show visual: ${guides[id].title}</summary>
-      ${graphic(id)}
-    </details>`;
+    return graphic(id, "koala-step-guide");
   },
   overview() {
     return `<div class="koala-home-guide">${graphic("overview")}</div>`;
