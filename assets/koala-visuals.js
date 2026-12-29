@@ -250,12 +250,13 @@ const base = new URL("./koala-visuals/", document.currentScript.src);
 
 function graphic(id) {
   const { title, caption, manual } = guides[id];
-  const url = new URL(id + ".webp", base);
+  const url = new URL(id + ".webp?v=2", base);
   return `<figure class="koala-guide">
     <img src="${url}" width="720" height="515" loading="lazy" decoding="async" alt="Annotated Koala mobile layout: ${title}">
     <figcaption>${caption}
       <a href="${url}" target="_blank" rel="noopener">Open full size</a>
       <a href="https://manual.koalasampler.com/mobile/${manual}/">Koala manual</a>
+      ${id === "overview" ? '<a href="https://koalasampler.com/">Official screenshots</a>' : ""}
     </figcaption>
   </figure>`;
 }
