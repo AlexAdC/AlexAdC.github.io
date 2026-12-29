@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Piano Tutor · Alex OS</title>
+<meta name="description" content="Practice piano and guitar with MIDI, tabs and chord sheets.">
+<link rel="icon" href="../../../assets/app-icons/piano-tab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/app-icons.css">
+<link rel="stylesheet" href="app/style.css">
+<script defer src="app/lib/vexflow-4.2.5-bravura.js"></script>
+<script type="module" src="app/app.js"></script>
+</head>
+<body>
+<div id="app"><main class="load"><p>Opening your songs…</p></main></div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<audio id="audio" preload="auto"></audio>
+<span id="live" aria-live="polite" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span>
+<noscript>This app needs JavaScript.</noscript>
+</body>
+</html>
