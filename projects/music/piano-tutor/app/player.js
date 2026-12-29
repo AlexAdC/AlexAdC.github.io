@@ -11,8 +11,36 @@ export const click = (t, one) => tone(t, one ? 1760 : 1175, .05, .32, "square");
 export const note = (t, m, d, v = .2) => { d = Math.min(4, Math.max(.12, d)); tone(t, hz(m), d + .2, v); tone(t, hz(m) * 2, d * .6 + .1, v * .22, "sine"); };
 /* Recorded acoustic drums. Each has soft, medium and hard hits, with two takes of the common ones so repeats do not sound the same */
 const KIT = { kick: [[1], [2, 3], [4, 5]], snare: [[1], [2, 3], [4, 5]], stick: [[1], [1, 2], [2]], hat: [[1], [2, 3], [4, 5]], pedal: [[1]], open: [[1], [1], [2]], hightom: [[1], [1], [2]], lowtom: [[1], [1], [2]], crash: [[1], [1], [2]], ride: [[1], [1, 2], [3]], bell: [[1]], tambourine: [[""]], cowbell: [[""]], shaker: [[""]] };
-const kit = new Map(); let ready, ringing = [];
-export const kitLoaded = () => kit.size;
+export const DRUM_SOUNDS = [
+  { voice: "kick", pitch: 36, label: "Kick", sounds: [
+    { label: "Natural" }, { label: "Deep", take: 1, rate: 0.86 }, { label: "Punchy", take: 5, rate: 1.04 }
+  ] },
+  { voice: "snare", pitch: 38, label: "Snare", sounds: [
+    { label: "Natural" }, { label: "Soft", take: 1, rate: 0.94 }, { label: "Crack", take: 5, rate: 1.04 }
+  ] },
+  { voice: "hat", pitch: 42, label: "Closed hi-hat", sounds: [
+    { label: "Natural" }, { label: "Soft", take: 1, rate: 0.94 }, { label: "Bright", take: 5, rate: 1.12 }
+  ] },
+  { voice: "open", pitch: 46, label: "Open hi-hat", sounds: [
+    { label: "Natural" }, { label: "Short", take: 1, rate: 1.26 }, { label: "Sustained", take: 2, rate: 0.93 }
+  ] },
+  { voice: "hightom", pitch: 48, label: "High tom", sounds: [
+    { label: "Natural" }, { label: "Low", take: 1, rate: 0.85 }, { label: "High", take: 2, rate: 1.16 }
+  ] },
+  { voice: "lowtom", pitch: 43, label: "Low tom", sounds: [
+    { label: "Natural" }, { label: "Deep", take: 1, rate: 0.82 }, { label: "Tight", take: 2, rate: 1.14 }
+  ] },
+  { voice: "ride", pitch: 51, label: "Ride", sounds: [
+    { label: "Natural" }, { label: "Soft", take: 1, rate: 0.96 }, { label: "Bright", take: 3, rate: 1.12 }
+  ] },
+  { voice: "crash", pitch: 49, label: "Crash", sounds: [
+    { label: "Natural" }, { label: "Dark", take: 1, rate: 0.84 }, { label: "Bright", take: 2, rate: 1.16 }
+  ] },
+];
+const drumSounds = new Map(DRUM_SOUNDS.map(hit => [hit.voice, hit]));
+
+const kit = new Map();
+let ready, ringing = [];
 export function loadKit() {
   return ready ||= (async () => {
     const box = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100), names = [...new Set(Object.entries(KIT).flatMap(([n, l]) => l.flat().map(i => n + i)))];
@@ -25,12 +53,39 @@ export function loadKit() {
 }
 /* General MIDI drum numbers: sound, loudness, pitch */
 const DRUM = { 35: ["kick", 1, .94], 36: ["kick", 1], 37: ["stick", .55], 38: ["snare", .85], 39: ["snare", .6, 1.15], 40: ["snare", .85, 1.05], 41: ["lowtom", .75, .84], 42: ["hat", .5], 43: ["lowtom", .75], 44: ["pedal", .3], 45: ["lowtom", .75, 1.15], 46: ["open", .55], 47: ["hightom", .75, .86], 48: ["hightom", .75], 49: ["crash", .6], 50: ["hightom", .75, 1.14], 51: ["ride", .6], 52: ["crash", .55, .85], 53: ["bell", .55], 54: ["tambourine", .35], 55: ["crash", .5, 1.4], 56: ["cowbell", .35], 57: ["crash", .6, 1.1], 59: ["ride", .6, 1.06], 69: ["shaker", .3], 70: ["shaker", .3, 1.2], 82: ["shaker", .3] };
-export function drum(t, p, vel) {
-  const d = DRUM[p], layers = d && KIT[d[0]]; if (!d) return plain(t, p, vel);
-  const takes = layers[Math.min(layers.length - 1, vel < 55 ? 0 : vel < 100 ? 1 : 2)], hit = kit.get(d[0] + takes[Math.floor(Math.random() * takes.length)]); if (!hit) return plain(t, p, vel);
-  const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = hit.buf; src.playbackRate.value = (d[2] || 1) * (1 + (Math.random() - .5) * .012); g.gain.setValueAtTime(d[1] * (.12 + .88 * (vel / 127) ** 1.5), t); src.connect(g).connect(out); src.start(t, hit.from);
-  if (p === 42 || p === 44) { for (const o of ringing) if (o.t <= t) { o.g.gain.setTargetAtTime(0, t, .018); } ringing = ringing.filter(o => o.t > t); } // closing the hi-hat stops the open one
-  if (p === 46) ringing.push({ t, g });
+export function drum(t, pitch, velocity, choices) {
+  const voice = DRUM[pitch];
+  if (!voice) return plain(t, pitch, velocity);
+  const [name, volume, pitchRate = 1] = voice;
+  const sound = drumSounds.get(name)?.sounds[choices?.[name]];
+  const layers = KIT[name];
+  const takes = layers[Math.min(layers.length - 1, velocity < 55 ? 0 : velocity < 100 ? 1 : 2)];
+  const take = sound?.take ?? takes[Math.floor(Math.random() * takes.length)];
+  const hit = kit.get(name + take);
+  if (!hit) return plain(t, pitch, velocity);
+  const source = ac.createBufferSource(), gain = ac.createGain();
+  source.buffer = hit.buf;
+  source.playbackRate.value = pitchRate * (sound?.rate ?? 1) * (1 + (Math.random() - .5) * .012);
+  gain.gain.setValueAtTime(volume * (.12 + .88 * (velocity / 127) ** 1.5), t);
+  source.connect(gain).connect(out);
+  source.start(t, hit.from);
+  if (pitch === 42 || pitch === 44) {
+    for (const open of ringing) if (open.t <= t) open.g.gain.setTargetAtTime(0, t, .018);
+    ringing = ringing.filter(open => open.t > t);
+  }
+  if (pitch === 46) {
+    const open = { t, g: gain };
+    ringing.push(open);
+    source.onended = () => { ringing = ringing.filter(hit => hit !== open); };
+  }
+}
+
+export async function previewDrum(voice, choice) {
+  const instrument = drumSounds.get(voice);
+  if (!instrument) return;
+  wake();
+  await loadKit();
+  drum(ac.currentTime + .02, instrument.pitch, 95, { [voice]: choice });
 }
 /* simple stand-ins, used for rarer percussion and until the kit has loaded */
 function plain(t, p, vel) {

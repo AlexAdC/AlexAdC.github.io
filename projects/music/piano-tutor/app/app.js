@@ -1,8 +1,8 @@
-// Piano Tutor. Learn: one section at a time. Practice: the whole song over a backing track.
+// Piano and Guitar Tutor. Learn: one section at a time. Practice: the whole song over a backing track.
 import * as M from "./music.js";
-import * as store from "./store.js";
+import * as store from "./store.js?v=2";
 import { layout, draw } from "./draw.js";
-import { Player, click, note, drum, loadKit, kitLoaded } from "./player.js";
+import { Player, click, note, drum, loadKit, DRUM_SOUNDS, previewDrum } from "./player.js?v=2";
 
 const $ = q => document.querySelector(q), app = $("#app"), dlg = $("#dlg"), audioEl = $("#audio");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -10,7 +10,7 @@ const HOME = "../../../index.html", MUSIC = "../index.html";
 const titleIcon = '<img class="app-icon app-title-icon" src="../../../assets/app-icons/piano-tab.svg" width="36" height="36" alt="">';
 
 /* ---------- settings kept on this device ---------- */
-const KEY = "piano-tab-reader.settings", P = { inst: "piano", view: "tab", metro: true, hear: true, loop: true, count: 1, lpct: 100, ppct: 100, src: "drums", auto: true, early: 1, size: 1 };
+const KEY = "piano-tab-reader.settings", P = { inst: "piano", view: "tab", metro: true, hear: true, loop: true, count: 1, lpct: 100, ppct: 100, src: "drums", auto: true, early: 1, size: 1, drumSounds: {} };
 try { Object.assign(P, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { /* defaults */ }
 const keepSettings = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { /* not saved */ } };
 
@@ -26,19 +26,33 @@ const LIMIT = { learn: [40, 150], practice: [50, 200] };
 const tempoBox = () => `<div class="tempo">${btn("slow", "−", { c: "sq", l: "Slower by 5%" })}<output id="tempo"></output>${btn("fast", "+", { c: "sq", l: "Faster by 5%" })}<input id="speed" type="range" min="${LIMIT[scr][0]}" max="${LIMIT[scr][1]}" step="5" value="${pct()}" aria-label="Speed">${btn("reset", "100%", { l: "Reset speed to 100%", c: "hide-s" })}</div>`;
 const restart = () => btn("restart", ICON.start, { c: "sq again", l: "Back to the beginning" });
 const countBox = () => `<div class="lab">Count-in ${seg("count", [[0, "Off"], [1, "1 bar"], [2, "2"]], P.count, "Bars counted before the music starts")}</div>`;
-const ICON = { start: '<svg width="20" height="20" aria-hidden="true"><path d="M2 1h4v18H2zM19 1v18L7 10z" fill="currentColor"/></svg>', play: '<svg width="18" height="20" aria-hidden="true"><path d="M2 1l15 9-15 9z" fill="currentColor"/></svg>', pause: '<svg width="16" height="20" aria-hidden="true"><path d="M1 1h5v18H1zM10 1h5v18h-5z" fill="currentColor"/></svg>', full: '<svg width="20" height="20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>' };
+const ICON = { start: '<svg width="20" height="20" aria-hidden="true"><path d="M2 1h4v18H2zM19 1v18L7 10z" fill="currentColor"/></svg>', play: '<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 1l15 9-15 9z" fill="currentColor"/></svg>', pause: '<svg width="16" height="20" aria-hidden="true"><path d="M1 1h5v18H1zM10 1h5v18h-5z" fill="currentColor"/></svg>', full: '<svg width="20" height="20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>' };
+const CONTROL_GLYPHS = {
+  learn: '<path d="M12 6v14m0-14c-2.5-2-5.5-2.5-9-1v13c3.5-1.5 6.5-1 9 2 2.5-3 5.5-3.5 9-2V5c-3.5-1.5-6.5-1-9 1Z"/>',
+  piano: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v8m6-8v8M9 16v3m6-3v3"/><path d="M9 8v3m6-3v3" stroke-width="3"/>',
+  guitar: '<path d="m14 11 5.5-5.5 2-1 .5 2-1 2-5.5 5.5a3 3 0 0 1-.7 3.9l-2.6 2.6a5.6 5.6 0 0 1-7.9-7.9L7 9.9a3 3 0 0 1 4.3 0Z"/><circle cx="10" cy="15" r="1.5"/><path d="m14 11-2.9 2.9"/>',
+  tab: '<path d="M4 5h16M4 10h16M4 15h16M4 20h16"/><rect x="8" y="7" width="4" height="6" rx=".8" fill="currentColor"/><rect x="14" y="12" width="4" height="6" rx=".8" fill="currentColor"/>',
+  sheet: '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/><path d="M10 15V5l6-1v9"/><ellipse cx="8.5" cy="15" rx="1.6" ry="1.15" fill="currentColor"/><ellipse cx="14.5" cy="13" rx="1.6" ry="1.15" fill="currentColor"/>',
+};
+const control = (name, label) => {
+  const icon = CONTROL_GLYPHS[name]
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CONTROL_GLYPHS[name]}</svg>`
+    : ICON[name];
+  return `<span class="icon-label">${icon}<span>${label}</span></span>`;
+};
 const say = text => { message = text; const m = $(".msg"); if (m) m.remove(); if (text) { const e = document.createElement("p"); e.className = "msg"; e.setAttribute("role", "alert"); e.innerHTML = `<span>${esc(text)}</span>${btn("hush", "Close")}`; ($(".top") || app.firstElementChild)?.after(e); relayout(); } };
 function top() {
   const p = scr === "practice" && doc.sheet;
   return `<header class="top"><div>${btn("lib", "‹ Songs")}<h1>${esc(doc.title)}</h1></div>
- <div class="seg mode" role="group" aria-label="Learn or practice">${btn("scr", "Learn", { v: "learn", p: scr === "learn" })}${btn("scr", "Practice", { v: "practice", p: scr === "practice" })}</div>
+ <div class="seg mode" role="group" aria-label="Song mode">${btn("scr", control("learn", "Learn"), { v: "learn", p: scr === "learn" })}${btn("scr", control("play", "Play"), { v: "practice", p: scr === "practice", l: "Play mode" })}</div>
  <div>${p ? btn("size", "A−", { v: -1, l: "Smaller lyrics" }) + btn("size", "Fit", { v: 0, p: P.size === 1, c: "tog", l: "Standard size" }) + btn("size", "A+", { v: 1, l: "Larger lyrics" }) + btn("full", ICON.full, { c: "sq", l: "Full screen on or off" }) + btn("timing", "Timing", { l: "Page timing" }) : ""}${btn("scr", "Files", { v: "files", p: scr === "files", c: "tog" })}</div></header>`;
 }
 function render() {
   if (player.on) player.pause(); player.pos = 0; app.className = ""; if (scr !== "learn") editing = false;
-  document.title = (scr === "library" ? "" : doc.title + " · ") + "Piano Tutor · Alex OS";
+  document.title = (scr === "library" ? "" : doc.title + " · ") + "Piano and Guitar Tutor · Alex OS";
   ({ library: rLibrary, learn: rLearn, practice: rPractice, files: rFiles })[scr](); paintPlay(); paintTempo(); if (message) say(message);
 }
+const revealSection = () => $(".sections [data-a=sec][aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 const relayout = () => { if (scr === "learn") layoutLearn(); else if (scr === "practice") layoutSheet(); };
 function paintPlay() { document.querySelectorAll("[data-a=play]").forEach(b => { const sq = b.classList.contains("sq"); b.innerHTML = (player.on ? ICON.pause : ICON.play) + (sq ? "" : player.on ? "Pause" : "Play"); b.setAttribute("aria-label", player.on ? "Pause" : "Play"); }); if (!player.on) lamps(-1); }
 const lamps = b => document.querySelectorAll(".beats i").forEach((e, i) => e.classList.toggle("on", i === b));
@@ -48,9 +62,9 @@ function paintTempo() { const o = $("#tempo"); if (!o || !doc) return; const t =
 /* ---------- songs ---------- */
 function rLibrary() {
   const s = store.state();
-  app.innerHTML = `<main class="page"><div class="hd"><h1>${titleIcon}Piano Tutor</h1><nav class="library-actions" aria-label="Piano Tutor actions"><a class="btn" href="${HOME}">Alex OS</a><a class="btn" href="${MUSIC}">Music</a>${btn("newsong", "Add song", { c: "go" })}</nav></div>
+  app.innerHTML = `<main class="page"><div class="hd"><h1>${titleIcon}Piano and Guitar Tutor</h1><nav class="library-actions" aria-label="Piano and Guitar Tutor actions"><a class="btn" href="${HOME}">Alex OS</a><a class="btn" href="${MUSIC}">Music</a>${btn("drumsetup", "Drum sounds")}${btn("newsong", "Add song", { c: "go" })}</nav></div>
  <div class="sync"><span id="sync" role="status">${esc(s.status)}</span><a id="sync-sign-in" href="${HOME}#workspace-account"${s.canSignIn ? "" : " hidden"}>Sign in on Alex OS</a><span id="moves"></span></div>
- ${list.map(d => { const n = d.sections.length, has = [n ? n + (n === 1 ? " section" : " sections") + " to learn" : "", d.sheet && "chord sheet", Object.keys(tidy(d).recs).length && "recording", d.drums && "drums"].filter(Boolean).join(", "); return `<section class="song"><div><h2>${esc(d.title)}</h2><p>${has ? has[0].toUpperCase() + has.slice(1) + "." : "No files yet."}</p></div><div class="acts">${btn("open", "Learn", { v: d.id + "|learn" })}${btn("open", "Practice", { v: d.id + "|practice" })}</div></section>`; }).join("")
+ ${list.map(d => { const n = d.sections.length, has = [n ? n + (n === 1 ? " section" : " sections") + " to learn" : "", d.sheet && "chord sheet", Object.keys(tidy(d).recs).length && "recording", d.drums && "drums"].filter(Boolean).join(", "); return `<section class="song"><div><h2>${esc(d.title)}</h2><p>${has ? has[0].toUpperCase() + has.slice(1) + "." : "No files yet."}</p></div><div class="acts">${btn("open", control("learn", "Learn"), { v: d.id + "|learn" })}${btn("open", control("play", "Play"), { v: d.id + "|practice" })}${btn("delsong", "Delete", { v: d.id, c: "delete-song", l: "Delete " + d.title })}</div></section>`; }).join("")
  || `<section class="empty" style="height:auto;padding:70px 20px"><h2>Add your first song</h2><p>Give it a name, then upload a file for each section you want to learn and the chord sheet for the whole song.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${btn("newsong", "Add song", { c: "go" })}${btn("sample", "Try the sample song")}</div></section>`}</main>`;
   store.deviceSongs().then(d => { const m = $("#moves"); if (m && d.length) m.innerHTML = btn("move", `Move ${d.length} ${d.length === 1 ? "song" : "songs"} from this device to Alex OS`); });
 }
@@ -74,12 +88,20 @@ const other = k => (k === "piano" ? "guitar" : "piano"), fromMidi = () => doc.se
 async function rLearn() {
   const S = doc.sections; sec = clamp(sec, 0, Math.max(0, S.length - 1)); const x = S[sec], ref = x?.[P.inst], me = ++request; learn = null;
   const editable = ref && !TXT.includes(ext(ref.name));
-  app.innerHTML = top() + (S.length ? `<div class="row"><nav class="sections" aria-label="Sections">${S.map((y, i) => btn("sec", esc(y.name), { v: i, p: i === sec, c: y[P.inst] ? "" : "miss" })).join("")}${btn("addsec", "+ Section", { c: "add" })}</nav>
- ${editable ? btn("edit", editing ? "Done editing" : "Edit", { p: editing, c: "tog", l: "Edit notes" }) : ""}${seg("inst", [["piano", "Piano"], ["guitar", "Guitar"]], P.inst, "Instrument")}${P.inst === "piano" ? seg("view", [["tab", "Piano tab"], ["notes", "Sheet music"]], P.view, "Piano format") : ""}</div>` : "")
+  app.innerHTML = top() + (S.length ? `<div class="learn-tools">
+    ${seg("inst", [["piano", control("piano", "Piano")], ["guitar", control("guitar", "Guitar")]], P.inst, "Instrument")}
+    <nav class="sections" aria-label="Sections">
+      ${S.map((y, i) => btn("sec", esc(y.name), { v: i, p: i === sec, c: y[P.inst] ? "" : "miss" })).join("")}
+      ${btn("addsec", "+ Section", { c: "add" })}
+      ${editable ? btn("edit", editing ? "Done editing" : "Edit", { p: editing, c: "tog", l: "Edit notes" }) : ""}
+    </nav>
+    ${P.inst === "piano" ? seg("view", [["tab", control("tab", "Tab")], ["notes", control("sheet", "Sheet")]], P.view, "Piano format") : ""}
+  </div>` : "")
   + `<main class="stage" id="stage">${!S.length ? `<div class="empty"><h2>Add the first section to learn</h2><p>Upload a MIDI of the full song and divide it into sections, or add one file per section. A MIDI gives you both the piano and the guitar part. Guitar Pro files and text tabs give you the guitar.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${btn("addsec", "Add section", { c: "go" })}${btn("cut", "Divide a song MIDI")}</div></div>`
     : !ref ? `<div class="empty"><h2>No ${P.inst} part for ${esc(x.name)}</h2><p>${P.inst === "piano" ? "Upload a MIDI file." : "Upload a MIDI, Guitar Pro file or text tab."}</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${fromMidi() ? btn("both", `Make the ${P.inst} parts from the MIDI`, { c: "go" }) : ""}${btn("addfile", `Add ${P.inst} part`, { v: P.inst + "|" + sec, c: fromMidi() ? "" : "go" })}</div></div>`
     : `<div class="score${editing ? " edit" : ""}" id="score"><div class="load">Opening ${esc(ref.name)}…</div></div>`}<div class="count" hidden></div></main>`
   + (ref ? `<footer class="ctl">${btn("play", "", { c: "play" })}${restart()}<div class="beats" aria-hidden="true"></div>${tempoBox()}${btn("tg", "Metronome", { v: "metro", p: P.metro, c: "tog" })}${editable ? btn("tg", "Hear notes", { v: "hear", p: P.hear, c: "tog" }) : ""}${btn("tg", "Loop", { v: "loop", p: P.loop, c: "tog" })}${countBox()}</footer>` : "");
+  revealSection();
   if (!ref) return;
   try {
     const part = makePart(await read(ref), ref, P.inst); if (me !== request) return;
@@ -155,7 +177,7 @@ const recKind = () => (P.now?.startsWith("rec:") ? P.now.slice(4) : "");
 const quiet = b => !prac.drums?.busy[b];
 function loadPractice() {
   const { bars, drums } = prac, l = bars.at(-1), ev = [], rec = doc.recs[recKind()]; prac.k = rec ? (rec.bpm || prac.base) / prac.base : 1; const k = prac.k, off = rec?.offset || 0;
-  if (!rec) { bars.forEach((b, i) => { if (P.now === "click" || quiet(i)) for (let n = 0; n < b.num; n++) ev.push({ s: b.sec + n * b.dur / b.num, play: t => click(t, n === 0) }); }); if (P.now === "drums") for (const h of drums.hits) ev.push({ s: h.sec, play: t => drum(t, h.pitch, h.vel) }); ev.sort((a, b) => a.s - b.s); }
+  if (!rec) { bars.forEach((b, i) => { if (P.now === "click" || quiet(i)) for (let n = 0; n < b.num; n++) ev.push({ s: b.sec + n * b.dur / b.num, play: t => click(t, n === 0) }); }); if (P.now === "drums") for (const h of drums.hits) ev.push({ s: h.sec, play: t => drum(t, h.pitch, h.vel, P.drumSounds) }); ev.sort((a, b) => a.s - b.s); }
   player.load({ events: ev, bars, end: l.sec + l.dur, media: rec ? { el: audioEl, sec: () => (audioEl.currentTime - off) * k, at: s => Math.max(0, s / k + off), min: -off * k, rate: r => { audioEl.preservesPitch = audioEl.webkitPreservesPitch = true; audioEl.defaultPlaybackRate = audioEl.playbackRate = clamp(r / k, .25, 4); } } : null });
   if (rec) player.end = Math.max(player.end, rec.dur ? (rec.dur - off) * k : 0); player.setRate(P.ppct / 100 * k);
 }
@@ -170,7 +192,7 @@ function drawPractice() {
   const { hasDrums, groups, here } = prac, dr = P.now === "drums", opt = (v, t) => `<option value="${v}"${v === P.now ? " selected" : ""}>${t}</option>`, away = store.KINDS.filter(k => doc.recs[k] && !here.includes(k));
   app.innerHTML = top() + `<main class="stage" id="stage"><div class="sheet" id="sheet"></div><div class="edge l" aria-hidden="true">‹</div><div class="edge r" aria-hidden="true">›</div><div class="count" hidden></div></main>
  <div class="strip" id="strip"><div class="mini">${btn("play", "", { c: "play sq" })}${restart()}${btn("full", ICON.full, { c: "sq", l: "Full screen on or off" })}</div>${groups.map((g, i) => `<div class="s" data-g="${i}" style="flex:${g.z - g.a}">${btn("jump", esc(g.name) || "&nbsp;", { v: g.a, l: "Go to " + (g.name || "bar " + (g.a + 1)) })}<div class="bars">${Array.from({ length: g.z - g.a }, (_, j) => `<i data-b="${g.a + j}" class="${dr && quiet(g.a + j) || P.now === "click" ? "k" : ""}"></i>`).join("")}</div></div>`).join("")}</div>
- <footer class="ctl">${btn("play", "", { c: "play" })}${restart()}<select id="src" aria-label="What plays behind you">${here.map(k => opt("rec:" + k, REC[k])).join("")}${hasDrums ? opt("drums", "Drums") : ""}${opt("click", "Click only")}<optgroup label="Add">${away.map(k => opt("rec+" + k, "Choose the MP3: " + REC[k].toLowerCase())).join("")}${opt("rec+", "Recording…")}${hasDrums ? "" : opt("drums+", "Drums…")}</optgroup></select>${tempoBox()}${countBox()}${btn("tg", "Auto-turn", { v: "auto", p: P.auto, c: "tog" })}${dr ? `<div class="key"><span><i></i>Drums</span><span><i class="k"></i>No drums, click plays</span></div>` : ""}</footer>`;
+ <footer class="ctl">${btn("play", "", { c: "play" })}${restart()}<select id="src" aria-label="What plays behind you">${here.map(k => opt("rec:" + k, REC[k])).join("")}${hasDrums ? opt("drums", "Drums") : ""}${opt("click", "Click only")}<optgroup label="Add">${away.map(k => opt("rec+" + k, "Choose the MP3: " + REC[k].toLowerCase())).join("")}${opt("rec+", "Recording…")}${hasDrums ? "" : opt("drums+", "Drums…")}</optgroup></select>${hasDrums ? btn("drumsetup", "Drum sounds") : ""}${tempoBox()}${countBox()}${btn("tg", "Auto-turn", { v: "auto", p: P.auto, c: "tog" })}${dr ? `<div class="key"><span><i></i>Drums</span><span><i class="k"></i>No drums, click plays</span></div>` : ""}</footer>`;
   loadPractice(); paintPlay(); paintTempo(); layoutSheet();
 }
 function lineHTML(l, peek) {
@@ -251,7 +273,7 @@ function rFiles() {
  ${doc.sections.length ? `<table><thead><tr><th>Section</th><th>Piano</th><th>Guitar</th></tr></thead><tbody>${doc.sections.map((x, i) => `<tr><th>${btn("rename", esc(x.name), { v: i, c: "lnk", l: "Rename " + x.name })}</th><td>${cell(x, i, "piano")}</td><td>${cell(x, i, "guitar")}</td></tr>`).join("")}</tbody></table>` : ""}<div class="acts2">${btn("addsec", "+ Section", { c: "add" })}${btn("cut", "Divide a song MIDI")}</div>
  <h2>Practice: the full song</h2><table><tbody>${line("sheet", "Chord sheet", ".txt or .tab, chords above the lyrics", doc.sheet, btn("edittext", "Edit text"))}${store.KINDS.filter(k => doc.recs[k]).map(k => `<tr><th>${REC[k]}<small style="display:block;font-weight:400;color:var(--soft);font-size:14px">.mp3, only on this device</small></th><td><span class="f">${esc(doc.recs[k].name)}</span></td><td class="rt"><span data-here="${k}">${btn("match", "Match to bars", { v: k })}</span> ${btn("addrec", "Replace", { v: k })} ${btn("rmrec", "Remove", { v: k })}</td></tr>`).join("")}${store.KINDS.every(k => doc.recs[k]) ? "" : `<tr><th>${Object.keys(doc.recs).length ? "Another recording" : "Recording"}<small style="display:block;font-weight:400;color:var(--soft);font-size:14px">.mp3 of the full song, or a backing track</small></th><td></td><td class="rt">${btn("addrec", "+ Add", { v: "", c: "add" })}</td></tr>`}${line("drums", "Drums", ".mid of the song. Bars without drums get a click", doc.drums || (doc.full && { name: doc.full.name + " (the song you divided)" }))}</tbody></table>
  <h2>Tempo</h2>${midi ? `<p class="note" style="margin-top:6px">Tempo and bars are read from ${esc(midi.name)}.</p>` : `<p class="row" style="padding:0"><label class="lab">BPM <input id="bpm" type="number" inputmode="numeric" min="30" max="300" value="${doc.bpm}" style="width:100px"></label><label class="lab">Beats per bar <input id="beats" type="number" inputmode="numeric" min="2" max="12" value="${doc.beats}" style="width:84px"></label></p><p class="note">There is no MIDI of the full song, so the page turns use this tempo.</p>`}
- <p style="margin-top:40px">${btn("delsong", "Delete song")}</p></main>`;
+ <p style="margin-top:40px">${btn("delsong", "Delete song", { v: doc.id })}</p></main>`;
   store.audioHere(doc.id).then(here => document.querySelectorAll("[data-here]").forEach(m => { if (!here.includes(m.dataset.here)) m.innerHTML = `<small class="note">Not on this device yet</small>`; }));
 }
 
@@ -269,7 +291,31 @@ const sheetBox = (id, title) => `<div class="fld"><b>${title}</b>${picker(id + "
 /* a pasted sheet wins over a file, because it is what the person can see */
 async function sheetFrom(id, title) { const text = $("#" + id + "-paste").value, f = $("#" + id + "-file").files[0]; if (text.trim()) { M.readSheet(text, title); return { name: (title.replace(/[\\/:*?"<>|]/g, " ").trim() || "Chord sheet") + ".txt", bytes: new TextEncoder().encode(text).buffer }; } return f ? check(f, "sheet") : null; }
 const dRec = (kind = "") => open(`<form data-f="rec"><h2 id="dlg-t">${doc.recs[kind] ? "Replace" : "Add"} recording</h2><fieldset class="kinds"><legend>What is in this MP3?</legend>${store.KINDS.map(k => `<label><input type="radio" name="kind" value="${k}"${k === (kind || store.KINDS.find(x => !doc.recs[x]) || "full") ? " checked" : ""}><span><b>${REC[k]}</b><small>${WITHOUT[k]}${doc.recs[k] && k !== kind ? ". Replaces " + esc(doc.recs[k].name) : ""}</small></span></label>`).join("")}</fieldset>${picker("a-file", "mp3", true)}<p class="note">The MP3 stays on this device and is not uploaded.</p>${ends("Save recording")}</form>`);
-const dSong = () => open(`<form data-f="song"><h2 id="dlg-t">Add song</h2><label class="fld">Song name<input id="n-title" type="text" required maxlength="160" autocomplete="off"></label>${sheetBox("n", "Chord sheet (optional)")}<label class="fld">MIDI of the song, to divide into sections (optional)${picker("n-midi", "drums")}</label>${ends("Add song")}</form>`);
+const newRecordings = () => `<details class="recordings">
+  <summary>MP3 recordings (optional)</summary>
+  <div class="recording-inputs">
+    ${store.KINDS.map(kind => `<label class="fld">${REC[kind]}
+      <input type="file" name="recording-${kind}" accept=".mp3,audio/mpeg">
+    </label>`).join("")}
+  </div>
+  <p class="note">MP3 files stay on this device.</p>
+</details>`;
+const dSong = () => open(`<form data-f="song"><h2 id="dlg-t">Add song</h2><label class="fld">Song name<input id="n-title" type="text" required maxlength="160" autocomplete="off"></label>${sheetBox("n", "Chord sheet (optional)")}<label class="fld">MIDI of the song, to divide into sections (optional)${picker("n-midi", "drums")}</label>${newRecordings()}${ends("Add song")}</form>`);
+function dDrums() {
+  if (player.on) { player.pause(); stopped(); }
+  open(`<form data-f="drums"><h2 id="dlg-t">Drum sounds</h2>
+    <div class="drum-sounds">
+      ${DRUM_SOUNDS.map(({ voice, label, sounds }) => `
+        <label for="drum-${voice}">${label}</label>
+        <select id="drum-${voice}" name="${voice}">
+          ${sounds.map(({ label: sound }, index) => `<option value="${index}"${index === P.drumSounds?.[voice] ? " selected" : ""}>${sound}</option>`).join("")}
+        </select>
+        ${btn("hearsound", ICON.play, { v: voice, c: "sq", l: "Preview " + label.toLowerCase() })}
+      `).join("")}
+    </div>
+    ${ends("Save drum sounds")}
+  </form>`);
+}
 const dFile = v => { const [k, i] = v.split("|"), to = i != null ? " " + (doc.sections[i][k] ? "in " : "to ") + esc(doc.sections[i].name) : "", had = i != null ? doc.sections[i][k] : { sheet: doc.sheet, drums: doc.drums }[k]; open(k === "sheet" ? `<form data-f="sheet"><h2 id="dlg-t">${had ? "Replace" : "Add"} chord sheet</h2>${sheetBox("a", "File")}${ends((had ? "Replace" : "Add") + " chord sheet")}</form>` : `<form data-f="file" data-k="${k}" data-i="${i ?? ""}"><h2 id="dlg-t">${had ? "Replace" : "Add"} ${WHAT[k]}${to}</h2><p class="note">${ACC[k][1]}.</p>${picker("a-file", k, true)}${ends((had ? "Replace " : "Add ") + WHAT[k])}</form>`); };
 const dSection = () => open(`<form data-f="sec"><h2 id="dlg-t">Add section</h2><label class="fld">Section<input id="s-name" type="text" list="s-list" maxlength="40" autocomplete="off"></label>${NAMES}<label class="fld">File${picker("s-file", "guitar")}</label><p class="note">A MIDI makes the piano and the guitar part. Guitar Pro files and text tabs make the guitar part. You choose the bars next, and you can leave the name empty to divide a full song into all its sections.</p>${ends("Continue")}</form>`);
 const dRename = i => open(`<form data-f="rename" data-i="${i}"><h2 id="dlg-t">Section</h2><label class="fld">Name<input id="r-name" type="text" required maxlength="40" value="${esc(doc.sections[i].name)}"></label><div class="acts2" style="margin:0">${+i ? btn("shift", "Move earlier", { v: i + "|-1" }) : ""}${+i < doc.sections.length - 1 ? btn("shift", "Move later", { v: i + "|1" }) : ""}${btn("rmsec", "Remove section", { v: i })}</div>${ends("Save name")}</form>`);
@@ -321,12 +367,80 @@ function dNote(i, lane, u) {
   open(`<form data-f="note" data-k="${lane}|${b.no}|${u}"><h2 id="dlg-t">${where}, ${HAND[lane]}</h2>${body}${ends("Save change")}</form>`); dlg.querySelector("input")?.select();
 }
 
-async function check(file, k) { if (!file) throw new Error("Choose a file."); if (!ACC[k][0].includes(ext(file.name))) throw new Error({ piano: "Choose a .mid file.", guitar: "Choose a .mid, Guitar Pro, .txt or .tab file.", sheet: "Choose a .txt or .tab file.", mp3: "Choose an .mp3 file.", drums: "Choose a .mid file." }[k]); const max = k === "mp3" ? 100 : k === "sheet" ? 1 : 20; if (!file.size) throw new Error("This file is empty."); if (file.size > max * 1048576) throw new Error("Choose a file smaller than " + max + " MB."); const bytes = await file.arrayBuffer(), out = { name: file.name, bytes }; if (k !== "mp3") { out.file = await parse(bytes.slice(0), file.name); if (k === "sheet") M.readSheet(out.file.source); else if (k !== "drums") out.part = makePart(out.file, {}, k); } return out; }
+function validateFile(file, kind) {
+  if (!file) throw new Error("Choose a file.");
+  if (!ACC[kind][0].includes(ext(file.name))) {
+    throw new Error({ piano: "Choose a .mid file.", guitar: "Choose a .mid, Guitar Pro, .txt or .tab file.", sheet: "Choose a .txt or .tab file.", mp3: "Choose an .mp3 file.", drums: "Choose a .mid file." }[kind]);
+  }
+  const max = kind === "mp3" ? 100 : kind === "sheet" ? 1 : 20;
+  if (!file.size) throw new Error("This file is empty.");
+  if (file.size > max * 1048576) throw new Error("Choose a file smaller than " + max + " MB.");
+}
+async function check(file, kind) {
+  validateFile(file, kind);
+  const bytes = await file.arrayBuffer();
+  const parsed = await parse(bytes.slice(0), file.name);
+  const result = { name: file.name, bytes, file: parsed };
+  if (kind === "sheet") M.readSheet(parsed.source);
+  else if (kind !== "drums") result.part = makePart(parsed, {}, kind);
+  return result;
+}
+async function recordingDuration(file) {
+  validateFile(file, "mp3");
+  const seconds = await lengthOf(file);
+  if (!Number.isFinite(seconds) || seconds <= 0) throw new Error("This MP3 has no playable duration.");
+  return seconds;
+}
 const uid = () => store.newId().slice(0, 10);
 const FORM = {
-  async song() {
-    const title = $("#n-title").value.trim(), m = $("#n-midi").files[0]; if (!title) throw new Error("Write a song name."); const s = await sheetFrom("n", title), g = m && await check(m, "drums"); if (g) makePart(g.file, {}, "piano");
-    doc = { v: 1, id: store.newId(), title, bpm: 100, beats: 4, sections: [], recs: {} }; if (s) doc.sheet = await store.putFile(s); sec = 0; scr = g ? "learn" : s ? "practice" : "files"; await saveDoc(); if (g) { render(); startDivide(g); return true; }
+  drums(form) {
+    const values = new FormData(form);
+    P.drumSounds = Object.fromEntries(DRUM_SOUNDS.map(({ voice }) => [voice, Number(values.get(voice))]));
+    keepSettings();
+    dlg.close();
+    return true;
+  },
+  async song(form) {
+    const { owner } = store.state();
+    const title = $("#n-title").value.trim();
+    if (!title) throw new Error("Write a song name.");
+    const midi = $("#n-midi").files[0];
+    const sheet = await sheetFrom("n", title);
+    const full = midi && await check(midi, "drums");
+    if (full) makePart(full.file, {}, "piano");
+
+    const recordings = [];
+    for (const kind of store.KINDS) {
+      const file = form.elements["recording-" + kind].files[0];
+      if (!file) continue;
+      try {
+        recordings.push({ kind, file, dur: await recordingDuration(file) });
+      } catch (error) {
+        throw new Error(REC[kind] + ": " + error.message);
+      }
+    }
+
+    const song = { v: 1, id: store.newId(), title, bpm: 100, beats: 4, sections: [], recs: {} };
+    try {
+      if (sheet) song.sheet = await store.putFile(sheet, owner);
+      for (const { kind, file, dur } of recordings) {
+        if (!await store.putAudio(song.id, kind, file, owner)) {
+          throw new Error("This browser could not save the MP3 files. Free some space or add them later.");
+        }
+        song.recs[kind] = { name: file.name, dur, offset: 0 };
+      }
+      if (owner !== store.state().owner) throw new Error("Your Alex OS account changed. Add the song again.");
+    } catch (error) {
+      await store.dropAudio(song.id, null, owner);
+      throw error;
+    }
+
+    doc = song;
+    sec = 0;
+    scr = full ? "learn" : sheet ? "practice" : "files";
+    if (recordings.length) P.src = "rec:" + recordings[0].kind;
+    await saveDoc();
+    if (full) { render(); startDivide(full); return true; }
   },
   async file(fm) {
     const k = fm.dataset.k, i = fm.dataset.i, got = await check($("#a-file").files[0], k); if (i !== "" && !got.file.source) { startDivide(got, k, +i); return true; }
@@ -334,8 +448,8 @@ const FORM = {
     if (k === "drums") { doc.drums = ref; delete doc.timing; P.src = "drums"; doc.bpm = Math.round(got.file.bars[0].bpm); doc.beats = got.file.bars[0].num; if (!M.drumTrack(got.file).hits.length) message = "This MIDI has no drum track, so the click plays in every bar. Its tempo and bars are used for the page turns."; } else doc.sections[i][k] = ref; await saveDoc(); },
   async sheet() { const g = await sheetFrom("a", doc.title); if (!g) throw new Error("Choose a file or paste the chord sheet."); doc.sheet = await store.putFile(g); delete doc.timing; await saveDoc(); },
   async rec(fm) {
-    const kind = fm.elements.kind.value, f = $("#a-file").files[0], got = await check(f, "mp3"), dur = await lengthOf(f), like = [doc.recs[kind], ...Object.values(doc.recs)].find(x => x && x.dur && Math.abs(x.dur - dur) < 1.5) || (doc.recs[kind] && !doc.recs[kind].dur ? doc.recs[kind] : null);
-    await store.putAudio(doc.id, kind, got); delete audioEl.dataset.f; doc.recs[kind] = { offset: like?.offset || 0, ...(like?.bpm ? { bpm: like.bpm } : {}), name: got.name, dur }; P.src = "rec:" + kind; await saveDoc(); },
+    const kind = fm.elements.kind.value, f = $("#a-file").files[0], dur = await recordingDuration(f), like = [doc.recs[kind], ...Object.values(doc.recs)].find(x => x && x.dur && Math.abs(x.dur - dur) < 1.5) || (doc.recs[kind] && !doc.recs[kind].dur ? doc.recs[kind] : null);
+    await store.putAudio(doc.id, kind, f); delete audioEl.dataset.f; doc.recs[kind] = { offset: like?.offset || 0, ...(like?.bpm ? { bpm: like.bpm } : {}), name: f.name, dur }; P.src = "rec:" + kind; await saveDoc(); },
   async sec() {
     const name = $("#s-name").value.trim(), f = $("#s-file").files[0], got = f && await check(f, "guitar"); if (got && !got.file.source) { startDivide(got, null, null, name); return true; }
     if (!name) throw new Error(f ? "Write a section name for this text tab." : "Write a section name, or choose a file."); const x = { id: uid(), name }; if (got) { x.guitar = await store.putFile(got); P.inst = "guitar"; } doc.sections.push(x); sec = doc.sections.length - 1; await saveDoc();
@@ -381,7 +495,17 @@ const ACT = {
     const p = prac.page, pos = player.pos; if (player.on) { player.pause(); stopped(); } P.src = P.now = v; keepSettings(); drawPractice(); player.pos = pos; prac.page = Math.min(p, prac.pages.length - 1); drawSheet(); if (recKind()) loadRecording(request, recKind()); if (v === "drums") loadKit(); },
   slow() { speed(pct() - 5); }, fast() { speed(pct() + 5); }, reset() { speed(100); }, size(v) { P.size = +v === 0 ? 1 : clamp(Math.round((P.size + .08 * v) * 100) / 100, .5, 1.8); $('[data-a=size][data-v="0"]').setAttribute("aria-pressed", P.size === 1); layoutSheet(); keepSettings(); },
   full() { setFull(!app.classList.contains("full")); }, timing() { if (prac) dTiming(); }, early(v) { P.early = +v; keepSettings(); dTiming(); }, per(v) { setTiming(prac.timing.lead, prac.sheet.lines.map((l, i) => (l.k === "ly" ? +v : prac.timing.bars[i]))); }, lb(v) { const [i, d] = v.split("|"), t = prac.timing; if (i === "lead") setTiming(t.lead + +d, [...t.bars]); else { const b = [...t.bars]; b[i] = clamp(b[i] + +d, 0, 64); setTiming(t.lead, b); } }, autotime() { delete doc.timing; retime(); }, done() { dlg.close(); },
-  close() { dlg.close(); }, newsong: dSong, addsec: dSection, addfile: dFile, edittext: () => dText().catch(e => say(e.message)), options: dOptions, cut: dCut, rename: dRename, match: v => dMatch(v).catch(e => say(e.message)),
+  close() { dlg.close(); }, newsong: dSong, drumsetup: dDrums, addsec: dSection,
+  async hearsound(voice, button) {
+    button.disabled = true;
+    try {
+      await previewDrum(voice, Number(dlg.querySelector("#drum-" + voice).value));
+    } catch (error) {
+      fail(error.message || "This drum sound could not be played.");
+    } finally {
+      button.disabled = false;
+    }
+  }, addfile: dFile, edittext: () => dText().catch(e => say(e.message)), options: dOptions, cut: dCut, rename: dRename, match: v => dMatch(v).catch(e => say(e.message)),
   async rm(v) { const [k, i] = v.split("|"); if (i != null) { delete doc.sections[i][k]; if (!doc.sections[i].piano && !doc.sections[i].guitar) doc.sections.splice(i, 1); } else { if (k === "drums" && !doc.drums) delete doc.full; delete doc[k]; } if (k === "sheet") delete doc.timing; await saveDoc(); render(); },
   addrec: dRec, async rmrec(k) { await store.dropAudio(doc.id, k); delete audioEl.dataset.f; delete doc.recs[k]; await saveDoc(); render(); },
   async both() { const a = P.inst, b = other(a); let n = 0; for (const x of doc.sections) if (!x[a] && x[b] && MID.includes(ext(x[b].name))) { const part = { f: x[b].f, name: x[b].name, ...(x[b].from ? { from: x[b].from, to: x[b].to } : {}) }; makePart(await read(part), part, a); x[a] = part; n++; } if (n) { await saveDoc(); render(); } },
@@ -394,7 +518,21 @@ const ACT = {
   async prompt() { const t = `Analyze the MIDI I supplied for piano or guitar practice. Select one representative occurrence of each main section, such as intro, verse, chorus, bridge, solo or outro. Use the original bar numbers, starting at 1 and counting pickup or silent bars. The song has ${div.song.bars.length} bars. Return only one line per section in this format: Verse | 5-12`; try { await navigator.clipboard.writeText(t); $("#c-note").textContent = "Copied. Paste the answer in the box above."; } catch { $("#c-note").textContent = t; } },
   mplay(v, b) { if (audioEl.paused) { audioEl.play().then(() => (b.textContent = "Pause recording")).catch(() => fail("The recording could not be played.")); } else { audioEl.pause(); b.textContent = "Play recording"; } }, mstart() { $("#m-off").value = audioEl.currentTime.toFixed(2); },
   mtap() { const n = performance.now(); if (taps.length && n - taps.at(-1) > 2500) taps = []; taps.push(n); if (taps.length < 4) { $("#m-note").textContent = "Keep tapping…"; return; } const b = 60000 * (taps.length - 1) / (n - taps[0]); $("#m-bpm").value = b.toFixed(1); $("#m-note").textContent = taps.length + " taps"; },
-  delsong() { open(`<div class="g"><h2 id="dlg-t">Delete ${esc(doc.title)}?</h2><p style="margin:0">This removes the song from your library${store.state().signedIn ? " on all your devices" : ""} and removes its recordings from this device. It cannot be undone.</p><div class="end">${btn("close", "Cancel")}${btn("delyes", "Delete song", { c: "go" })}</div></div>`); }, async delyes() { await store.remove(doc.id); dlg.close(); ACT.lib(); },
+  delsong(id) {
+    const song = list.find(entry => entry.id === id);
+    if (!song) return;
+    open(`<div class="g"><h2 id="dlg-t">Delete ${esc(song.title)}?</h2><p style="margin:0">This removes the song from your library${store.state().signedIn ? " on all your devices" : ""} and removes its recordings from this device. It cannot be undone.</p><div class="end">${btn("close", "Cancel")}${btn("delyes", "Delete song", { v: id, c: "go" })}</div></div>`);
+  },
+  async delyes(id, button) {
+    button.disabled = true;
+    try {
+      await store.remove(id);
+      dlg.close();
+      await ACT.lib();
+    } finally {
+      button.disabled = false;
+    }
+  },
   async move(v, b) { b.disabled = true; try { await store.moveDeviceSongs(); ACT.lib(); } finally { b.disabled = false; } }, async sample() { await addSample(); list = await store.songs(); render(); },
 };
 async function addSample() {
@@ -416,7 +554,7 @@ document.addEventListener("pointerup", e => {
   turnPage(e.clientX < innerWidth / 2 ? -1 : 1);
 });
 document.addEventListener("keydown", e => { if (dlg.open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key]; if (d) { e.preventDefault(); turnPage(d); } if (e.key === " " && e.target.tagName !== "BUTTON" && $("[data-a=play]")) { e.preventDefault(); toggle(); } });
-let rz; const ro = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(relayout, 60); }); ro.observe(document.body);
+let rz; const ro = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { revealSection(); relayout(); }, 60); }); ro.observe(document.body);
 
 /* ---------- start ---------- */
 async function changed(c) {

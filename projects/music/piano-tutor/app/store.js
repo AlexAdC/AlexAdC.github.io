@@ -32,7 +32,7 @@ async function rows(who = owner) {
 const row = async (id, who = owner) => memory.songs.get(key(who, id)) ?? run("songs", "readonly", s => s.get([who, id])).catch(() => undefined);
 
 export const newId = () => crypto.randomUUID().replaceAll("-", "");
-export const state = () => ({ status, signedIn: owner !== DEVICE, canSignIn: Boolean(client) && owner === DEVICE });
+export const state = () => ({ status, owner, signedIn: owner !== DEVICE, canSignIn: Boolean(client) && owner === DEVICE });
 export async function songs() { return (await rows()).filter(r => !r.deleted).sort((a, b) => b.at.localeCompare(a.at)).map(r => r.doc); }
 export async function deviceSongs() { return owner === DEVICE ? [] : (await rows(DEVICE)).filter(r => !r.deleted).map(r => r.doc); }
 export async function save(doc, at = new Date().toISOString()) {
@@ -77,7 +77,12 @@ const decode = text => Uint8Array.from(atob(text), c => c.charCodeAt(0)).buffer;
 /* recordings: one of each kind per song, only on this device */
 export const KINDS = ["full", "piano", "guitar", "vocals"];
 const mp3 = (id, kind) => "mp3:" + id + ":" + kind, older = id => "mp3:" + id;
-export async function putAudio(id, kind, file, who = owner) { await keep({ owner: who, f: mp3(id, kind), name: file.name, bytes: file instanceof Blob ? await file.arrayBuffer() : file.bytes, sent: true }); navigator.storage?.persist?.().catch(() => {}); }
+export async function putAudio(id, kind, file, who = owner) {
+  const bytes = file instanceof Blob ? await file.arrayBuffer() : file.bytes;
+  const kept = await keep({ owner: who, f: mp3(id, kind), name: file.name, bytes, sent: true });
+  navigator.storage?.persist?.().catch(() => {});
+  return kept;
+}
 export const getAudio = async (id, kind, who = owner) => await getLocal(mp3(id, kind), who) ?? (kind === "full" ? getLocal(older(id), who) : undefined);
 export async function audioHere(id) { const l = await Promise.all(KINDS.map(k => getAudio(id, k))); return KINDS.filter((_, i) => l[i]); }
 export async function dropAudio(id, kind, who = owner) { for (const f of kind ? [mp3(id, kind), ...(kind === "full" ? [older(id)] : [])] : [older(id), ...KINDS.map(k => mp3(id, k))]) { memory.files.delete(key(who, f)); await run("files", "readwrite", s => s.delete([who, f])).catch(() => {}); } }
