@@ -1,0 +1,44 @@
+.koala-guide {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.koala-guide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #eceffd;
+}
+
+.koala-guide figcaption {
+  padding: 10px 12px 12px;
+  color: var(--mute);
+  font-size: .88rem;
+  line-height: 1.5;
+}
+
+.koala-guide figcaption a { display: inline-block; }
+.koala-guide figcaption a + a { margin-inline-start: 10px; }
+.koala-home-guide { margin: 0 0 30px; max-width: 720px; }
+
+.koala-step-guide { margin: -4px 16px 10px 54px; }
+.koala-step-guide > summary {
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 3px;
+  min-height: 36px;
+  cursor: pointer;
+  font-size: .86rem;
+  color: var(--accink);
+  font-weight: 800;
+}
+
+.koala-step-guide[open] > summary { margin-bottom: 5px; }
+
+@media (max-width: 600px) {
+  .koala-step-guide { margin-inline: 12px; }
+  .koala-step-guide > summary { min-height: 44px; padding-block: 10px; }
+}

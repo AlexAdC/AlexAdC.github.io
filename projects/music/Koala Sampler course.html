@@ -22,6 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
   <link rel="stylesheet" href="../../assets/app-icons.css">
   <link rel="stylesheet" href="../../assets/koala-navigation.css">
+  <link rel="stylesheet" href="../../assets/koala-visuals.css">
   <script src="../../assets/koala-navigation.js" defer></script>
 </head>
 <body>
@@ -199,6 +200,7 @@ aside.side{display:grid;gap:16px}
 </main>
 </div>
 
+<script src="../../assets/koala-visuals.js"></script>
 <script>
 {
 const MODS=[
@@ -258,7 +260,7 @@ document.getElementById("lessons").innerHTML=all.map((L,ix)=>{
  <p class="intro">${fmt(L.i)}</p>
  <div class="lgrid"><div>
   <div class="lprog"><div class="bar"><i></i></div><span class="pc"></span><button type="button" class="clr">Clear</button></div>
-  <ul class="steps">${L.s.map((s,i)=>`<li><label><input type="checkbox" id="${key(L,i)}" data-k="${key(L,i)}"><span>${fmt(s)}</span></label></li>`).join("")}</ul>
+  <ul class="steps">${L.s.map((s,i)=>`<li><label><input type="checkbox" id="${key(L,i)}" data-k="${key(L,i)}"><span>${fmt(s)}</span></label>${window.koalaVisuals?.step(L.id,i)??""}</li>`).join("")}</ul>
  </div><aside class="side">
   ${L.pads?`<div class="box"><h3>Pad plan</h3><ul class="pp">${L.pads.map(p=>`<li>${fmt(p)}</li>`).join("")}</ul></div>
   <div class="box"><h3>Arrangement · ${L.secs.reduce((a,b)=>a+b[1],0)} bars</h3><div class="arr">${(mx=>L.secs.map(([nm,b,w])=>`<div><div class="bh">${esc(nm)}<span>${b} bars</span></div><i style="width:${b/mx*100}%"></i><small>${esc(w)}</small></div>`).join(""))(Math.max(...L.secs.map(s=>s[1])))}</div></div>`:""}
@@ -318,6 +320,7 @@ addEventListener("hashchange",route);
 addEventListener("keydown",e=>{if(e.target.closest("input,button"))return;const cur=location.hash.slice(1);const ix=all.findIndex(L=>L.id===cur);if(ix<0)return;if(e.key==="ArrowRight"&&all[ix+1])location.hash=all[ix+1].id;if(e.key==="ArrowLeft")location.hash=ix?all[ix-1].id:"home"});
 addEventListener("claude:export",e=>e.detail.setRows("#lessons",all.flatMap(L=>L.s.map((s,i)=>({Lesson:lab(L)+": "+L.t,Minutes:String(L.m),Step:s,Done:done[key(L,i)]?"Yes":"No","Test it":L.x})))));
 
+document.querySelector("#v-home .hero")?.insertAdjacentHTML("afterend",window.koalaVisuals?.overview()??"");
 const start=d=>{if(d&&d.done&&!Object.keys(done).length)done=d.done;paint();route()};
 window.claude?.hot?.snapshot?.(()=>({done}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
