@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LOOM-8 Synthwave Checklist — M-VAVE FM-1</title>
+  <link rel="icon" href="../../assets/app-icons/loom-8-synthwave.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./loom-8-synthwave.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #0A0D16;
+      --bg-card: #131826;
+      --bg-elevated: #1A2133;
+      --border-soft: #232B42;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --cyan: #22D3EE;
+      --magenta: #F472B6;
+      --gold: #FBBF24;
+      --emerald: #34D399;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 108px;
+      background-color: var(--bg-base);
+    }
+
+    @media (max-width: 375px) {
+      html { scroll-padding-top: 132px; }
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-mono-hw {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Hide scrollbar for horizontal quick-jump pill strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Inline Hardware Keycap Badges */
+    .hw-key {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.05rem 0.42rem;
+      margin: 0 0.08rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #F1F5F9;
+      background: #1E263B;
+      border: 1px solid #344163;
+      border-bottom-width: 2px;
+      border-radius: 0.375rem;
+      vertical-align: baseline;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .hw-key-cyan {
+      color: #67E8F9;
+      background: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.4);
+    }
+
+    .hw-key-magenta {
+      color: #F9A8D4;
+      background: rgba(244, 114, 182, 0.14);
+      border-color: rgba(244, 114, 182, 0.42);
+    }
+
+    .hw-key-gold {
+      color: #FDE68A;
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    /* Chunky 26px Mobile-Friendly Checkbox */
+    .task-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      min-height: 26px;
+      border: 2px solid #475569;
+      border-radius: 7px;
+      background-color: #0A0D16;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      margin-top: 2px;
+    }
+
+    .task-checkbox::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      transform: scale(0);
+      transition: transform 0.14s ease-in-out;
+      box-shadow: inset 1em 1em #0A0D16;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    .task-checkbox:checked {
+      background-color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .task-checkbox:checked::before {
+      transform: scale(1);
+    }
+
+    .task-row {
+      min-height: 52px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .task-row:active {
+      transform: scale(0.992);
+    }
+
+    .task-row.is-done {
+      background-color: rgba(34, 211, 238, 0.04);
+      border-color: rgba(34, 211, 238, 0.18);
+    }
+
+    .task-row.is-done .task-text {
+      text-decoration: line-through;
+      color: #64748B;
+    }
+
+    .task-row.is-done .hw-key {
+      opacity: 0.55;
+    }
+
+    /* Collapsible Phase Accordion */
+    .chevron {
+      transition: transform 0.2s ease;
+    }
+    .phase-card.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+    .phase-card.collapsed .phase-body {
+      display: none;
+    }
+
+    /* Mobile-First 2-Row 8-Step Pattern Grid (No Horizontal Scroll!) */
+    .step-row-8 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) 6px repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      align-items: center;
+    }
+
+    .step-cell {
+      height: 34px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid #232B42;
+      background: #0A0D16;
+      color: #475569;
+      user-select: none;
+    }
+
+    .step-cell.kick {
+      background: rgba(244, 114, 182, 0.22);
+      border-color: #F472B6;
+      color: #FCE7F3;
+    }
+
+    .step-cell.snare {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: #22D3EE;
+      color: #CFFAFE;
+    }
+
+    .step-cell.hat {
+      background: rgba(148, 163, 184, 0.2);
+      border-color: #94A3B8;
+      color: #F1F5F9;
+    }
+
+    .step-cell.tom {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: #FBBF24;
+      color: #FEF3C7;
+    }
+
+    .step-cell.bass {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #CFFAFE;
+    }
+
+    .step-cell.bass-accent {
+      background: rgba(244, 114, 182, 0.26);
+      border-color: #F472B6;
+      color: #FFFFFF;
+    }
+
+    .step-cell.bass-ratchet {
+      background: rgba(251, 191, 36, 0.28);
+      border-color: #FBBF24;
+      color: #FEF3C7;
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.35);
+    }
+
+    /* Quick-Jump Pill Styling */
+    .jump-pill {
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .jump-pill.is-complete {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #34D399;
+    }
+
+    /* Clean Print / PDF Stylesheet */
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        font-size: 11pt !important;
+      }
+      header.sticky {
+        position: static !important;
+        background: #FFFFFF !important;
+        border-bottom: 2px solid #CBD5E1 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 8px 0 !important;
+      }
+      .phase-card {
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        break-inside: avoid;
+        margin-bottom: 12px !important;
+      }
+      .phase-card.collapsed .phase-body {
+        display: block !important;
+      }
+      .task-row {
+        background: #FFFFFF !important;
+        border-color: #E2E8F0 !important;
+        min-height: auto !important;
+        padding: 6px 8px !important;
+      }
+      .task-checkbox {
+        border-color: #334155 !important;
+        background: #FFFFFF !important;
+        width: 18px !important;
+        height: 18px !important;
+        min-width: 18px !important;
+        min-height: 18px !important;
+      }
+      .task-checkbox:checked {
+        background: #0284C7 !important;
+        border-color: #0284C7 !important;
+      }
+      .hw-key {
+        background: #F1F5F9 !important;
+        color: #0F172A !important;
+        border-color: #94A3B8 !important;
+      }
+      .step-cell {
+        background: #F8FAFC !important;
+        border-color: #CBD5E1 !important;
+        color: #64748B !important;
+      }
+      .step-cell.kick, .step-cell.snare, .step-cell.hat, .step-cell.tom,
+      .step-cell.bass, .step-cell.bass-accent, .step-cell.bass-ratchet {
+        background: #E2E8F0 !important;
+        border-color: #0F172A !important;
+        color: #0F172A !important;
+        font-weight: 700 !important;
+      }
+      .text-\[\#94A3B8\], .text-\[\#F1F5F9\] {
+        color: #1E293B !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-white">
+
+  <!-- Compact Sticky Top Bar -->
+  <header class="sticky top-0 z-40 bg-[#0A0D16]/95 backdrop-blur-md border-b border-[#232B42]">
+    <div class="max-w-[480px] mx-auto px-3 pt-2.5 pb-2 space-y-2">
+      <!-- Row 1: Title, Progress Badge, Compact Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <img src="../../assets/app-icons/loom-8-synthwave.svg" width="18" height="18" alt="" class="shrink-0">
+          <h1 class="text-[15px] font-bold tracking-tight text-[#F1F5F9] truncate">LOOM-8 Synthwave</h1>
+          <span id="progressBadge" class="font-mono-hw text-xs font-semibold px-2 py-0.5 rounded-full bg-[#131826] border border-[#232B42] text-[#22D3EE] shrink-0">0 / 38</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0 no-print">
+          <button id="toggleAllBtn" type="button" aria-label="Collapse or expand all phases" class="px-2 py-1 rounded-lg bg-[#131826] active:bg-[#1A2133] border border-[#232B42] text-[11px] font-semibold text-[#F1F5F9]">
+            Collapse
+          </button>
+          <button id="resetBtn" type="button" class="px-2 py-1 rounded-lg bg-[#131826] active:bg-[#2A1826] border border-[#232B42] text-[11px] font-semibold text-[#94A3B8]">
+            Reset
+          </button>
+          <button id="printBtn" type="button" aria-label="Print or save PDF" class="px-2 py-1 rounded-lg bg-[#131826] active:bg-[#1A2133] border border-[#22D3EE]/40 text-[11px] font-semibold text-[#22D3EE]">
+            Print
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Slim Animated Progress Bar -->
+      <div class="h-1.5 w-full bg-[#1A2133] rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-[#22D3EE] via-[#F472B6] to-[#34D399] transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <!-- Row 3: Horizontal Quick-Jump Phase Pill Strip -->
+      <nav aria-label="Quick jump to phase" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 no-print" id="jumpBar">
+        <button type="button" data-target="phase-1" class="jump-pill font-mono-hw text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#131826] border border-[#232B42] text-[#94A3B8] active:scale-95">1. Setup</button>
+        <button type="button" data-target="phase-2" class="jump-pill font-mono-hw text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#131826] border border-[#232B42] text-[#94A3B8] active:scale-95">2. Drums</button>
+        <button type="button" data-target="phase-3" class="jump-pill font-mono-hw text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#131826] border border-[#232B42] text-[#94A3B8] active:scale-95">3. Bass</button>
+        <button type="button" data-target="phase-4" class="jump-pill font-mono-hw text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#131826] border border-[#232B42] text-[#94A3B8] active:scale-95">4. Pad</button>
+        <button type="button" data-target="phase-5" class="jump-pill font-mono-hw text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#131826] border border-[#232B42] text-[#94A3B8] active:scale-95">5. COND</button>
+        <button type="button" data-target="phase-6" class="jump-pill font-mono-hw text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#131826] border border-[#232B42] text-[#94A3B8] active:scale-95">6. Arp</button>
+        <button type="button" data-target="phase-7" class="jump-pill font-mono-hw text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#131826] border border-[#232B42] text-[#94A3B8] active:scale-95">7. Lead</button>
+        <button type="button" data-target="phase-8" class="jump-pill font-mono-hw text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#131826] border border-[#232B42] text-[#94A3B8] active:scale-95">8. FX/Mix</button>
+        <button type="button" data-target="phase-9" class="jump-pill font-mono-hw text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#131826] border border-[#232B42] text-[#94A3B8] active:scale-95">9. Song</button>
+        <button type="button" data-target="cheatsheet" class="jump-pill font-mono-hw text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#131826] border border-[#F472B6]/40 text-[#F472B6] active:scale-95">Shortcuts</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Vertical Phone Container -->
+  <main class="max-w-[480px] mx-auto px-3 py-4 space-y-3.5">
+
+    <!-- Compact Song Spec Banner -->
+    <div class="bg-[#131826] border border-[#232B42] rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs font-mono-hw text-[#94A3B8]">
+      <span>M-VAVE FM-1 • <strong class="text-[#22D3EE]">105 BPM</strong></span>
+      <span>Key: <strong class="text-[#F472B6]">Am – F – C – G</strong></span>
+    </div>
+
+    <!-- PHASE 1: Project Setup & Tempo (4 steps) -->
+    <section id="phase-1" class="phase-card bg-[#131826] border border-[#232B42] rounded-xl overflow-hidden" data-phase="phase-1">
+      <button type="button" class="phase-header w-full px-3.5 py-3.5 flex items-center justify-between gap-2 text-left active:bg-[#1A2133]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#1A2133] text-[#22D3EE] border border-[#232B42] shrink-0">01</span>
+          <h2 class="text-[15px] font-bold text-[#F1F5F9] leading-snug">Project Setup & Tempo</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#1A2133] text-[#94A3B8] border border-[#232B42]">0/4</span>
+          <svg class="chevron w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </button>
+      <div class="phase-body px-3 pb-3.5 pt-2 border-t border-[#232B42]/80 space-y-2.5">
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p1-1" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Create or clear a fresh project slot and press <span class="hw-key">SAVE</span> so you have a clean baseline.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p1-2" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Set the project tempo to <strong class="text-[#22D3EE]">105 BPM</strong> (the classic 80s outrun &amp; synthwave sweet spot).</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p1-3" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Confirm your song key is <strong class="text-[#F472B6]">A Minor</strong> (all white keys!) for the progression <strong>Am – F – C – G</strong>.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p1-4" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Check your headphone/output level. <em>Quick tip:</em> hold any button on LOOM-8 for <strong>1 second</strong> to view on-device help.</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PHASE 2: T1 — 80s Synthwave Drums (5 steps) -->
+    <section id="phase-2" class="phase-card bg-[#131826] border border-[#232B42] rounded-xl overflow-hidden" data-phase="phase-2">
+      <button type="button" class="phase-header w-full px-3.5 py-3.5 flex items-center justify-between gap-2 text-left active:bg-[#1A2133]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#1A2133] text-[#F472B6] border border-[#232B42] shrink-0">02</span>
+          <h2 class="text-[15px] font-bold text-[#F1F5F9] leading-snug">T1 — 80s Synthwave Drums</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#1A2133] text-[#94A3B8] border border-[#232B42]">0/5</span>
+          <svg class="chevron w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </button>
+      <div class="phase-body px-3 pb-3.5 pt-2 border-t border-[#232B42]/80 space-y-3">
+
+        <!-- Mobile 2-Row 16-Step Drum Grid -->
+        <div class="bg-[#0A0D16] border border-[#232B42] rounded-xl p-3 space-y-3" id="drumGridContainer"></div>
+
+        <div class="space-y-2.5">
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p2-1" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Turn <span class="hw-key hw-key-cyan">ALGORITHM</span> to <strong>T1</strong> and press <span class="hw-key">EDIT</span> to pick a punchy <strong>909 kit</strong> or custom LinnDrum / gated-snare samples (<span class="font-mono-hw text-[#22D3EE]">model: sample</span>).</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p2-2" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Press <span class="hw-key hw-key-magenta">SEQ</span>, tap <strong>Black Key 1</strong> (Kick), and light up white keys <strong>1, 5, 9, 13</strong> for a four-on-the-floor pulse.</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p2-3" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Tap <strong>Black Key 2</strong> (Snare) and light up white keys <strong>5</strong> and <strong>13</strong> for the big 80s backbeat.</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p2-4" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Tap <strong>Black Key 3</strong> (Closed Hat) and light up every odd step (<strong>1, 3, 5, 7, 9, 11, 13, 15</strong>) for driving 8th-note hats (or all 16 for high energy).</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p2-5" />
+            <span class="task-text text-[15px] text-[#F1F5F9]"><em>Optional fill:</em> Tap <strong>Black Key 4</strong> (Open Hat or Tom) and add hits on steps <strong>15–16</strong> to lead into the next bar.</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 3: T2 — Rolling 16th-Note Bass (5 steps) -->
+    <section id="phase-3" class="phase-card bg-[#131826] border border-[#232B42] rounded-xl overflow-hidden" data-phase="phase-3">
+      <button type="button" class="phase-header w-full px-3.5 py-3.5 flex items-center justify-between gap-2 text-left active:bg-[#1A2133]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#1A2133] text-[#22D3EE] border border-[#232B42] shrink-0">03</span>
+          <h2 class="text-[15px] font-bold text-[#F1F5F9] leading-snug">T2 — Rolling 16th-Note Bass</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#1A2133] text-[#94A3B8] border border-[#232B42]">0/5</span>
+          <svg class="chevron w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </button>
+      <div class="phase-body px-3 pb-3.5 pt-2 border-t border-[#232B42]/80 space-y-3">
+
+        <!-- Mobile 2-Row 16-Step Bass Grid -->
+        <div class="bg-[#0A0D16] border border-[#232B42] rounded-xl p-3 space-y-2.5" id="bassGridContainer"></div>
+
+        <div class="space-y-2.5">
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p3-1" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Turn <span class="hw-key hw-key-cyan">ALGORITHM</span> to <strong>T2</strong>, press <span class="hw-key">EDIT</span>, and select the <span class="font-mono-hw text-[#22D3EE]">knit</span> VA Super Saw engine (or a warm analog bass preset).</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p3-2" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Roll back the <strong>low-pass filter cutoff</strong> and dial in a short, punchy filter envelope so each note plucks cleanly.</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p3-3" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Press <span class="hw-key hw-key-magenta">SEQ</span>, then hold <span class="hw-key hw-key-magenta">SEQ</span> + play a low <strong>A</strong> note to latch the pitch, and release <span class="hw-key hw-key-magenta">SEQ</span>.</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p3-4" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Tap all 16 white keys (<strong>1–16</strong>) for the iconic rolling 16th-note synthwave bassline (or odd steps for an 8th-note groove).</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p3-5" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Add the classic 80s bass pickup on step <strong>15</strong>: hold white key <strong>15</strong> + press <span class="hw-key hw-key-gold">ARP</span>, set <span class="hw-key">KNOB 1</span> = <strong>ratchet</strong>, and <span class="hw-key">KNOB 2</span> = <strong>2</strong>.</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 4: T3 — Lush Juno-Style Pad (4 steps) -->
+    <section id="phase-4" class="phase-card bg-[#131826] border border-[#232B42] rounded-xl overflow-hidden" data-phase="phase-4">
+      <button type="button" class="phase-header w-full px-3.5 py-3.5 flex items-center justify-between gap-2 text-left active:bg-[#1A2133]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#1A2133] text-[#22D3EE] border border-[#232B42] shrink-0">04</span>
+          <h2 class="text-[15px] font-bold text-[#F1F5F9] leading-snug">T3 — Lush Juno-Style Pad</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#1A2133] text-[#94A3B8] border border-[#232B42]">0/4</span>
+          <svg class="chevron w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </button>
+      <div class="phase-body px-3 pb-3.5 pt-2 border-t border-[#232B42]/80 space-y-2.5">
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p4-1" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Turn <span class="hw-key hw-key-cyan">ALGORITHM</span> to <strong>T3</strong>, press <span class="hw-key">EDIT</span>, and pick a lush <span class="font-mono-hw text-[#22D3EE]">knit</span> Super Saw or imported <strong>Juno-106 / Prophet-5</strong> pad preset.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p4-2" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Set a slower <strong>Attack</strong> and warm <strong>Release</strong> so chords bloom smoothly without harsh clicks.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p4-3" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Press <span class="hw-key hw-key-magenta">SEQ</span>, hold <span class="hw-key hw-key-magenta">SEQ</span> + play <strong>A–C–E</strong> (or C–E–G root shape), release <span class="hw-key hw-key-magenta">SEQ</span>, and tap white key <strong>1</strong>.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p4-4" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Hold white key <strong>1</strong> and press white key <strong>16</strong> to stretch/tie the chord across the entire bar.</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PHASE 5: COND — 4-Bar Conductor Progression (4 steps) -->
+    <section id="phase-5" class="phase-card bg-[#131826] border border-[#232B42] rounded-xl overflow-hidden" data-phase="phase-5">
+      <button type="button" class="phase-header w-full px-3.5 py-3.5 flex items-center justify-between gap-2 text-left active:bg-[#1A2133]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#1A2133] text-[#F472B6] border border-[#232B42] shrink-0">05</span>
+          <h2 class="text-[15px] font-bold text-[#F1F5F9] leading-snug">COND — 4-Bar Progression</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#1A2133] text-[#94A3B8] border border-[#232B42]">0/4</span>
+          <svg class="chevron w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </button>
+      <div class="phase-body px-3 pb-3.5 pt-2 border-t border-[#232B42]/80 space-y-3">
+
+        <!-- 2x2 Mobile Conductor Chord Card Grid -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-[#0A0D16] border border-[#F472B6]/45 rounded-xl p-3">
+            <div class="flex items-center justify-between text-[11px] font-mono-hw text-[#94A3B8]">
+              <span>BAR 1</span>
+              <span class="text-[#F472B6] font-bold">STEP 1</span>
+            </div>
+            <div class="text-lg font-bold text-[#F1F5F9] mt-0.5">Am <span class="text-xs font-normal text-[#94A3B8]">(i)</span></div>
+            <div class="text-xs font-mono-hw text-[#22D3EE] mt-1">Keys: A – C – E</div>
+          </div>
+
+          <div class="bg-[#0A0D16] border border-[#232B42] rounded-xl p-3">
+            <div class="flex items-center justify-between text-[11px] font-mono-hw text-[#94A3B8]">
+              <span>BAR 2</span>
+              <span class="text-[#22D3EE] font-bold">STEP 5</span>
+            </div>
+            <div class="text-lg font-bold text-[#F1F5F9] mt-0.5">F <span class="text-xs font-normal text-[#94A3B8]">(VI)</span></div>
+            <div class="text-xs font-mono-hw text-[#22D3EE] mt-1">Keys: F – A – C</div>
+          </div>
+
+          <div class="bg-[#0A0D16] border border-[#232B42] rounded-xl p-3">
+            <div class="flex items-center justify-between text-[11px] font-mono-hw text-[#94A3B8]">
+              <span>BAR 3</span>
+              <span class="text-[#22D3EE] font-bold">STEP 9</span>
+            </div>
+            <div class="text-lg font-bold text-[#F1F5F9] mt-0.5">C <span class="text-xs font-normal text-[#94A3B8]">(III)</span></div>
+            <div class="text-xs font-mono-hw text-[#22D3EE] mt-1">Keys: C – E – G</div>
+          </div>
+
+          <div class="bg-[#0A0D16] border border-[#232B42] rounded-xl p-3">
+            <div class="flex items-center justify-between text-[11px] font-mono-hw text-[#94A3B8]">
+              <span>BAR 4</span>
+              <span class="text-[#22D3EE] font-bold">STEP 13</span>
+            </div>
+            <div class="text-lg font-bold text-[#F1F5F9] mt-0.5">G <span class="text-xs font-normal text-[#94A3B8]">(VII)</span></div>
+            <div class="text-xs font-mono-hw text-[#22D3EE] mt-1">Keys: G – B – D</div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p5-1" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Turn <span class="hw-key hw-key-cyan">ALGORITHM</span> past T8 to <span class="hw-key hw-key-magenta">COND</span>. Each step equals 1 beat, so 16 steps = 4 full bars.</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p5-2" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Hold <span class="hw-key hw-key-magenta">SEQ</span> + play <strong>A–C–E</strong>, release, and tap <strong>Step 1</strong>. Repeat for <strong>F</strong> (F–A–C) on <strong>Step 5</strong>.</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p5-3" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Program <strong>C</strong> (C–E–G) on <strong>Step 9</strong> and <strong>G</strong> (G–B–D) on <strong>Step 13</strong>.</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p5-4" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Press <span class="hw-key hw-key-magenta">PLAY</span> twice to restart from Bar 1 and verify that T2 Bass and T3 Pad transpose together in sync.</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 6: T4 — Sparkling 80s Arpeggio (4 steps) -->
+    <section id="phase-6" class="phase-card bg-[#131826] border border-[#232B42] rounded-xl overflow-hidden" data-phase="phase-6">
+      <button type="button" class="phase-header w-full px-3.5 py-3.5 flex items-center justify-between gap-2 text-left active:bg-[#1A2133]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#1A2133] text-[#22D3EE] border border-[#232B42] shrink-0">06</span>
+          <h2 class="text-[15px] font-bold text-[#F1F5F9] leading-snug">T4 — Sparkling 80s Arpeggio</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#1A2133] text-[#94A3B8] border border-[#232B42]">0/4</span>
+          <svg class="chevron w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </button>
+      <div class="phase-body px-3 pb-3.5 pt-2 border-t border-[#232B42]/80 space-y-2.5">
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p6-1" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Turn <span class="hw-key hw-key-cyan">ALGORITHM</span> to <strong>T4</strong>, press <span class="hw-key">EDIT</span>, and choose a bright <span class="font-mono-hw text-[#22D3EE]">rayon</span> (2-op FM bell/pluck) or <span class="font-mono-hw text-[#22D3EE]">jacquard</span> (wavetable) preset.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p6-2" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Open <span class="hw-key hw-key-magenta">SEQ</span> and enter an upward/alternating 16th-note motif—or press <span class="hw-key hw-key-gold">ARP</span> to enable Arpeggiator mode synced to <span class="hw-key hw-key-magenta">COND</span>.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p6-3" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Keep the note decay short and crisp so the arpeggio sparkles above the pad without muddying the midrange.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p6-4" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Hold 1–2 accent steps + press <span class="hw-key hw-key-gold">ARP</span> to add subtle <strong>chance</strong> or <strong>cycle</strong> Tricks so the pattern evolves over 4 bars.</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PHASE 7: T5 — Nostalgic Lead Melody (4 steps) -->
+    <section id="phase-7" class="phase-card bg-[#131826] border border-[#232B42] rounded-xl overflow-hidden" data-phase="phase-7">
+      <button type="button" class="phase-header w-full px-3.5 py-3.5 flex items-center justify-between gap-2 text-left active:bg-[#1A2133]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#1A2133] text-[#F472B6] border border-[#232B42] shrink-0">07</span>
+          <h2 class="text-[15px] font-bold text-[#F1F5F9] leading-snug">T5 — Nostalgic Lead Melody</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#1A2133] text-[#94A3B8] border border-[#232B42]">0/4</span>
+          <svg class="chevron w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </button>
+      <div class="phase-body px-3 pb-3.5 pt-2 border-t border-[#232B42]/80 space-y-2.5">
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p7-1" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Turn <span class="hw-key hw-key-cyan">ALGORITHM</span> to <strong>T5</strong>, press <span class="hw-key">EDIT</span>, and pick a singing <span class="font-mono-hw text-[#22D3EE]">knit</span> or <span class="font-mono-hw text-[#22D3EE]">jacquard</span> lead with slight glide &amp; vibrato.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p7-2" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Press <span class="hw-key hw-key-magenta">SEQ</span> and jam or step-enter a sparse, memorable hook over your 4-bar <span class="font-mono-hw text-[#F472B6]">Am–F–C–G</span> cycle.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p7-3" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Hold any step + tap a later white key to tie expressive long notes that soar over the chord changes.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p7-4" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Hold a step + press <span class="hw-key">OCT−</span> / <span class="hw-key">OCT+</span> to micro-nudge timing for a natural, human-played feel.</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PHASE 8: Mix, FX & Synthwave Glue (4 steps) -->
+    <section id="phase-8" class="phase-card bg-[#131826] border border-[#232B42] rounded-xl overflow-hidden" data-phase="phase-8">
+      <button type="button" class="phase-header w-full px-3.5 py-3.5 flex items-center justify-between gap-2 text-left active:bg-[#1A2133]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#1A2133] text-[#22D3EE] border border-[#232B42] shrink-0">08</span>
+          <h2 class="text-[15px] font-bold text-[#F1F5F9] leading-snug">Mix, FX &amp; Synthwave Glue</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#1A2133] text-[#94A3B8] border border-[#232B42]">0/4</span>
+          <svg class="chevron w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </button>
+      <div class="phase-body px-3 pb-3.5 pt-2 border-t border-[#232B42]/80 space-y-2.5">
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p8-1" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Press <span class="hw-key hw-key-cyan">FX</span> to dial in Chorus, Stereo Delay, and Lush Reverb sends—give generous gated/hall reverb to <strong>T1 Snare &amp; T5 Lead</strong>, and lush chorus to <strong>T3 Pad</strong>.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p8-2" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Dial in <strong>Master Tape Color</strong> and the <strong>Master Compressor</strong> for warm 1984 cassette saturation and cohesive mix glue.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p8-3" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Engage Master <strong class="text-[#F472B6]">Pump</strong> (sidechain ducking) so your pads, bass, and arps breathe against the four-on-the-floor kick.</span>
+        </label>
+        <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+          <input type="checkbox" class="task-checkbox" data-task-id="p8-4" />
+          <span class="task-text text-[15px] text-[#F1F5F9]">Audition live punch-in <strong class="text-[#FBBF24]">Throws</strong>: press <span class="hw-key hw-key-cyan">FX</span> → <span class="hw-key">SELECT</span> to Throws (left white keys = drum builds/stutters, right white keys = synth effects).</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PHASE 9: Scenes, Song Arrangement & Save (4 steps) -->
+    <section id="phase-9" class="phase-card bg-[#131826] border border-[#232B42] rounded-xl overflow-hidden" data-phase="phase-9">
+      <button type="button" class="phase-header w-full px-3.5 py-3.5 flex items-center justify-between gap-2 text-left active:bg-[#1A2133]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#1A2133] text-[#F472B6] border border-[#232B42] shrink-0">09</span>
+          <h2 class="text-[15px] font-bold text-[#F1F5F9] leading-snug">Scenes, Arrangement &amp; Save</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#1A2133] text-[#94A3B8] border border-[#232B42]">0/4</span>
+          <svg class="chevron w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </button>
+      <div class="phase-body px-3 pb-3.5 pt-2 border-t border-[#232B42]/80 space-y-3">
+
+        <!-- Stacked Vertical 5-Scene Blueprint Cards -->
+        <div class="space-y-2" id="sceneBlueprintContainer"></div>
+
+        <div class="space-y-2.5">
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p9-1" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Press <span class="hw-key hw-key-cyan">HOME</span> to open the Arrange page and copy Scene 1 across Scenes 1–5 (press white keys <strong>2–5</strong>).</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p9-2" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Select each Scene and use the <strong>Black Keys</strong> to mute/unmute T1–T5 matching the 5-Scene Blueprint above.</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p9-3" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Chain Scenes 1 → 2 → 3 → 4 → 5 into a full Song and press <span class="hw-key hw-key-magenta">PLAY</span> to audition the complete arrangement.</span>
+          </label>
+          <label class="task-row flex items-start gap-3 p-3 rounded-xl bg-[#0A0D16] border border-[#232B42] cursor-pointer">
+            <input type="checkbox" class="task-checkbox" data-task-id="p9-4" />
+            <span class="task-text text-[15px] text-[#F1F5F9]">Press <span class="hw-key hw-key-gold">SAVE</span> to store your finished synthwave track to memory!</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM COLLAPSIBLE CARD: LOOM-8 Quick Shortcut Cheat Sheet -->
+    <section id="cheatsheet" class="phase-card bg-[#131826] border border-[#232B42] rounded-xl overflow-hidden" data-phase="cheatsheet">
+      <button type="button" class="phase-header w-full px-3.5 py-3.5 flex items-center justify-between gap-2 text-left active:bg-[#1A2133]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#F472B6]/15 text-[#F472B6] border border-[#F472B6]/35 shrink-0">REF</span>
+          <h2 class="text-[15px] font-bold text-[#F1F5F9] leading-snug">LOOM-8 Quick Shortcut Cheat Sheet</h2>
+        </div>
+        <svg class="chevron w-4 h-4 text-[#94A3B8] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+      <div class="phase-body px-3 pb-3.5 pt-2 border-t border-[#232B42]/80 divide-y divide-[#232B42]/70 text-sm">
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">Switch Track</span>
+          <div><span class="hw-key hw-key-cyan">ALGORITHM</span></div>
+        </div>
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">Preview &amp; Latch Note / Chord</span>
+          <div>Hold <span class="hw-key hw-key-magenta">SEQ</span> + Play Keys</div>
+        </div>
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">Stretch / Tie Note</span>
+          <div>Hold Step + Later White Key</div>
+        </div>
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">Step Tricks / Ratchet</span>
+          <div>Hold Step + <span class="hw-key hw-key-gold">ARP</span></div>
+        </div>
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">Nudge Step Timing</span>
+          <div>Hold Step + <span class="hw-key">OCT−</span> / <span class="hw-key">OCT+</span></div>
+        </div>
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">Conductor Track</span>
+          <div><span class="hw-key hw-key-cyan">ALGORITHM</span> past T8 → <span class="hw-key hw-key-magenta">COND</span></div>
+        </div>
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">Arrange / Scenes</span>
+          <div><span class="hw-key hw-key-cyan">HOME</span></div>
+        </div>
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">Mute Track in Scene</span>
+          <div><span class="hw-key hw-key-cyan">HOME</span> → Black Keys</div>
+        </div>
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">Punch-in Throws</span>
+          <div><span class="hw-key hw-key-cyan">FX</span> → <span class="hw-key">SELECT</span> to Throws</div>
+        </div>
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">Save Project</span>
+          <div><span class="hw-key hw-key-gold">SAVE</span></div>
+        </div>
+        <div class="py-2.5 flex flex-col gap-1">
+          <span class="text-[#94A3B8] text-xs font-semibold uppercase tracking-wide">On-Device Help</span>
+          <div>Hold any button for <strong>1 second</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer with Optional Keep Screen Awake Toggle -->
+    <footer class="pt-2 pb-8 text-center space-y-3">
+      <div id="wakeLockWrapper" class="flex justify-center no-print">
+        <button id="wakeLockBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#131826] border border-[#232B42] text-xs font-medium text-[#94A3B8] active:scale-95 transition">
+          <span id="wakeLockDot" class="w-2 h-2 rounded-full bg-[#475569]"></span>
+          <span id="wakeLockLabel">Keep Screen Awake: Off</span>
+        </button>
+      </div>
+      <p class="text-[11px] text-[#64748B] font-mono-hw">
+        Progress auto-saves locally on your device.
+      </p>
+      <a class="no-print inline-block text-xs text-[#22D3EE] underline" href="./index.html">Back to Alex OS Music</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const CHECK_STORAGE_KEY = 'loom8_mobile_checklist_v3';
+      const COLLAPSE_STORAGE_KEY = 'loom8_mobile_collapsed_v3';
+
+      // Helper: Build a mobile-friendly 2-row 8-step grid (1-4 | 5-8 and 9-12 | 13-16)
+      function renderTwoRowSteps(stepClassFn) {
+        const buildRow = (start) => {
+          let html = '<div class="step-row-8">';
+          for (let i = 0; i < 8; i++) {
+            if (i === 4) html += '<div></div>'; // clean beat-group spacer
+            const stepNum = start + i;
+            const cls = stepClassFn(stepNum);
+            html += `<div class="step-cell ${cls}">${stepNum}</div>`;
+          }
+          html += '</div>';
+          return html;
+        };
+        return `<div class="space-y-1.5">${buildRow(1)}${buildRow(9)}</div>`;
+      }
+
+      // 1. Render Mobile 2-Row Drum Grid
+      const drumContainer = document.getElementById('drumGridContainer');
+      const drumTracks = [
+        { name: 'Kick (BK 1)', color: 'text-[#F472B6]', steps: [1, 5, 9, 13], cls: 'kick' },
+        { name: 'Snare (BK 2)', color: 'text-[#22D3EE]', steps: [5, 13], cls: 'snare' },
+        { name: 'Closed Hat (BK 3)', color: 'text-[#CBD5E1]', steps: [1, 3, 5, 7, 9, 11, 13, 15], cls: 'hat' },
+        { name: 'Open Hat / Tom (BK 4)', color: 'text-[#FBBF24]', steps: [15, 16], cls: 'tom' }
+      ];
+
+      drumContainer.innerHTML = `
+        <div class="text-[11px] font-mono-hw uppercase tracking-wider text-[#94A3B8]">T1 Drum Pattern (Steps 1–8 / 9–16)</div>
+        ${drumTracks.map(t => `
+          <div class="space-y-1">
+            <div class="text-xs font-mono-hw font-semibold ${t.color}">${t.name}</div>
+            ${renderTwoRowSteps(s => t.steps.includes(s) ? t.cls : '')}
+          </div>
+        `).join('')}
+      `;
+
+      // 2. Render Mobile 2-Row Bass Grid
+      const bassContainer = document.getElementById('bassGridContainer');
+      bassContainer.innerHTML = `
+        <div class="text-[11px] font-mono-hw uppercase tracking-wider text-[#94A3B8]">T2 Rolling Bass (Steps 1–8 / 9–16)</div>
+        ${renderTwoRowSteps(s => {
+          if (s === 15) return 'bass-ratchet';
+          if ([1, 5, 9, 13].includes(s)) return 'bass-accent';
+          return 'bass';
+        })}
+        <div class="flex flex-wrap gap-x-3 gap-y-1 pt-1 text-[11px] text-[#94A3B8]">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#F472B6]/40 border border-[#F472B6]"></span>Beat Accent</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#22D3EE]/30 border border-[#22D3EE]"></span>16th Roll</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#FBBF24]/40 border border-[#FBBF24]"></span>Step 15 Ratchet ×2</span>
+        </div>
+      `;
+
+      // 3. Render Stacked Vertical 5-Scene Blueprint Cards
+      const scenes = [
+        { num: 'S1', name: 'Intro', bars: '4 bars', active: ['T3', 'T4'], note: 'Atmospheric pad & sparkling arp; filter gently opening.' },
+        { num: 'S2', name: 'Verse', bars: '8 bars', active: ['T1', 'T2', 'T3'], note: 'Driving drums & rolling bass lock in beneath the pad.' },
+        { num: 'S3', name: 'Build', bars: '4 bars', active: ['T1', 'T2', 'T3', 'T4'], note: 'Bring in T4 arp + live drum Throw fills into the chorus.' },
+        { num: 'S4', name: 'Chorus', bars: '8 bars', active: ['T1', 'T2', 'T3', 'T4', 'T5'], note: 'Full synthwave energy with soaring T5 lead & Pump active.' },
+        { num: 'S5', name: 'Outro', bars: '4 bars', active: ['T3', 'T4'], note: 'Drop drums & bass; fade out on nostalgic pad and arp.' }
+      ];
+      const allTracks = ['T1', 'T2', 'T3', 'T4', 'T5'];
+
+      document.getElementById('sceneBlueprintContainer').innerHTML = scenes.map(sc => {
+        const pills = allTracks.map(t => {
+          const on = sc.active.includes(t);
+          return on
+            ? `<span class="font-mono-hw text-[11px] font-bold px-2 py-0.5 rounded bg-[#22D3EE]/15 text-[#22D3EE] border border-[#22D3EE]/40">${t}</span>`
+            : `<span class="font-mono-hw text-[11px] px-2 py-0.5 rounded bg-[#131826] text-[#475569] border border-[#232B42] line-through">${t}</span>`;
+        }).join('');
+
+        return `
+          <div class="bg-[#0A0D16] border border-[#232B42] rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-hw text-xs font-bold px-2 py-0.5 rounded bg-[#F472B6]/15 text-[#F472B6] border border-[#F472B6]/35">${sc.num}</span>
+                <span class="font-bold text-sm text-[#F1F5F9]">${sc.name}</span>
+              </div>
+              <span class="font-mono-hw text-xs text-[#94A3B8]">${sc.bars}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${pills}</div>
+            <p class="text-xs text-[#94A3B8] leading-relaxed m-0">${sc.note}</p>
+          </div>
+        `;
+      }).join('');
+
+      // 4. LocalStorage State Management (Checkboxes & Collapsed Sections)
+      const checkboxes = Array.from(document.querySelectorAll('.task-checkbox'));
+      const phaseCards = Array.from(document.querySelectorAll('.phase-card'));
+
+      let savedChecks = {};
+      let savedCollapsed = {};
+      try {
+        savedChecks = JSON.parse(localStorage.getItem(CHECK_STORAGE_KEY) || '{}');
+        savedCollapsed = JSON.parse(localStorage.getItem(COLLAPSE_STORAGE_KEY) || '{}');
+      } catch (e) {}
+
+      function persistChecks() {
+        const obj = {};
+        checkboxes.forEach(cb => { if (cb.checked) obj[cb.dataset.taskId] = true; });
+        try { localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
+      }
+
+      function persistCollapsed() {
+        const obj = {};
+        phaseCards.forEach(card => {
+          if (card.classList.contains('collapsed')) obj[card.dataset.phase] = true;
+        });
+        try { localStorage.setItem(COLLAPSE_STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
+      }
+
+      function updateProgressUI() {
+        const total = checkboxes.length;
+        let done = 0;
+
+        checkboxes.forEach(cb => {
+          const row = cb.closest('.task-row');
+          if (cb.checked) {
+            done++;
+            row.classList.add('is-done');
+          } else {
+            row.classList.remove('is-done');
+          }
+        });
+
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        document.getElementById('progressBadge').textContent = `${done} / ${total}`;
+        document.getElementById('progressBar').style.width = `${pct}%`;
+
+        // Update per-phase badges & quick-jump pills
+        phaseCards.forEach(card => {
+          const badge = card.querySelector('.phase-badge');
+          if (!badge) return;
+          const phaseBoxes = card.querySelectorAll('.task-checkbox');
+          const pTotal = phaseBoxes.length;
+          const pDone = Array.from(phaseBoxes).filter(c => c.checked).length;
+          const isComplete = pDone === pTotal && pTotal > 0;
+
+          if (isComplete) {
+            badge.textContent = `✓ ${pDone}/${pTotal}`;
+            badge.className = 'phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/45 font-bold';
+          } else {
+            badge.textContent = `${pDone}/${pTotal}`;
+            badge.className = 'phase-badge font-mono-hw text-xs px-2 py-0.5 rounded-full bg-[#1A2133] text-[#94A3B8] border border-[#232B42]';
+          }
+
+          // Update matching quick-jump pill
+          const pill = document.querySelector(`.jump-pill[data-target="${card.id}"]`);
+          if (pill) {
+            if (!pill.dataset.baseLabel) pill.dataset.baseLabel = pill.textContent;
+            if (isComplete) {
+              pill.classList.add('is-complete');
+              pill.textContent = `✓ ${pill.dataset.baseLabel}`;
+            } else {
+              pill.classList.remove('is-complete');
+              pill.textContent = pill.dataset.baseLabel;
+            }
+          }
+        });
+      }
+
+      // Initialize checkboxes
+      checkboxes.forEach(cb => {
+        cb.checked = Boolean(savedChecks[cb.dataset.taskId]);
+        cb.addEventListener('change', () => {
+          persistChecks();
+          updateProgressUI();
+        });
+      });
+
+      // Initialize collapsed state
+      phaseCards.forEach(card => {
+        if (savedCollapsed[card.dataset.phase]) {
+          card.classList.add('collapsed');
+        }
+        const header = card.querySelector('.phase-header');
+        header.addEventListener('click', () => {
+          card.classList.toggle('collapsed');
+          persistCollapsed();
+          syncToggleAllBtn();
+        });
+      });
+
+      // Expand / Collapse All
+      const toggleAllBtn = document.getElementById('toggleAllBtn');
+      function syncToggleAllBtn() {
+        const allCollapsed = phaseCards.every(c => c.classList.contains('collapsed'));
+        toggleAllBtn.textContent = allCollapsed ? 'Expand' : 'Collapse';
+      }
+
+      toggleAllBtn.addEventListener('click', () => {
+        const allCollapsed = phaseCards.every(c => c.classList.contains('collapsed'));
+        phaseCards.forEach(c => c.classList.toggle('collapsed', !allCollapsed));
+        persistCollapsed();
+        syncToggleAllBtn();
+      });
+
+      syncToggleAllBtn();
+      updateProgressUI();
+
+      // 5. Quick-Jump Phase Pills (Auto-expands target phase & smooth scrolls)
+      document.querySelectorAll('.jump-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const target = document.getElementById(pill.dataset.target);
+          if (!target) return;
+          if (target.classList.contains('collapsed')) {
+            target.classList.remove('collapsed');
+            persistCollapsed();
+            syncToggleAllBtn();
+          }
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // 6. Safe 2-Click Reset Button ("Reset" -> "Sure?")
+      const resetBtn = document.getElementById('resetBtn');
+      let resetArmed = false;
+      let resetTimer = null;
+
+      resetBtn.addEventListener('click', () => {
+        if (!resetArmed) {
+          resetArmed = true;
+          resetBtn.textContent = 'Sure?';
+          resetBtn.classList.add('border-[#F472B6]', 'text-[#F472B6]');
+          resetTimer = setTimeout(() => {
+            resetArmed = false;
+            resetBtn.textContent = 'Reset';
+            resetBtn.classList.remove('border-[#F472B6]', 'text-[#F472B6]');
+          }, 3000);
+        } else {
+          clearTimeout(resetTimer);
+          resetArmed = false;
+          resetBtn.textContent = 'Reset';
+          resetBtn.classList.remove('border-[#F472B6]', 'text-[#F472B6]');
+          checkboxes.forEach(cb => { cb.checked = false; });
+          persistChecks();
+          updateProgressUI();
+        }
+      });
+
+      // 7. Print / PDF Button
+      document.getElementById('printBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      // 8. Optional Wake Lock API ("Keep Screen Awake")
+      const wakeBtn = document.getElementById('wakeLockBtn');
+      const wakeDot = document.getElementById('wakeLockDot');
+      const wakeLabel = document.getElementById('wakeLockLabel');
+      let wakeLock = null;
+
+      if (!('wakeLock' in navigator)) {
+        document.getElementById('wakeLockWrapper').style.display = 'none';
+      } else {
+        async function setWakeLock(enable) {
+          try {
+            if (enable) {
+              wakeLock = await navigator.wakeLock.request('screen');
+              wakeDot.className = 'w-2 h-2 rounded-full bg-[#34D399]';
+              wakeLabel.textContent = 'Keep Screen Awake: On';
+              wakeBtn.classList.add('border-[#34D399]/50', 'text-[#34D399]');
+              wakeLock.addEventListener('release', () => {
+                wakeLock = null;
+                wakeDot.className = 'w-2 h-2 rounded-full bg-[#475569]';
+                wakeLabel.textContent = 'Keep Screen Awake: Off';
+                wakeBtn.classList.remove('border-[#34D399]/50', 'text-[#34D399]');
+              });
+            } else if (wakeLock) {
+              await wakeLock.release();
+              wakeLock = null;
+            }
+          } catch (err) {
+            wakeLock = null;
+          }
+        }
+
+        wakeBtn.addEventListener('click', () => {
+          setWakeLock(!wakeLock);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
