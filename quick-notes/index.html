@@ -11,12 +11,16 @@
   <script src="../assets/quick-notes-format.js" defer></script>
   <script src="../assets/quick-notes-editor.js" defer></script>
   <script src="../assets/quick-notes-cloud.mjs" type="module"></script>
+  <link rel="stylesheet" href="../assets/app-icons.css">
 </head>
 <body class="quick-notes-page">
   <a class="skip-link" href="#markdown">Skip to editor</a>
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">A</span>Alex OS</a>
+      <div class="note-identity">
+        <a class="brand" href="../index.html" aria-label="Alex OS home"><span class="brand-mark" aria-hidden="true">A</span></a>
+        <h1><img class="app-icon app-title-icon" src="../assets/app-icons/quick-notes.svg" width="24" height="24" alt="">Quick Notes</h1>
+      </div>
       <div class="note-header-actions">
         <button id="notes-toggle" class="note-action" type="button" aria-controls="note-sidebar" aria-expanded="false">Notes</button>
         <button id="new-note" class="note-action" type="button">New note</button>
@@ -24,7 +28,6 @@
     </div>
   </header>
   <main class="wrap notes-workspace" id="main">
-    <h1 class="sr-only">Quick Notes</h1>
     <aside id="note-sidebar" class="note-drawer" aria-labelledby="saved-notes" hidden>
       <h2 id="saved-notes" tabindex="-1">All notes</h2>
       <label class="sr-only" for="note-search">Search notes</label>

@@ -265,6 +265,7 @@ a.mrow:hover{background:var(--bg-hover)}
 .toast.danger{background:var(--danger);color:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
+  <link rel="stylesheet" href="assets/app-icons.css">
 </head>
 <body>
 <div id="app"></div>
@@ -471,7 +472,7 @@ function view(){
   if(!S.leagueLoaded)return `<div class="center"><div class="muted">Cargando la liga…</div></div>`;
   if(!players().length){
     if(IS_OWNER)return shell(configView(true),'config');
-    return `<div class="center"><div class="card login"><h1 class="title">${esc(leagueName())}</h1><p class="muted">La liga todavía no está configurada.</p></div></div>`;
+    return `<div class="center"><div class="card login"><h1 class="title"><img class="app-icon app-title-icon" src="assets/app-icons/padel-league.svg" width="36" height="36" alt="">${esc(leagueName())}</h1><p class="muted">La liga todavía no está configurada.</p></div></div>`;
   }
   if(!P(ME))return loginView();
   const r=route();let body;
@@ -486,18 +487,18 @@ function shell(body,active){
   if(MODE==='local')banners+=`<div class="banner">${ic('info')}<span>Modo local: los datos solo se guardan en este navegador. Abierta como página de Claude, la liga se comparte con todos los jugadores.</span></div>`;
   if(S.stale)banners+=`<div class="banner">${ic('info')}<span>No se puede conectar con la base de datos todavía. Lo que ves puede no estar al día.</span></div>`;
   if(MODE==='shared'&&(CAN_WRITE===false||DENIED))banners+=`<div class="banner">${ic('info')}<span>Solo lectura: para chatear, votar fechas y meter resultados, pide que te inviten a esta página como editor.</span></div>`;
-  return `<div class="shell"><aside class="sidenav"><div class="brand"><span class="label">${esc(leagueName())}</span>${me?`<button class="iconbtn mobile-only" data-act="logout" aria-label="Salir">${ic('logout')}</button>`:''}</div><nav class="nav" aria-label="Secciones">${nav}</nav>
+  return `<div class="shell"><aside class="sidenav"><div class="brand"><span class="label"><img class="app-icon app-title-icon" src="assets/app-icons/padel-league.svg" width="22" height="22" alt="">${esc(leagueName())}</span>${me?`<button class="iconbtn mobile-only" data-act="logout" aria-label="Salir">${ic('logout')}</button>`:''}</div><nav class="nav" aria-label="Secciones">${nav}</nav>
   ${me?`<div class="who"><span class="av lg">${initials(me)}</span><div class="grow"><div class="label">${esc(me.name)}</div><div class="caption muted">${T(me.team)?'Pareja '+T(me.team).num+(sideLabel(me)?' · '+sideLabel(me).toLowerCase():''):'Jugador'}</div></div><button class="iconbtn" data-act="logout" aria-label="Salir">${ic('logout')}</button></div>`:''}</aside>
   <main>${banners}${body}</main></div>`;
 }
-function noDbView(){return `<div class="center"><div class="card login"><h1 class="title">${esc(leagueName())}</h1><p class="muted">No se puede abrir la base de datos de la liga. Inicia sesión en claude.ai con la cuenta con la que te invitaron y vuelve a abrir el enlace.</p><button class="btn" data-act="golocal">Probar en este navegador</button></div></div>`}
+function noDbView(){return `<div class="center"><div class="card login"><h1 class="title"><img class="app-icon app-title-icon" src="assets/app-icons/padel-league.svg" width="36" height="36" alt="">${esc(leagueName())}</h1><p class="muted">No se puede abrir la base de datos de la liga. Inicia sesión en claude.ai con la cuenta con la que te invitaron y vuelve a abrir el enlace.</p><button class="btn" data-act="golocal">Probar en este navegador</button></div></div>`}
 
 /* ---------- login ---------- */
 function loginView(){
   const ps=players().slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
   return `<div class="center"><form class="card login" onsubmit="return false">
   <div class="id">Acceso jugadores</div>
-  <h1 class="title">${esc(leagueName())}</h1>
+  <h1 class="title"><img class="app-icon app-title-icon" src="assets/app-icons/padel-league.svg" width="36" height="36" alt="">${esc(leagueName())}</h1>
   <p class="muted">Entra con tu nombre y tu número de móvil como contraseña.</p>
   <label class="field"><span class="label">Jugador</span><select id="lg-pid"><option value="">Elige tu nombre</option>${ps.map(p=>`<option value="${p.id}" ${LOGIN.pid===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
   <label class="field"><span class="label">Teléfono</span><input id="lg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 00 00 00" value="${esc(LOGIN.phone)}"></label>

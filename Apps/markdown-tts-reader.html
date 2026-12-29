@@ -209,13 +209,14 @@
     .language-status { text-align: left; }
   }
 </style>
+  <link rel="stylesheet" href="../assets/app-icons.css">
 </head>
 <body>
 <div class="container">
   <div id="header">
     <div class="header-row">
       <div class="header-copy">
-        <h1 data-i18n="heading">📄 Markdown Reader</h1>
+        <h1><img class="app-icon app-title-icon" src="../assets/app-icons/markdown-reader.svg" width="36" height="36" alt=""><span data-i18n="heading">Markdown Reader</span></h1>
         <p data-i18n="intro" style="color:#6b7280;font-size:0.95rem;">Paste markdown or drop a Markdown file, render it, then use Edge's Read Aloud to listen.</p>
       </div>
       <div class="language-control">
@@ -255,7 +256,7 @@
 const translations = {
   en: {
     pageTitle: 'Markdown Reader',
-    heading: '📄 Markdown Reader',
+    heading: 'Markdown Reader',
     intro: "Paste markdown or drop a Markdown file, render it, then use Edge's Read Aloud to listen.",
     tip: 'To activate <strong>Read Aloud</strong> in Edge: press <strong>Ctrl + Shift + U</strong>, or right-click anywhere on the page and choose <strong>"Read aloud"</strong>.',
     languageGroup: 'Content language',
@@ -272,7 +273,7 @@ const translations = {
   },
   es: {
     pageTitle: 'Lector de Markdown',
-    heading: '📄 Lector de Markdown',
+    heading: 'Lector de Markdown',
     intro: 'Pega texto Markdown o suelta un archivo Markdown, procésalo y usa Leer en voz alta de Edge para escucharlo.',
     tip: 'Para activar <strong>Leer en voz alta</strong> en Edge, pulsa <strong>Ctrl + Mayús + U</strong> o haz clic con el botón derecho en la página y selecciona <strong>«Leer en voz alta»</strong>.',
     languageGroup: 'Idioma del contenido',

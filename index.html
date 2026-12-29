@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./assets/alex-os.css">
   <script src="./assets/home.js" defer></script>
   <script src="./assets/home-account.mjs" type="module"></script>
+  <link rel="stylesheet" href="assets/app-icons.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -16,7 +17,7 @@
     <div class="wrap">
       <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">A</span>Alex OS</a>
       <div class="workspace-actions">
-        <a class="button" href="./quick-notes/index.html">Quick Notes</a>
+        <a class="button" href="./quick-notes/index.html"><img class="app-icon" src="assets/app-icons/quick-notes.svg" width="20" height="20" alt="">Quick Notes</a>
         <button class="button" id="workspace-account" type="button" hidden>Sign in</button>
       </div>
     </div>
@@ -50,12 +51,40 @@
       <section class="panel" data-section="projects">
         <h2 class="panel-title"><a href="./projects/index.html">Projects<span class="arrow" aria-hidden="true">→</span></a></h2>
         <ul class="items">
-        <li data-search="Projects Shelf Books Films Series"><a class="item-link" href="./projects/shelf/index.html"><span>Shelf<span class="item-detail">Books, films and series</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
-        <li data-search="Projects Music Piano Tab Reader MIDI Chord Sheet MP3 Learn SLOOP 3 (No Install) Ten Song Tutorials for SLOOP 3 M-VAVE FM-1 Music Discovery album listening list checklist cover art MusicBrainz Koala Sampler Course Koala Song Tutorials beatmaking sequencing"><a class="item-link" href="./projects/music/index.html"><span>Music<span class="item-detail">Music Discovery · Koala Sampler Course · Koala Song Tutorials</span></span><span class="arrow" aria-hidden="true">→</span></a></li>
-        <li data-search="Projects Games Cyberpunk 2077 Stealth Netrunner Checklist"><a class="item-link" href="./projects/games/index.html"><span>Games</span><span class="arrow" aria-hidden="true">→</span></a></li>
-        <li data-search="Projects Learning Markdown TTS Reader Read or listen to a Markdown document FilmCraft Let Claude Edit in FilmCraft setup guide video editing"><a class="item-link" href="./projects/learning/index.html"><span>Learning<span class="item-detail">FilmCraft setup guide · Markdown TTS Reader</span></span><span class="arrow" aria-hidden="true">→</span></a></li>
-        <li data-search="Projects Do-it-yourself LEGO Mosaic Planner pixel art Slim Arcade Cabinet Build Plan"><a class="item-link" href="./projects/do-it-yourself/index.html"><span>Do-it-yourself</span><span class="arrow" aria-hidden="true">→</span></a></li>
-        <li data-search="Projects Services as Software (SAS) Moneypenny Archived web project People CRM Archived contact directory CRM Task Scheduler Schedule and track follow-ups AI Token Price Calculator Estimate model usage costs Alquiler Vacacional AI process audit workshop"><a class="item-link" href="./projects/sas/index.html"><span>Services as Software (SAS)</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Projects Shelf Books Films Series"><a class="item-link" href="./projects/shelf/index.html"><span class="item-with-icon"><img class="app-icon" src="assets/app-icons/shelf.svg" width="28" height="28" alt=""><span>Shelf<span class="item-detail">Books, films and series</span></span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+        <li data-search="Projects Music Piano Tab Reader MIDI Chord Sheet MP3 Learn SLOOP 3 (No Install) Ten Song Tutorials for SLOOP 3 M-VAVE FM-1 Music Discovery album listening list checklist cover art MusicBrainz Koala Sampler Course Koala Song Tutorials beatmaking sequencing"><a class="item-link" href="./projects/music/index.html"><span>Music<span class="item-detail">Music Discovery · Koala Sampler Course · Koala Song Tutorials</span></span><span class="arrow" aria-hidden="true">→</span></a>
+          <div class="app-shortcuts">
+            <a href="projects/music/discovery.html" aria-label="Music Discovery" title="Music Discovery"><img class="app-icon" src="projects/music/music-discovery-icon.png" width="26" height="26" alt=""></a>
+            <a href="projects/music/piano-tab-reader.html" aria-label="Piano Tab Reader" title="Piano Tab Reader"><img class="app-icon" src="assets/app-icons/piano-tab.svg" width="26" height="26" alt=""></a>
+            <a href="projects/music/Koala%20Sampler%20course.html" aria-label="Koala Sampler Course" title="Koala Sampler Course"><img class="app-icon" src="assets/app-icons/koala-course.svg" width="26" height="26" alt=""></a>
+            <a href="projects/music/Koala%20song%20tutorials.html" aria-label="Koala Song Tutorials" title="Koala Song Tutorials"><img class="app-icon" src="assets/app-icons/koala-songs.svg" width="26" height="26" alt=""></a>
+            <a href="projects/music/Learn%20SLOOP%203%20(no%20install).html" aria-label="Learn SLOOP 3 (No Install)" title="Learn SLOOP 3 (No Install)"><img class="app-icon" src="assets/app-icons/sloop-course.svg" width="26" height="26" alt=""></a>
+            <a href="projects/music/Ten%20song%20tutorials%20for%20SLOOP%203.html" aria-label="Ten Song Tutorials for SLOOP 3" title="Ten Song Tutorials for SLOOP 3"><img class="app-icon" src="assets/app-icons/sloop-songs.svg" width="26" height="26" alt=""></a>
+          </div>
+        </li>
+        <li data-search="Projects Games Cyberpunk 2077 Stealth Netrunner Checklist"><a class="item-link" href="./projects/games/index.html"><span>Games</span><span class="arrow" aria-hidden="true">→</span></a>
+          <div class="app-shortcuts">
+            <a href="projects/games/cyberpunk-2077-stealth-netrunner-checklist.html" aria-label="Cyberpunk 2077 Stealth Netrunner Checklist" title="Cyberpunk 2077 Stealth Netrunner Checklist"><img class="app-icon" src="assets/app-icons/cyberpunk-checklist.svg" width="26" height="26" alt=""></a>
+          </div>
+        </li>
+        <li data-search="Projects Learning Markdown TTS Reader Read or listen to a Markdown document FilmCraft Let Claude Edit in FilmCraft setup guide video editing"><a class="item-link" href="./projects/learning/index.html"><span>Learning<span class="item-detail">FilmCraft setup guide · Markdown TTS Reader</span></span><span class="arrow" aria-hidden="true">→</span></a>
+          <div class="app-shortcuts">
+            <a href="Apps/markdown-tts-reader.html" aria-label="Markdown TTS Reader" title="Markdown TTS Reader"><img class="app-icon" src="assets/app-icons/markdown-reader.svg" width="26" height="26" alt=""></a>
+          </div>
+        </li>
+        <li data-search="Projects Do-it-yourself LEGO Mosaic Planner pixel art Slim Arcade Cabinet Build Plan"><a class="item-link" href="./projects/do-it-yourself/index.html"><span>Do-it-yourself</span><span class="arrow" aria-hidden="true">→</span></a>
+          <div class="app-shortcuts">
+            <a href="projects/do-it-yourself/lego-mosaic-planner.html" aria-label="LEGO Mosaic Planner" title="LEGO Mosaic Planner"><img class="app-icon" src="assets/app-icons/brick-mosaic.svg" width="26" height="26" alt=""></a>
+          </div>
+        </li>
+        <li data-search="Projects Services as Software (SAS) Moneypenny Archived web project People CRM Archived contact directory CRM Task Scheduler Schedule and track follow-ups AI Token Price Calculator Estimate model usage costs Alquiler Vacacional AI process audit workshop"><a class="item-link" href="./projects/sas/index.html"><span>Services as Software (SAS)</span><span class="arrow" aria-hidden="true">→</span></a>
+          <div class="app-shortcuts">
+            <a href="Archive/moneypenny.html" aria-label="Moneypenny" title="Moneypenny"><img class="app-icon" src="assets/app-icons/moneypenny.svg" width="26" height="26" alt=""></a>
+            <a href="Archive/crm.html" aria-label="People CRM" title="People CRM"><img class="app-icon" src="assets/app-icons/people-crm.svg" width="26" height="26" alt=""></a>
+            <a href="Archive/crm_task_scheduler.html" aria-label="CRM Task Scheduler" title="CRM Task Scheduler"><img class="app-icon" src="assets/app-icons/crm-scheduler.svg" width="26" height="26" alt=""></a>
+            <a href="Archive/token_price_calc.html" aria-label="AI Token Price Calculator" title="AI Token Price Calculator"><img class="app-icon" src="assets/app-icons/token-calculator.svg" width="26" height="26" alt=""></a>
+          </div>
+        </li>
         </ul>
       </section>
       <section class="panel" data-section="health">
@@ -66,14 +95,23 @@
         <li data-search="Health Health Stats Health tracker review fitness aerobic exercise running strength training sleep Garmin"><a class="item-link" href="./health/health-stats/index.html"><span>Health Stats</span><span class="arrow" aria-hidden="true">→</span></a></li>
         <li data-search="Health Sleep"><a class="item-link" href="./health/sleep/index.html"><span>Sleep</span><span class="arrow" aria-hidden="true">→</span></a></li>
         <li data-search="Health Mental Health"><a class="item-link" href="./health/mental-health/index.html"><span>Mental Health</span><span class="arrow" aria-hidden="true">→</span></a></li>
-        <li data-search="Health Sports Catamaran Catamarán sailing vela Garbí · Catamarán Garbi Liga de Pádel Padel Tracker"><a class="item-link" href="./health/sports/index.html"><span>Sports</span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+        <li data-search="Health Sports Catamaran Catamarán sailing vela Garbí · Catamarán Garbi Liga de Pádel Padel Tracker"><a class="item-link" href="./health/sports/index.html"><span>Sports</span><span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <div class="app-shortcuts">
+            <a href="ligapadel.html" aria-label="Liga de Pádel" title="Liga de Pádel"><img class="app-icon" src="assets/app-icons/padel-league.svg" width="26" height="26" alt=""></a>
+            <a href="Archive/PadelStats.html" aria-label="Padel Tracker" title="Padel Tracker"><img class="app-icon" src="assets/app-icons/padel-tracker.svg" width="26" height="26" alt=""></a>
+          </div>
+        </li>
         </ul>
       </section>
       <section class="panel" data-section="auto-life">
         <h2 class="panel-title"><a href="./auto-life/index.html">Auto Life<span class="arrow" aria-hidden="true">→</span></a></h2>
         <ul class="items">
         <li data-search="Auto Life Finance"><a class="item-link" href="./auto-life/finance/index.html"><span>Finance</span><span class="arrow" aria-hidden="true">→</span></a></li>
-        <li data-search="Auto Life Car Tesla Model 3 Market and Running Costs used listings electric vehicle EV diesel Citroën C4 Grand Picasso Bono Social maintenance insurance Checklist de inspección del Tesla Model 3 RWD 2021 Tesla Model 3 RWD 2021 130.000 km España segunda mano compra revisión batería garantía ITV DGT inspection used car"><a class="item-link" href="./auto-life/car/index.html"><span>Car<span class="item-detail">Tesla Model 3 Market and Running Costs</span></span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li data-search="Auto Life Car Tesla Model 3 Market and Running Costs used listings electric vehicle EV diesel Citroën C4 Grand Picasso Bono Social maintenance insurance Checklist de inspección del Tesla Model 3 RWD 2021 Tesla Model 3 RWD 2021 130.000 km España segunda mano compra revisión batería garantía ITV DGT inspection used car"><a class="item-link" href="./auto-life/car/index.html"><span>Car<span class="item-detail">Tesla Model 3 Market and Running Costs</span></span><span class="arrow" aria-hidden="true">→</span></a>
+          <div class="app-shortcuts">
+            <a href="auto-life/car/checklist_tesla_model_3_2021_espana.html" aria-label="Checklist de inspección del Tesla Model 3 RWD 2021" title="Checklist de inspección del Tesla Model 3 RWD 2021"><img class="app-icon" src="assets/app-icons/tesla-checklist.svg" width="26" height="26" alt=""></a>
+          </div>
+        </li>
         <li data-search="Auto Life School"><a class="item-link" href="./auto-life/school/index.html"><span>School</span><span class="arrow" aria-hidden="true">→</span></a></li>
         <li data-search="Auto Life House"><a class="item-link" href="./auto-life/house/index.html"><span>House</span><span class="arrow" aria-hidden="true">→</span></a></li>
         </ul>

@@ -1,6 +1,14 @@
 .quick-notes-page { background: var(--surface); }
 .quick-notes-page .topbar { background: var(--surface); }
-.quick-notes-page .topbar .wrap { min-height: 57px; }
+.quick-notes-page .topbar .wrap { min-height: 57px; gap: 8px; }
+.note-identity { display: flex; align-items: center; gap: 8px; }
+.note-identity h1 { display: flex; align-items: center; gap: 5px; font: 650 1rem/1.2 "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: normal; white-space: nowrap; }
+.note-identity .app-icon { margin: 0; }
+@media (max-width: 380px) {
+  .quick-notes-page .topbar .wrap { flex-wrap: wrap; gap: 0 8px; padding-block: 4px; }
+  .note-identity h1 { font-size: .94rem; }
+  .note-header-actions .note-action { padding-inline: 5px; }
+}
 .note-header-actions, .note-inline, .writing-bar, .writing-footer, .note-view {
   display: flex;
   align-items: center;

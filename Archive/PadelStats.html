@@ -27,6 +27,7 @@
       button { -webkit-tap-highlight-color: transparent; }
       input, button { font-family: inherit; }
     </style>
+    <link rel="stylesheet" href="../assets/app-icons.css">
   </head>
 
   <body>
@@ -205,7 +206,7 @@
         return (
           <div style={styles.app}>
             <header style={styles.header}>
-              <span style={styles.logo}>🎾 Padel Tracker</span>
+              <span style={styles.logo}><img className="app-icon app-title-icon" src="../assets/app-icons/padel-tracker.svg" width="26" height="26" alt="" />Padel Tracker</span>
               <nav style={styles.nav}>
                 {["players", "matches", "export"].map((t) => (
                   <button
