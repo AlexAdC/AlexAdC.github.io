@@ -21,7 +21,7 @@ a { color: inherit; }
 .wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
 .site-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 21px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 750; letter-spacing: -.025em; }
-.brand-mark { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 9px; background: var(--hero); color: #eee7ff; font: bold .8rem var(--mono); }
+.brand-mark { display: block; flex: none; }
 .github { text-decoration: none; font-size: .875rem; font-weight: 650; }
 .github:hover { text-decoration: underline; }
 
