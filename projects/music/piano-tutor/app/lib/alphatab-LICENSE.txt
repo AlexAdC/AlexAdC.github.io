@@ -1,4 +1,6 @@
 alphaTab is licensed under MPL-2.0.
+Source code for the bundled alphaTab 1.10.0 release:
+https://github.com/CoderLine/alphaTab/tree/v1.10.0
 Copyright © 2025, Daniel Kuschny and Contributors, All rights reserved.
 
 See LICENSE.header for the licences of the bundled assets in dist/font/ and
