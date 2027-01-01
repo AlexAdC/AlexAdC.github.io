@@ -115,10 +115,48 @@ dialog textarea{font:15px/1.45 var(--mono);height:44vh;white-space:pre;overflow:
 .pick{border:2px dashed #8b919c;border-radius:10px;padding:18px;text-align:center}.pick input{max-width:100%}
 .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;max-height:44vh;overflow:auto}.lt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lt .st{display:flex;align-items:center;gap:4px}.lt output{width:58px;text-align:center;font-variant-numeric:tabular-nums}
 .err{color:var(--red);font-weight:600;margin:0}
-@media(min-width:1340px){.key{display:flex}}
+@media(min-width:1440px){.key{display:flex}}
 @media(max-width:1130px){input[type=range]{width:64px}.tempo{gap:5px}.lab{gap:6px}}
 @media(max-width:1290px){.ctl{gap:8px}.ctl button{padding-inline:11px}.ctl .sq{padding:0}.play{min-width:100px}.beats i{width:16px;height:16px}.beats{gap:5px}}
 @media(max-width:900px){.top{grid-template-columns:1fr auto}.top .mode{grid-column:1/-1;grid-row:2;justify-self:stretch}.mode .seg,.mode.seg{display:flex}.mode button{flex:1}.ctl{justify-content:flex-start}}
+
+@media (min-width: 744px) and (max-width: 1320px) {
+  .ctl:has(> #src) {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 5px;
+    padding-inline: 8px;
+    overflow-x: auto;
+  }
+  .ctl:has(> #src) > :not(#src) { flex-shrink: 0; }
+  .ctl > #src {
+    flex: 0 1 156px;
+    min-width: 86px;
+    min-height: 44px;
+    padding-inline: 6px;
+    text-overflow: ellipsis;
+  }
+  .ctl:has(> #src) button { padding-inline: 6px; font-size: 15px; }
+  .ctl:has(> #src) .sq { padding: 0; font-size: 22px; }
+  .ctl:has(> #src) :is(.play, .again) { min-height: 44px; }
+  .ctl:has(> #src) .play { min-width: 78px; gap: 5px; }
+  .ctl:has(> #src) .tempo { gap: 4px; }
+  .ctl:has(> #src) .tempo output { min-width: 66px; }
+  .ctl:has(> #src) .tempo b { font-size: 18px; }
+  .ctl:has(> #src) #speed { width: clamp(48px, 7vw, 75px); }
+  .ctl:has(> #src) .lab { gap: 4px; font-size: 14px; }
+  .ctl:has(> #src) .lab button { min-width: 30px; }
+}
+
+
+@media (min-width: 744px) and (max-width: 880px) {
+  .ctl:has(> #src) { gap: 4px; padding-inline: 5px; }
+  .ctl:has(> #src) button { padding-inline: 4px; font-size: 14px; }
+  .ctl:has(> #src) .play { min-width: 72px; }
+  .ctl:has(> #src) #speed { display: none; }
+  .ctl:has(> #src) .lab button { padding-inline: 3px; }
+}
+
 @media(max-width:600px){.song{grid-template-columns:minmax(0,1fr)}.sheet{padding-inline:26px 20px}.edge,.top [data-a=size]{display:none}.ln.now{box-shadow:-10px 0 0 #ffeeab,10px 0 0 #ffeeab}.page h1{font-size:32px}.strip{gap:2px}.strip .s button{font-size:12px;padding:0 3px}.mode button{padding:0 10px}.hide-s{display:none}td,th{padding-right:6px}input[type=range]{width:90px}}
 @media(max-height:560px){.ctl{padding-block:4px}.learn-tools{padding-block:4px}}
 
