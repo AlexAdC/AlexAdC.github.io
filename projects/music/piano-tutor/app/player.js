@@ -111,29 +111,61 @@ export class Player {
     const b = this.bars[this.barAt(from)], beat = b.dur / b.num, lead = countIn * b.dur; this.start = from;
     this.anchors = [{ c: ac.currentTime + .1, s: from - lead }]; this.count = []; for (let k = 0; k < countIn * b.num; k++) this.count.push({ s: from - lead + k * beat, n: k % b.num });
     this.ci = 0; this.i = this.events.findIndex(e => e.s >= from - .002); if (this.i < 0) this.i = this.events.length; this.on = true; this.ending = null; this.rolling = false;
-    if (this.media) { const m = this.media, el = m.el; this.mediaFrom = countIn ? Math.max(m.min, from - lead) : from <= 0 ? m.min : from; this.anchors[0].s = Math.min(this.anchors[0].s, this.mediaFrom); m.rate(this.rate);
-      /* iPad only lets sound start from a tap, so unlock it now and start it when the count-in ends */
-      el.muted = true; this.unlock = el.play().then(() => { if (!this.rolling) { el.pause(); el.currentTime = m.at(this.mediaFrom); } el.muted = false; }).catch(e => { el.muted = false; if (e.name !== "AbortError") { this.pause(); this.stopped("error"); } }); }
-    clearInterval(this.timer); this.timer = setInterval(() => this.fill(), 25); this.fill(); const id = this.run = {}; const tick = () => { if (!this.on || this.run !== id) return; this.draw(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); this.stay(true);
+    const id = this.run = {};
+    if (this.media) {
+      const m = this.media, el = m.el, anchor = this.anchors[0];
+      this.mediaFrom = countIn ? Math.max(m.min, from - lead) : from <= 0 ? m.min : from;
+      anchor.s = Math.min(anchor.s, this.mediaFrom);
+      this.rolling = this.mediaFrom <= anchor.s;
+      if (this.rolling) anchor.c = ac.currentTime;
+      m.rate(this.rate);
+      el.currentTime = m.at(this.mediaFrom);
+      // Start once in the tap. If the count-in starts before the recording, keep
+      // media running silently until its cue so a second tap is never needed.
+      el.play().catch(() => {
+        if (this.on && this.run === id) { this.pause(); this.stopped("error"); }
+      });
+      if (!this.rolling) {
+        this.mediaCue = { muted: el.muted, loop: el.loop };
+        el.muted = true;
+        el.loop = true;
+      }
+    }
+    clearInterval(this.timer); this.timer = setInterval(() => this.fill(), 25); this.fill(); const tick = () => { if (!this.on || this.run !== id) return; this.draw(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); this.stay(true);
   }
-  now() { const t = ac.currentTime; if (this.rolling && !this.media.el.paused) return this.media.sec(); let a = this.anchors[0]; for (const x of this.anchors) if (x.c <= t) a = x; return a.s + (t - a.c) * this.rate; }
+  now() { const t = ac.currentTime; if (this.rolling) return this.media.sec(); let a = this.anchors[0]; for (const x of this.anchors) if (x.c <= t) a = x; return a.s + (t - a.c) * this.rate; }
+  restoreMediaCue() {
+    if (!this.mediaCue) return;
+    const { el } = this.media;
+    el.loop = this.mediaCue.loop;
+    el.muted = this.mediaCue.muted;
+    this.mediaCue = null;
+  }
   fill() {
     if (!this.on) return; const far = ac.currentTime + .15;
     for (;;) {
       const a = this.anchors.at(-1), when = s => a.c + (s - a.s) / this.rate;
       while (this.ci < this.count.length && when(this.count[this.ci].s) < far) { const e = this.count[this.ci++]; click(when(e.s), e.n === 0); }
-      if (this.media) { if (!this.rolling && when(this.mediaFrom) <= ac.currentTime + .012) { this.rolling = true; const m = this.media; this.unlock.then(() => { if (!this.on) return; m.el.currentTime = m.at(this.mediaFrom); m.rate(this.rate); m.el.play().catch(() => { this.pause(); this.stopped("error"); }); }); } return; }
+      if (this.media) {
+        if (!this.rolling && when(this.mediaFrom) <= ac.currentTime + .012) {
+          this.media.el.currentTime = this.media.at(this.mediaFrom);
+          this.restoreMediaCue();
+          this.rolling = true;
+        }
+        return;
+      }
       while (this.i < this.events.length && when(this.events[this.i].s) < far) { const e = this.events[this.i++]; e.play(Math.max(ac.currentTime, when(e.s)), 1 / this.rate); }
       if (when(this.end) >= far) return;
       if (this.loop()) { this.anchors.push({ c: when(this.end), s: 0 }); if (this.anchors.length > 6) this.anchors.shift(); this.i = 0; this.start = 0; this.count = []; } else { this.ending = when(this.end); return; }
     }
   }
   draw() {
+    if (this.media?.el.error) { this.pause(); this.stopped("error"); return; }
     if (this.ending && ac.currentTime >= this.ending || this.rolling && (this.media.el.ended || this.media.sec() >= this.end)) { this.pause(); this.pos = 0; this.stopped("end"); return; }
     const s = this.now(), c = this.count.length && s < this.start - .01 ? [...this.count].reverse().find(e => e.s <= s + .01) : null;
     if (s >= this.start - .01) this.pos = Math.max(0, s); this.frame({ s, count: c ? c.n + 1 : 0, waiting: s < this.start - .01 });
   }
   setRate(r) { if (this.on && !this.rolling) { const s = this.now(), t = ac.currentTime; this.anchors = [{ c: t, s }]; this.ending = null; } this.rate = r; this.media?.rate(r); }
-  pause() { this.on = false; clearInterval(this.timer); if (this.media) { this.media.el.pause(); } this.stay(false); }
+  pause() { this.on = false; clearInterval(this.timer); if (this.media) { this.media.el.pause(); this.restoreMediaCue(); } this.stay(false); }
   async stay(on) { try { if (on && !this.lock) this.lock = await navigator.wakeLock?.request("screen"); if (!this.on && this.lock) { await this.lock.release(); this.lock = null; } } catch { /* the screen may dim */ } }
 }

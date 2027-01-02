@@ -2,7 +2,8 @@
 import * as M from "./music.js";
 import * as store from "./store.js?v=2";
 import { layout, draw } from "./draw.js";
-import { Player, click, note, drum, loadKit, DRUM_SOUNDS, previewDrum } from "./player.js?v=2";
+import { Player, click, note, drum, loadKit, DRUM_SOUNDS, previewDrum } from "./player.js?v=3";
+import { midiNoteReader, noteReader } from "./live-notes.js";
 
 const $ = q => document.querySelector(q), app = $("#app"), dlg = $("#dlg"), audioEl = $("#audio");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -16,6 +17,7 @@ const keepSettings = () => { try { localStorage.setItem(KEY, JSON.stringify(P));
 
 let scr = "library", list = [], doc = null, sec = 0, editing = false, request = 0, message = "";
 let learn = null, prac = null;
+let recordingRequest = 0;
 const parsed = new Map();
 
 /* ---------- small pieces of screen ---------- */
@@ -25,6 +27,7 @@ const pct = () => (scr === "learn" ? P.lpct : P.ppct);
 const LIMIT = { learn: [40, 150], practice: [50, 200] };
 const tempoBox = () => `<div class="tempo">${btn("slow", "−", { c: "sq", l: "Slower by 5%" })}<output id="tempo"></output>${btn("fast", "+", { c: "sq", l: "Faster by 5%" })}<input id="speed" type="range" min="${LIMIT[scr][0]}" max="${LIMIT[scr][1]}" step="5" value="${pct()}" aria-label="Speed">${btn("reset", "100%", { l: "Reset speed to 100%", c: "hide-s" })}</div>`;
 const restart = () => btn("restart", ICON.start, { c: "sq again", l: "Back to the beginning" });
+const noteStrip = '<div id="note-strip" class="note-strip" role="group" aria-label="Live notes" hidden><strong>Live notes</strong><span id="playing-notes"></span></div>';
 const countBox = () => `<div class="lab">Count-in ${seg("count", [[0, "Off"], [1, "1 bar"], [2, "2"]], P.count, "Bars counted before the music starts")}</div>`;
 const ICON = { start: '<svg width="20" height="20" aria-hidden="true"><path d="M2 1h4v18H2zM19 1v18L7 10z" fill="currentColor"/></svg>', play: '<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 1l15 9-15 9z" fill="currentColor"/></svg>', pause: '<svg width="16" height="20" aria-hidden="true"><path d="M1 1h5v18H1zM10 1h5v18h-5z" fill="currentColor"/></svg>', full: '<svg width="20" height="20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>' };
 const CONTROL_GLYPHS = {
@@ -97,7 +100,7 @@ async function rLearn() {
     </nav>
     ${P.inst === "piano" ? seg("view", [["tab", control("tab", "Tab")], ["notes", control("sheet", "Sheet")]], P.view, "Piano format") : ""}
   </div>` : "")
-  + `<main class="stage" id="stage">${!S.length ? `<div class="empty"><h2>Add the first section to learn</h2><p>Upload a MIDI of the full song and divide it into sections, or add one file per section. A MIDI gives you both the piano and the guitar part. Guitar Pro files and text tabs give you the guitar.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${btn("addsec", "Add section", { c: "go" })}${btn("cut", "Divide a song MIDI")}</div></div>`
+  + (editable ? noteStrip : "") + `<main class="stage" id="stage">${!S.length ? `<div class="empty"><h2>Add the first section to learn</h2><p>Upload a MIDI of the full song and divide it into sections, or add one file per section. A MIDI gives you both the piano and the guitar part. Guitar Pro files and text tabs give you the guitar.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${btn("addsec", "Add section", { c: "go" })}${btn("cut", "Divide a song MIDI")}</div></div>`
     : !ref ? `<div class="empty"><h2>No ${P.inst} part for ${esc(x.name)}</h2><p>${P.inst === "piano" ? "Upload a MIDI file." : "Upload a MIDI, Guitar Pro file or text tab."}</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${fromMidi() ? btn("both", `Make the ${P.inst} parts from the MIDI`, { c: "go" }) : ""}${btn("addfile", `Add ${P.inst} part`, { v: P.inst + "|" + sec, c: fromMidi() ? "" : "go" })}</div></div>`
     : `<div class="score${editing ? " edit" : ""}" id="score"><div class="load">Opening ${esc(ref.name)}…</div></div>`}<div class="count" hidden></div></main>`
   + (ref ? `<footer class="ctl">${btn("play", "", { c: "play" })}${restart()}<div class="beats" aria-hidden="true"></div>${tempoBox()}${btn("tg", "Metronome", { v: "metro", p: P.metro, c: "tog" })}${editable ? btn("tg", "Hear notes", { v: "hear", p: P.hear, c: "tog" }) : ""}${btn("tg", "Loop", { v: "loop", p: P.loop, c: "tog" })}${countBox()}</footer>` : "");
@@ -110,17 +113,55 @@ async function rLearn() {
     loadLearn(); $(".beats").innerHTML = "<i></i>".repeat(Math.min(12, learn.bars[0].num)); layoutLearn(); paintTempo();
   } catch (e) { if (me === request) $("#score").innerHTML = `<div class="empty"><h2>This file could not be opened</h2><p>${esc(e.message)}</p>${btn("addfile", "Replace file", { v: P.inst + "|" + sec })}</div>`; }
 }
-function notesOf(part, on = () => true) {
-  const ev = []; for (const b of part.bars) { const k = b.dur / b.len; for (const h of ["r", "l", "g"]) for (const e of b[h] || []) if (!e.tie) { const ps = h === "g" ? e.n.filter(n => n[2] !== "x").map(n => part.tuning[n[0] - 1] + n[1]) : e.n; ev.push({ s: b.sec + e.t * k, play: (t, r) => on() && ps.forEach(p => note(t, p, (e.full || e.d) * k * r, h === "g" ? .15 : .18)) }); } }
-  return ev.sort((a, b) => a.s - b.s);
+function partNotes(part) {
+  const notes = [];
+  for (const bar of part.bars) {
+    const secondsPerUnit = bar.dur / bar.len;
+    for (const hand of ["r", "l", "g"]) {
+      for (const event of bar[hand] || []) {
+        if (event.tie) continue;
+        const pitches = hand === "g" ? event.n.filter(n => n[2] !== "x").map(n => part.tuning[n[0] - 1] + n[1]) : event.n;
+        const start = bar.sec + event.t * secondsPerUnit, duration = (event.full || event.d) * secondsPerUnit;
+        if (pitches.length) notes.push({ start, end: start + duration, duration, pitches, volume: hand === "g" ? .15 : .18 });
+      }
+    }
+  }
+  return notes.sort((a, b) => a.start - b.start);
+}
+function notesOf(notes, on = () => true) {
+  return notes.map(({ start, duration, pitches, volume }) => ({
+    s: start,
+    play: (time, rate) => on() && pitches.forEach(pitch => note(time, pitch, duration * rate, volume)),
+  }));
+}
+function paintNotes(time, status = "Ready") {
+  const strip = $("#note-strip"), read = scr === "learn" ? learn?.notes : prac?.notes;
+  if (!strip) return;
+  strip.hidden = !read;
+  if (!read) return;
+  const notes = time == null ? [] : read(time);
+  const value = notes.length ? notes.join(" ") : time == null ? status : "Rest";
+  const output = $("#playing-notes");
+  if (output.dataset.value === value) return;
+  output.dataset.value = value;
+  output.classList.toggle("rest", !notes.length);
+  if (!notes.length) { output.textContent = value; return; }
+  output.replaceChildren(...notes.map(name => {
+    const label = document.createElement("span");
+    label.textContent = name;
+    return label;
+  }));
 }
 function loadLearn() {
   const ev = [], { part, bars } = learn;
   for (const b of bars) {
     for (let n = 0; n < b.num; n++) ev.push({ s: b.sec + n * b.dur / b.num, play: t => P.metro && click(t, n === 0) });
   }
-  if (!part.text) ev.push(...notesOf(part, () => P.hear));
+  const notes = part.text ? [] : partNotes(part);
+  learn.notes = noteReader(notes, part.key);
+  ev.push(...notesOf(notes, () => P.hear));
   ev.sort((a, b) => a.s - b.s); const l = bars.at(-1); player.load({ events: ev, end: l.sec + l.dur, bars, loop: () => P.loop }); player.setRate(P.lpct / 100);
+  paintNotes();
 }
 function layoutLearn() {
   const el = $("#score"); if (!el || !learn) return; const W = el.clientWidth, H = el.clientHeight - 4; if (W < 50 || H < 50) return;
@@ -157,11 +198,19 @@ async function rPractice() {
   try {
     const text = await read(doc.sheet), ref = bandRef(); let band = null, warn = "";
     if (ref) try { band = await read(ref); } catch (e) { warn = e.message; }
-    const here = (await store.audioHere(doc.id)).filter(k => doc.recs[k]); if (me !== request) return; buildPractice(text.source, band, here); drawPractice(); if (warn) say(warn);
+    if (me !== request) return;
+    let midi = band;
+    if (!band?.parts.some(part => !part.drum) && doc.full && doc.full.f !== ref?.f) {
+      try { midi = await read(doc.full); } catch (e) { warn ||= e.message; }
+    }
+    if (me !== request) return;
+    const localAudio = await store.audioHere(doc.id);
+    if (me !== request) return;
+    buildPractice(text.source, band, localAudio.filter(kind => doc.recs[kind]), midi); drawPractice(); if (warn) say(warn);
     if (prac.hasDrums) loadKit(); if (recKind()) loadRecording(me, recKind());
   } catch (e) { if (me === request) app.innerHTML = top() + `<main class="stage"><div class="empty"><h2>This song could not be opened</h2><p>${esc(e.message)}</p>${btn("scr", "Song files", { v: "files" })}</div></main>`; }
 }
-function buildPractice(source, band, here) {
+function buildPractice(source, band, here, midi) {
   const sheet = M.readSheet(source, doc.title), drums = band ? M.drumTrack(band) : null, hasDrums = Boolean(drums?.hits.length);
   if ((P.src === "drums" && !hasDrums) || (P.src.startsWith("rec:") && !here.includes(P.src.slice(4))) || P.src === "recording") P.now = P.src !== "drums" && here.length ? "rec:" + here[0] : hasDrums ? "drums" : here.length ? "rec:" + here[0] : "click"; else P.now = P.src;
   const rec = doc.recs[recKind()] || Object.values(doc.recs).find(x => x.dur);
@@ -171,7 +220,7 @@ function buildPractice(source, band, here) {
   const { end, prog } = M.placeSheet(sheet, timing, b => band?.bars[b]?.num || beats), bars = [], n = Math.max(1, end, total);
   for (let i = 0; i < n; i++) { const b = band?.bars[i], l = bars.at(-1), src = b || (l && band ? l : { num: beats, den: 4, len: beats * M.U, dur: beats * 60 / base, bpm: base }); bars.push({ no: i + 1, num: src.num, den: src.den, len: src.len, dur: src.dur, bpm: src.bpm, sec: l ? l.sec + l.dur : 0 }); }
   const groups = sheet.secs.filter(x => x.end > x.start).map(x => ({ name: x.name, a: x.start, z: x.end })); if (groups[0]?.a > 0) groups.unshift({ name: "Lead-in", a: 0, z: groups[0].a }); if (end < n) groups.push({ name: "End", a: Math.min(end, n), z: n });
-  prac = { here, sheet, drums, hasDrums, bars, prog, timing, auto, band, base, groups, midiBars: band?.bars.length || 0, recBars, pages: prac?.pages || [], page: 0, k: 1 };
+  prac = { here, sheet, drums, hasDrums, bars, prog, timing, auto, band, base, groups, midi, notes: midi && midiNoteReader(midi, bars), midiBars: band?.bars.length || 0, recBars, pages: prac?.pages || [], page: 0, k: 1 };
 }
 const recKind = () => (P.now?.startsWith("rec:") ? P.now.slice(4) : "");
 const quiet = b => !prac.drums?.busy[b];
@@ -182,18 +231,25 @@ function loadPractice() {
   if (rec) player.end = Math.max(player.end, rec.dur ? (rec.dur - off) * k : 0); player.setRate(P.ppct / 100 * k);
 }
 async function loadRecording(me, kind) {
-  const song = doc.id, rec = await store.getAudio(song, kind); if (me !== request || !rec) return false; const id = song + ":" + kind + ":" + rec.name + rec.bytes.byteLength; if (audioEl.dataset.f === id) return true;
-  if (audioEl.src) URL.revokeObjectURL(audioEl.src); audioEl.src = URL.createObjectURL(new Blob([rec.bytes], { type: "audio/mpeg" })); audioEl.dataset.f = id; audioEl.load();
+  const load = ++recordingRequest;
+  const song = doc.id, rec = await store.getAudio(song, kind);
+  if (load !== recordingRequest || me !== request || !rec) return false;
+  const id = song + ":" + kind + ":" + rec.name + rec.bytes.byteLength;
+  if (audioEl.dataset.f === id) return true;
   audioEl.onloadedmetadata = () => { const r = doc?.id === song && doc.recs[kind]; if (r && !r.dur && Number.isFinite(audioEl.duration)) { r.dur = audioEl.duration; saveDoc(); if (scr === "practice" && !player.on && !doc.timing && !prac?.band) rPractice(); } };
+  if (audioEl.src) URL.revokeObjectURL(audioEl.src);
+  audioEl.src = URL.createObjectURL(new Blob([rec.bytes], { type: "audio/mpeg" }));
+  audioEl.dataset.f = id;
+  audioEl.load();
   return true;
 }
 const lengthOf = file => new Promise((ok, no) => { const a = new Audio(), u = URL.createObjectURL(file); a.preload = "metadata"; a.onloadedmetadata = () => { URL.revokeObjectURL(u); ok(a.duration); }; a.onerror = () => { URL.revokeObjectURL(u); no(new Error("This MP3 could not be read. Choose a different file.")); }; a.src = u; });
 function drawPractice() {
   const { hasDrums, groups, here } = prac, dr = P.now === "drums", opt = (v, t) => `<option value="${v}"${v === P.now ? " selected" : ""}>${t}</option>`, away = store.KINDS.filter(k => doc.recs[k] && !here.includes(k));
-  app.innerHTML = top() + `<main class="stage" id="stage"><div class="sheet" id="sheet"></div><div class="edge l" aria-hidden="true">‹</div><div class="edge r" aria-hidden="true">›</div><div class="count" hidden></div></main>
+  app.innerHTML = top() + (prac.notes ? noteStrip : "") + `<main class="stage" id="stage"><div class="sheet" id="sheet"></div><div class="edge l" aria-hidden="true">‹</div><div class="edge r" aria-hidden="true">›</div><div class="count" hidden></div></main>
  <div class="strip" id="strip"><div class="mini">${btn("play", "", { c: "play sq" })}${restart()}${btn("full", ICON.full, { c: "sq", l: "Full screen on or off" })}</div>${groups.map((g, i) => `<div class="s" data-g="${i}" style="flex:${g.z - g.a}">${btn("jump", esc(g.name) || "&nbsp;", { v: g.a, l: "Go to " + (g.name || "bar " + (g.a + 1)) })}<div class="bars">${Array.from({ length: g.z - g.a }, (_, j) => `<i data-b="${g.a + j}" class="${dr && quiet(g.a + j) || P.now === "click" ? "k" : ""}"></i>`).join("")}</div></div>`).join("")}</div>
  <footer class="ctl">${btn("play", "", { c: "play" })}${restart()}<select id="src" aria-label="What plays behind you">${here.map(k => opt("rec:" + k, REC[k])).join("")}${hasDrums ? opt("drums", "Drums") : ""}${opt("click", "Click only")}<optgroup label="Add">${away.map(k => opt("rec+" + k, "Choose the MP3: " + REC[k].toLowerCase())).join("")}${opt("rec+", "Recording…")}${hasDrums ? "" : opt("drums+", "Drums…")}</optgroup></select>${hasDrums ? btn("drumsetup", "Drum sounds") : ""}${tempoBox()}${countBox()}${btn("tg", "Auto-turn", { v: "auto", p: P.auto, c: "tog" })}${dr ? `<div class="key"><span><i></i>Drums</span><span><i class="k"></i>No drums, click plays</span></div>` : ""}</footer>`;
-  loadPractice(); paintPlay(); paintTempo(); layoutSheet();
+  loadPractice(); paintPlay(); paintTempo(); paintNotes(); layoutSheet();
 }
 function lineHTML(l, peek) {
   if (l.k === "tab") return `<div class="tabln" data-l="${l.i}">${esc(l.text)}</div>`; let j = 0; const hit = () => (peek ? "" : ` data-c="${l.i}.${j++}"`);
@@ -242,14 +298,14 @@ function setFull(v) { if (app.classList.contains("full") !== v) { app.classList.
 
 /* ---------- playing ---------- */
 const player = new Player({
-  frame({ s, count, waiting }) { const c = $(".count"); if (waiting) { if (count) { c.hidden = false; if (c.textContent !== String(count)) c.textContent = count; } lamps(count - 1); return; } if (c && !c.hidden) c.hidden = true; const b = player.bars[player.barAt(s)]; lamps(Math.floor((s - b.sec) / b.dur * b.num + .001)); scr === "learn" ? markLearn(s) : markSheet(s); paintTempo(); },
+  frame({ s, count, waiting }) { const c = $(".count"); if (waiting) { if (count && c) { c.hidden = false; if (c.textContent !== String(count)) c.textContent = count; } lamps(count - 1); paintNotes(null, count ? "Count-in" : "Ready"); return; } if (c && !c.hidden) c.hidden = true; const b = player.bars[player.barAt(s)]; lamps(Math.floor((s - b.sec) / b.dur * b.num + .001)); scr === "learn" ? markLearn(s) : markSheet(s); paintNotes(s); paintTempo(); },
   stopped(why) { stopped(); if (why === "end" && scr === "practice" && prac) { prac.page = 0; drawSheet(); } if (why === "error") say("The recording could not be played. Add the MP3 again under Files."); },
 });
-function stopped() { const c = $(".count"); if (c) c.hidden = true; paintPlay(); if (scr === "practice" && prac) { setFull(false); markSheet(player.pos, true); } else if (learn) markLearn(player.pos); }
+function stopped() { const c = $(".count"); if (c) c.hidden = true; paintPlay(); paintNotes(null, player.pos ? "Paused" : "Ready"); if (scr === "practice" && prac) { if (!recKind()) setFull(false); markSheet(player.pos, true); } else if (learn) markLearn(player.pos); }
 function toggle() {
   if (player.on) { player.pause(); stopped(); return; } if (!(scr === "learn" ? learn : prac)) return; if (scr === "practice" && recKind() && !audioEl.dataset.f?.startsWith(doc.id + ":" + recKind() + ":")) { say("The recording is still loading. Try again in a moment."); return; }
   if (editing) { editing = false; $("#score").classList.remove("edit"); const e = $("[data-a=edit]"); if (e) { e.textContent = "Edit"; e.setAttribute("aria-pressed", false); } }
-  const b = player.bars[player.barAt(player.pos)]; if (scr === "practice") prac.auto4 = null; player.play(b.sec, P.count); if (scr === "practice") setFull(true); paintPlay();
+  const b = player.bars[player.barAt(player.pos)]; if (scr === "practice") prac.auto4 = null; player.play(b.sec, P.count); if (scr === "practice" && !recKind()) setFull(true); paintPlay();
 }
 /* move the playhead. If the song is playing it carries on from there */
 function seek(s) {
@@ -257,6 +313,7 @@ function seek(s) {
   if (scr === "practice") { const i = player.barAt(s); let p = 0; prac.pages.forEach((q, j) => { if (q.lines[0].start <= i) p = j; }); prac.page = s ? p : 0; prac.auto4 = null; drawSheet(); }
   else { const i = player.barAt(s); if (learn.L) { learn.page = Math.max(0, learn.L.pages.findIndex(q => q.some(x => x.includes(i)))); drawLearn(); } else { $(".tt")?.scrollTo({ top: 0 }); learn.block = null; markLearn(s); } }
   if (on) { player.play(s, 0); paintPlay(); }
+  else paintNotes(null, s ? "Paused" : "Ready");
 }
 function speed(v) { const [a, z] = LIMIT[scr]; P[scr === "learn" ? "lpct" : "ppct"] = clamp(v, a, z); player.setRate(pct() / 100 * (scr === "practice" ? prac?.k || 1 : 1)); paintTempo(); keepSettings(); }
 function turnPage(d) {
@@ -352,7 +409,7 @@ function dTiming() {
  <div class="lab" style="flex-wrap:wrap">Turn the page ${seg("early", [[0, "On the bar"], [1, "1 beat early"], [2, "2 beats early"], [4, "4 beats early"]], P.early, "When the page turns")}</div><div class="end">${btn("done", "Done", { c: "go" })}</div></div>`); dlg.querySelector(".lt").scrollTop = at;
 }
 async function setTiming(lead, bars) { doc.timing = { lead: Math.max(0, lead), bars }; await retime(); }
-async function retime() { const text = (await read(doc.sheet)).source, page = prac.page; buildPractice(text, prac.band, prac.here); drawPractice(); prac.page = clamp(page, 0, prac.pages.length - 1); drawSheet(); saveDoc(); dTiming(); }
+async function retime() { const text = (await read(doc.sheet)).source, page = prac.page; buildPractice(text, prac.band, prac.here, prac.midi); drawPractice(); prac.page = clamp(page, 0, prac.pages.length - 1); drawSheet(); saveDoc(); dTiming(); }
 let taps = [];
 async function dMatch(kind) {
   if (!await loadRecording(request, kind)) { dRec(kind); return; } taps = []; const base = Math.round((bandRef() ? (await read(bandRef())).bars[0].bpm : doc.bpm) * 10) / 10;
@@ -514,7 +571,7 @@ const ACT = {
   whole() { div.rows = [{ name: div.rows[0]?.name || "", from: div.first, to: div.last }]; div.said = ""; hush(); dDivide(); }, addrow() { const l = div.rows.at(-1), n = div.song.bars.length, a = Math.min(n, l ? (l.to || 0) + 1 : div.first); div.rows.push({ name: "", from: a, to: Math.min(n, a + 7) }); dDivide(); [...dlg.querySelectorAll("[data-k=name]")].at(-1).focus(); }, droprow(i) { div.rows.splice(i, 1); hush(); dDivide(); },
   uselist() { try { div.rows = M.parseRanges($("#d-paste").value, div.song.bars.length); div.said = ""; dDivide(); } catch (e) { fail(e.message); } },
   hearrow(i, b) {
-    const was = ear.on && ear.row === i; hush(); if (was) return; const x = div.rows[i], k = makes().includes(P.inst) ? P.inst : makes()[0], track = div.track[k] || undefined; try { if (!(x.from >= 1 && x.to >= x.from && x.to <= div.song.bars.length)) throw new Error("Write the bars first."); const part = makePart(div.got.file, { track, from: x.from, to: x.to }, k), l = part.bars.at(-1); ear.load({ events: notesOf(part), bars: part.bars, end: l.sec + l.dur }); ear.setRate(1); ear.play(0, 0); ear.row = i; b.innerHTML = ICON.pause; b.setAttribute("aria-label", "Stop"); fail(""); } catch (e) { fail(e.message); } },
+    const was = ear.on && ear.row === i; hush(); if (was) return; const x = div.rows[i], k = makes().includes(P.inst) ? P.inst : makes()[0], track = div.track[k] || undefined; try { if (!(x.from >= 1 && x.to >= x.from && x.to <= div.song.bars.length)) throw new Error("Write the bars first."); const part = makePart(div.got.file, { track, from: x.from, to: x.to }, k), l = part.bars.at(-1); ear.load({ events: notesOf(partNotes(part)), bars: part.bars, end: l.sec + l.dur }); ear.setRate(1); ear.play(0, 0); ear.row = i; b.innerHTML = ICON.pause; b.setAttribute("aria-label", "Stop"); fail(""); } catch (e) { fail(e.message); } },
   async prompt() { const t = `Analyze the MIDI I supplied for piano or guitar practice. Select one representative occurrence of each main section, such as intro, verse, chorus, bridge, solo or outro. Use the original bar numbers, starting at 1 and counting pickup or silent bars. The song has ${div.song.bars.length} bars. Return only one line per section in this format: Verse | 5-12`; try { await navigator.clipboard.writeText(t); $("#c-note").textContent = "Copied. Paste the answer in the box above."; } catch { $("#c-note").textContent = t; } },
   mplay(v, b) { if (audioEl.paused) { audioEl.play().then(() => (b.textContent = "Pause recording")).catch(() => fail("The recording could not be played.")); } else { audioEl.pause(); b.textContent = "Play recording"; } }, mstart() { $("#m-off").value = audioEl.currentTime.toFixed(2); },
   mtap() { const n = performance.now(); if (taps.length && n - taps.at(-1) > 2500) taps = []; taps.push(n); if (taps.length < 4) { $("#m-note").textContent = "Keep tapping…"; return; } const b = 60000 * (taps.length - 1) / (n - taps[0]); $("#m-bpm").value = b.toFixed(1); $("#m-note").textContent = taps.length + " taps"; },
