@@ -209,7 +209,7 @@ function showAccount(owner, snapshot, loaded) {
   $('#dlg').close();
   $('#toast').hidden = true;
   undo = demo = null;
-  chime(null);
+  cancelChime();
   start();
 }
 
@@ -305,7 +305,6 @@ function startWarmup(){
   if(minutes!==savedWarmupMinutes())saveP({...P(),warmupMinutes:minutes});
   a.warmup.end=Date.now()+Math.round(minutes*60)*1000;
   saveA(a,0);
-  chime(a.warmup);
   render();
   $('#warmup-next').focus();
 }
@@ -315,7 +314,6 @@ function endWarmup(){
   delete a.warmup;
   a.startedAt=Date.now();
   saveA(a,0);
-  chime(null);
   go('session');
   const title=$('.sh h1');
   title.tabIndex=-1;
@@ -348,7 +346,7 @@ function logged(a,j,s){
   if(a.entries.every(e=>e.sets.every(Boolean)))a.rest=null;
   else if(isNew&&!U.rested)restFrom(a);
   if(isNew&&e.sets.every(Boolean)){const n=a.entries.length;for(let k=1;k<n;k++){const i=(a.open+k)%n;if(a.entries[i].sets.some(s=>!s)){a.open=i;break}}}
-  const moved=a.entries[a.open]!==e;U={};saveA(a);chime(a.rest);render();
+  const moved=a.entries[a.open]!==e;U={};saveA(a);render();
   if(moved)document.querySelector('.ex .open')?.parentNode.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 
@@ -368,15 +366,57 @@ function circuit(a){
 }
 
 /* ---------- clocks and sound ---------- */
-let ac,notes=[];
-addEventListener('pointerdown',()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}},true);
-function chime(rest){
-  notes.forEach(o=>{try{o.stop()}catch{}});notes=[];if(!rest||!ac||P()?.sound===false)return;
-  const at=(rest.end-Date.now())/1000;if(at<=0)return;
-  [[-2,620,.09],[-1,620,.09],[0,930,.35]].forEach(([d,f,len])=>{if(at+d<0)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at+d;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);notes.push(o)});
+let ac,chime;
+function timerDeadline(a){
+  if(a?.warmup)return a.warmup.end;
+  if(a?.kind==='circuit')return a.from?a.from+a.minutes*60000-a.acc:0;
+  return a?.rest?.end??0;
 }
+function cancelChime(){
+  if(!chime)return;
+  for(const note of chime.notes)try{note.stop()}catch{}
+  chime=null;
+}
+function syncChime(){
+  if(ac?.state!=='running'||P()?.sound===false){cancelChime();return}
+  const end=timerDeadline(A()),now=Date.now(),remaining=(end-now)/1000;
+  // A completed circuit clears its running timestamp. Let its final tone finish.
+  if(!end&&chime?.end<=now)return;
+  if(chime?.end===end&&(remaining<=0||Math.abs(chime.at-ac.currentTime-remaining)<.5))return;
+  cancelChime();
+  if(!(remaining>0))return;
+
+  const at=ac.currentTime+remaining;
+  const notes=[];
+  for(const [offset,frequency,length] of [[-2,620,.09],[-1,620,.09],[0,930,.35]]){
+    if(remaining+offset<0)continue;
+    const oscillator=ac.createOscillator(),gain=ac.createGain(),time=at+offset;
+    oscillator.frequency.value=frequency;
+    gain.gain.setValueAtTime(.0001,time);
+    gain.gain.exponentialRampToValueAtTime(.4,time+.01);
+    gain.gain.exponentialRampToValueAtTime(.0001,time+length);
+    oscillator.connect(gain).connect(ac.destination);
+    oscillator.start(time);
+    oscillator.stop(time+length);
+    notes.push(oscillator);
+  }
+  chime={end,at,notes};
+}
+function unlockTimerSound(){
+  try{
+    if(!ac){
+      ac=new(window.AudioContext||window.webkitAudioContext)();
+      ac.addEventListener('statechange',syncChime);
+    }
+    if(ac.state==='running')syncChime();
+    else ac.resume().then(syncChime,()=>{});
+  }catch{}
+}
+// A click is a browser audio gesture for a mouse, touchscreen, or keyboard.
+document.addEventListener('click',unlockTimerSound,true);
 let buzzed=0;
 function tick(){
+  syncChime();
   const a=A(),box=$('#rest'),r=V.tab==='session'&&a?.rest;box.hidden=!r;
   if(r){const left=(r.end-Date.now())/1000,over=left<=0;box.classList.toggle('over',over);box.querySelector('strong').textContent=mmss(over?-left:Math.ceil(left));
     box.querySelector('.fill').style.width=Math.max(0,Math.min(100,left/r.total*100))+'%';
@@ -405,7 +445,7 @@ addEventListener('pointerup',awake);
 /* ---------- finish and summary ---------- */
 function save(){
   const a=clone(A()),key='s-'+a.at;delete a.rest;delete a.open;delete a.from;delete a.acc;a.end=Date.now();
-  put(key,a,300);put('active',null);chime(null);go('summary',{key});
+  put(key,a,300);put('active',null);go('summary',{key});
 }
 function summary(){
   const ss=sessions(),s=ss.find(x=>x.key===V.key);if(!s){V={tab:'today'};return today()}
@@ -512,16 +552,16 @@ const act={
   warmupchoice:b=>{U.warmupChoice=b.dataset.v;render();$('#warmup-minutes')?.focus()},
   startwarmup:startWarmup,endwarmup:endWarmup,
   open:b=>{const a=A();a.open=+b.dataset.v;U={};saveA(a);render()},
-  hit:b=>{const a=A(),e=a.entries[a.open],j=+b.dataset.v,s=e.sets[j];if(s&&hit(e,s)){e.sets[j]=null;a.rest=null;U={};saveA(a);chime(null);render()}else logged(a,j,{w:e.tw,r:e.tr,t:Date.now()})},
-  miss:b=>{const a=A(),e=a.entries[a.open],j=+b.dataset.v,s=e.sets[j];U={miss:{j,w:s?s.w:e.tw,r:s&&!hit(e,s)?s.r:Math.max(0,e.tr-1)}};if(!s&&a.entries.some((x,i)=>x.sets.some((q,k)=>!q&&!(i===a.open&&k===j)))){restFrom(a);U.rested=true;saveA(a);chime(a.rest)}render()},
+  hit:b=>{const a=A(),e=a.entries[a.open],j=+b.dataset.v,s=e.sets[j];if(s&&hit(e,s)){e.sets[j]=null;a.rest=null;U={};saveA(a);render()}else logged(a,j,{w:e.tw,r:e.tr,t:Date.now()})},
+  miss:b=>{const a=A(),e=a.entries[a.open],j=+b.dataset.v,s=e.sets[j];U={miss:{j,w:s?s.w:e.tw,r:s&&!hit(e,s)?s.r:Math.max(0,e.tr-1)}};if(!s&&a.entries.some((x,i)=>x.sets.some((q,k)=>!q&&!(i===a.open&&k===j)))){restFrom(a);U.rested=true;saveA(a)}render()},
   savemiss:()=>{const a=A(),{j,w,r}=U.miss;if(!(w>=0)||!(r>=0))return toast('Enter the weight and the reps.');logged(a,j,{w,r:Math.round(r),t:Date.now()})},
-  cancelmiss:()=>{const a=A();if(U.rested){a.rest=null;chime(null);saveA(a)}U={};render()},
+  cancelmiss:()=>{const a=A();if(U.rested){a.rest=null;saveA(a)}U={};render()},
   retarget:()=>{U={tgt:null};const e=A().entries[A().open];U.tgt={w:e.tw,r:e.tr};render()},canceltgt:()=>{U={};render()},
   savetgt:()=>{const a=A(),e=a.entries[a.open],{w,r}=U.tgt;if(!(w>=0)||!(r>=1))return toast('Enter the weight and the reps.');e.tw=w;e.tr=Math.round(r);e.why='Set by you';e.kind='';U={};saveA(a);render()},
   inc:b=>{const k=b.dataset.k,i=document.getElementById('i-'+k),c=num(i.value),v=rnd(Math.max(+b.dataset.m,(Number.isNaN(c)?0:c)+ +b.dataset.v));i.value=v;setK(k,v)},
-  rest:b=>{const a=A(),d=+b.dataset.v;a.rest.end+=d*1000;a.rest.total=Math.max(1,a.rest.total+d);saveA(a);chime(a.rest);tick()},
-  restskip:()=>{const a=A();a.rest=null;saveA(a);chime(null);tick()},
-  ctoggle:()=>{const a=A();if(a.from){a.acc+=Date.now()-a.from;a.from=0}else a.from=Date.now();saveA(a,0);chime(a.from?{end:Date.now()+(a.minutes*60-ran(a))*1000}:null);render()},
+  rest:b=>{const a=A(),d=+b.dataset.v;a.rest.end+=d*1000;a.rest.total=Math.max(1,a.rest.total+d);saveA(a);tick()},
+  restskip:()=>{const a=A();a.rest=null;saveA(a);tick()},
+  ctoggle:()=>{const a=A();if(a.from){a.acc+=Date.now()-a.from;a.from=0}else a.from=Date.now();saveA(a,0);render()},
   clog:()=>{const a=A(),r=Math.round(U.circ);if(!(r>=0))return toast('Enter your reps.');a.log.push({m:a.log.length%a.moves.length,r,t:Math.round(ran(a))});U={};saveA(a);render()},
   cundo:()=>{const a=A();a.log.pop();U={};saveA(a);render()},
   finish:()=>{const a=A(),s=a.kind==='circuit'?a.log:a.entries.flatMap(e=>e.sets).filter(Boolean),left=a.kind==='circuit'?0:a.entries.flatMap(e=>e.sets).filter(x=>!x).length;
@@ -529,7 +569,7 @@ const act={
     if(left)return ask('Finish now?',`${left} ${left===1?'set is':'sets are'} not logged. Those exercises keep the same target next time.`,'dofinish','Finish workout');
     if(a.kind==='circuit'&&ran(a)<a.minutes*60)return ask('Finish now?',`There are ${mmss(a.minutes*60-ran(a))} left on the clock.`,'dofinish','Finish workout');save()},
   dofinish:()=>{$('#dlg').close();save()},discard:()=>ask('Discard this workout?','Everything logged in it is removed. This cannot be undone.','dodiscard','Discard workout',1),
-  dodiscard:()=>{$('#dlg').close();put('active',null);chime(null);go('today')},
+  dodiscard:()=>{$('#dlg').close();put('active',null);go('today')},
   metric:b=>{V.m=b.dataset.v;render()},more:()=>{V.more=1;render()},demo:()=>{demo=sample();render()},undemo:()=>{demo=null;render()},
   hist:b=>{if(!demo)hist(b.dataset.v)},delh:()=>{const k=U.h,old=clone(docs[k]);put(k,null);$('#dlg').close();toast('Session deleted',()=>put(k,old))},
   saveh:()=>{const s=clone(docs[U.h]);let bad;s.entries.forEach((e,i)=>e.sets.forEach((q,j)=>{if(!q)return;const w=num($(`#h-${i}-${j}-w`).value),r=Math.round(num($(`#h-${i}-${j}-r`).value));if(!(w>=0)||!(r>=0))bad=1;q.w=w;q.r=r}));if(bad)return toast('Check the numbers.');put(U.h,s);$('#dlg').close()},
