@@ -1,6 +1,5 @@
-"use strict";
+import { startAlbumStorage } from "./album-storage.mjs";
 
-const storageKey = "alex-os.listening-list";
 const musicBrainzOrigin = "https://musicbrainz.org";
 const entry = document.querySelector("#album-entry");
 const addToggle = document.querySelector("#open-add-album");
@@ -19,6 +18,8 @@ const emptyMessage = document.querySelector("#album-empty-message");
 const count = document.querySelector("#list-count");
 const status = document.querySelector("#album-status");
 const storageNotice = document.querySelector("#storage-notice");
+const syncStatus = document.querySelector("#sync-status");
+const syncSignIn = document.querySelector("#sync-sign-in");
 const undoBox = document.querySelector("#album-undo");
 const undoButton = document.querySelector("#undo-remove");
 const removedAlbum = document.querySelector("#removed-album");
@@ -34,22 +35,6 @@ const filterModes = {
 let albums = [];
 let lastRemoval = null;
 let nextMusicBrainzRequest = 0;
-
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-  if (Array.isArray(saved)) albums = saved;
-} catch {
-  storageNotice.hidden = false;
-}
-
-function saveAlbums() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(albums));
-    storageNotice.hidden = true;
-  } catch {
-    storageNotice.hidden = false;
-  }
-}
 
 function selectedFilter() {
   return filters.querySelector("input:checked");
@@ -97,20 +82,19 @@ function showCover(row, album) {
 }
 
 function removeAlbum(album, row) {
-  const index = albums.indexOf(album);
-  const followingRow = row.nextElementSibling;
   const visibleRows = Array.from(list.children).filter(item => !item.hidden);
   const visibleIndex = visibleRows.indexOf(row);
-  const nextRow = visibleRows[visibleIndex + 1] ?? visibleRows[visibleIndex - 1];
-  albums.splice(index, 1);
-  row.remove();
-  lastRemoval = { album, row, followingRow };
+  const nextId = (visibleRows[visibleIndex + 1] ?? visibleRows[visibleIndex - 1])?.dataset.albumId;
+  lastRemoval = album;
   removedAlbum.textContent = `Removed “${album.title}”.`;
   undoBox.hidden = false;
   status.textContent = removedAlbum.textContent;
-  (nextRow?.querySelector(".album-remove") ?? undoButton).focus();
-  saveAlbums();
-  updateAlbumList();
+  storage.put(album.id, null);
+  (albumRow(nextId)?.querySelector(".album-remove") ?? undoButton).focus();
+}
+
+function albumRow(id) {
+  return document.getElementById(`album-${id}`)?.closest(".album-row");
 }
 
 function createAlbumRow(album) {
@@ -122,6 +106,7 @@ function createAlbumRow(album) {
   const remove = row.querySelector(".album-remove");
   const name = album.artist ? `${album.title} by ${album.artist}` : album.title;
 
+  row.dataset.albumId = album.id;
   checkbox.id = `album-${album.id}`;
   checkbox.checked = album.listened;
   label.htmlFor = checkbox.id;
@@ -132,23 +117,28 @@ function createAlbumRow(album) {
   like.setAttribute("aria-pressed", String(Boolean(album.liked)));
   remove.setAttribute("aria-label", `Remove ${name}`);
 
-  const saveRow = () => {
-    saveAlbums();
-    updateAlbumList();
-    if (row.hidden) selectedFilter().focus();
-  };
-  checkbox.addEventListener("change", () => {
-    album.listened = checkbox.checked;
-    saveRow();
-  });
-  like.addEventListener("click", () => {
-    album.liked = !album.liked;
-    like.setAttribute("aria-pressed", String(album.liked));
-    saveRow();
-  });
+  checkbox.addEventListener("change", () => storage.put(album.id, { ...album, listened: checkbox.checked }, "listened"));
+  like.addEventListener("click", () => storage.put(album.id, { ...album, liked: !album.liked }, "liked"));
   remove.addEventListener("click", () => removeAlbum(album, row));
   showCover(row, album);
   return row;
+}
+
+function renderAlbums(next, accountChanged) {
+  const active = document.activeElement;
+  const id = active?.closest(".album-row")?.dataset.albumId;
+  const control = [".album-check", ".album-like", ".album-remove"].find(selector => active?.matches(selector));
+  if (accountChanged) {
+    lastRemoval = null;
+    undoBox.hidden = true;
+  }
+  albums = next;
+  list.replaceChildren(...albums.map(createAlbumRow));
+  updateAlbumList();
+  if (id && control) {
+    const row = albumRow(id);
+    (row && !row.hidden ? row.querySelector(control) : selectedFilter()).focus({ preventScroll: true });
+  }
 }
 
 function normalize(text) {
@@ -170,8 +160,10 @@ async function fetchMusicBrainz(url, shouldFetch = () => true) {
   return fetch(url, { signal: AbortSignal.timeout(6000), referrerPolicy: "origin" });
 }
 
-async function findCover(album, row) {
-  const canUpdate = () => albums.includes(album) || lastRemoval?.album === album;
+async function findCover(album) {
+  const owner = storage.owner();
+  const currentAlbum = () => storage.owner() === owner && albums.find(item => item.id === album.id);
+  const canUpdate = () => currentAlbum() || (storage.owner() === owner && lastRemoval?.id === album.id);
   const phrase = text => JSON.stringify(text);
   const search = new URL("/ws/2/release-group", musicBrainzOrigin);
   search.search = new URLSearchParams({
@@ -190,9 +182,9 @@ async function findCover(album, row) {
         && normalize(artistCredit(group)) === normalize(album.artist);
     });
     if (!release || !canUpdate()) return;
-    album.coverId = release.id;
-    showCover(row, album);
-    if (albums.includes(album)) saveAlbums();
+    const current = currentAlbum();
+    if (current) storage.put(current.id, { ...current, coverId: release.id }, "coverId");
+    else lastRemoval = { ...lastRemoval, coverId: release.id };
   } catch {
     // The album is already saved. Keep the record placeholder if the lookup fails.
   }
@@ -202,15 +194,13 @@ function addAlbum(details) {
   const album = {
     ...details,
     id: crypto.getRandomValues(new Uint32Array(2)).join("-"),
+    addedAt: Math.max(Date.now(), (albums[0]?.addedAt ?? 0) + 1),
     listened: false,
     liked: false,
   };
-  albums.unshift(album);
-  const row = createAlbumRow(album);
-  list.prepend(row);
-  saveAlbums();
+  storage.put(album.id, album);
   revealAlbum(album);
-  return { album, row };
+  return album;
 }
 
 function parseMusicBrainzLink(value) {
@@ -229,8 +219,14 @@ function parseMusicBrainzLink(value) {
   return null;
 }
 
-for (const album of albums) list.append(createAlbumRow(album));
-updateAlbumList();
+const storage = startAlbumStorage({
+  showAlbums: renderAlbums,
+  showStatus(message, canSignIn) {
+    if (syncStatus.textContent !== message) syncStatus.textContent = message;
+    syncSignIn.hidden = !canSignIn;
+  },
+  showStorageError(failed) { storageNotice.hidden = !failed; },
+});
 
 function setAlbumEntryOpen(open) {
   entry.hidden = !open;
@@ -263,11 +259,11 @@ form.addEventListener("submit", event => {
     return;
   }
 
-  const { album, row } = addAlbum({ title, artist });
+  const album = addAlbum({ title, artist });
   form.reset();
   titleField.focus();
   status.textContent = `Added “${title}”.`;
-  if (artist) void findCover(album, row);
+  if (artist) void findCover(album);
 });
 
 urlField.addEventListener("input", () => { importStatus.textContent = ""; });
@@ -285,6 +281,7 @@ importForm.addEventListener("submit", async event => {
   importButton.disabled = true;
   urlField.readOnly = true;
   importStatus.textContent = "Importing album…";
+  const owner = storage.owner();
 
   const isRelease = link.entity === "release";
   const lookup = new URL(`/ws/2/${link.entity}/${link.id}`, musicBrainzOrigin);
@@ -308,6 +305,10 @@ importForm.addEventListener("submit", async event => {
     const data = await response.json();
     const title = data.title?.trim();
     if (!title) throw new Error("Missing album title.");
+    if (storage.owner() !== owner) {
+      importStatus.textContent = "Your Alex OS account changed. Import the album again.";
+      return;
+    }
     addAlbum({
       title,
       artist: artistCredit(data),
@@ -326,14 +327,11 @@ importForm.addEventListener("submit", async event => {
 
 undoButton.addEventListener("click", () => {
   if (!lastRemoval) return;
-  const { album, row, followingRow } = lastRemoval;
-  const index = followingRow ? Array.from(list.children).indexOf(followingRow) : albums.length;
-  albums.splice(index, 0, album);
-  list.insertBefore(row, followingRow);
+  const album = lastRemoval;
   undoBox.hidden = true;
   lastRemoval = null;
-  saveAlbums();
+  storage.put(album.id, album);
   revealAlbum(album);
-  row.querySelector(".album-check").focus();
+  albumRow(album.id)?.querySelector(".album-check").focus();
   status.textContent = `Restored “${album.title}”.`;
 });

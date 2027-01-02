@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../../assets/alex-os.css">
   <link rel="icon" type="image/png" href="./music-discovery-icon.png">
   <link rel="stylesheet" href="./music.css?v=3">
-  <script src="./music.js?v=2" defer></script>
+  <script type="module" src="./music.js?v=3"></script>
   <link rel="stylesheet" href="../../assets/app-icons.css">
 </head>
 <body data-section="projects">
@@ -33,6 +33,7 @@
       </div>
     </header>
 
+    <p class="field-note"><span id="sync-status" role="status">Saved in this browser.</span> <a id="sync-sign-in" href="../../index.html#workspace-account">Sign in to sync</a></p>
     <p class="storage-notice" id="storage-notice" role="status" hidden>Browser storage is unavailable. Changes may be lost when you leave this page.</p>
 
     <section class="panel listening-list" aria-labelledby="list-heading">
@@ -93,7 +94,6 @@
     <p class="sr-only" id="album-status" role="status"></p>
 
     <footer class="footbar music-footer">
-      <p>Saved in this browser.</p>
       <p>Covers from <a href="https://coverartarchive.org/">Cover Art Archive</a>.</p>
     </footer>
   </main>
